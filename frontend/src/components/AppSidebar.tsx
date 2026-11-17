@@ -1,0 +1,104 @@
+import * as React from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
+
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarRail,
+  SidebarTrigger,
+  useSidebar,
+} from '@/components/ui/sidebar';
+
+import LogoImage from '@/assets/images/logo-dapur-fiku.png';
+import {
+  LayoutGrid,
+  Mic,
+  ScrollText,
+  UtensilsCrossed,
+  Settings,
+} from 'lucide-react';
+
+const data = {
+  versions: ['1.0.1', '1.1.0-alpha', '2.0.0-beta1'],
+  navMain: [
+    {
+      url: '#',
+      items: [
+        {
+          title: 'Dashboard',
+          url: '/dashboard',
+          icon: LayoutGrid,
+        },
+        {
+          title: 'Catat Transaksi',
+          url: '#',
+          icon: Mic,
+        },
+        {
+          title: 'HPP & Menu',
+          url: '#',
+          icon: ScrollText,
+        },
+        {
+          title: 'Bahan Baku & Stok',
+          url: '#',
+          icon: UtensilsCrossed,
+        },
+        {
+          title: 'Pengaturan',
+          url: '#',
+          icon: Settings,
+        },
+      ],
+    },
+  ],
+};
+
+export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const sidebarState = useSidebar().state;
+  const location = useLocation();
+
+  return (
+    <Sidebar {...props}>
+      <SidebarHeader className="flex flex-row items-center justify-between gap-2 mt-4">
+        <div className="flex items-center gap-2 px-4 shrink-0">
+          <img src={LogoImage} alt="Logo" className="h-8 w-8 rounded-full" />
+          <h2 className="font-heading text-3xl">Dapur Fiku</h2>
+        </div>
+        <SidebarTrigger
+          className={`${sidebarState === 'collapsed' ? 'hidden' : ''}`}
+        />
+      </SidebarHeader>
+      <SidebarContent>
+        {data.navMain.map((item) => (
+          <SidebarGroup key={item.url}>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {item.items.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      isActive={location.pathname === item.url}
+                      render={<NavLink to={item.url} />}
+                    >
+                      {'icon' in item && (
+                        <item.icon className="size-4 shrink-0" />
+                      )}
+                      {item.title}
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
+      </SidebarContent>
+      <SidebarRail />
+    </Sidebar>
+  );
+}
