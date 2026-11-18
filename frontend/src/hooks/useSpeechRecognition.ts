@@ -1,0 +1,106 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+interface RecognitionResult {
+  isFinal: boolean;
+  0: { transcript: string; confidence: number };
+}
+interface RecognitionEvent {
+  resultIndex: number;
+  results: ArrayLike<RecognitionResult>;
+}
+interface Recognition {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((e: RecognitionEvent) => void) | null;
+  onerror: ((e: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+}
+type RecognitionCtor = new () => Recognition;
+
+const getCtor = (): RecognitionCtor | undefined => {
+  if (typeof window === 'undefined') return undefined;
+  const w = window as unknown as {
+    SpeechRecognition?: RecognitionCtor;
+    webkitSpeechRecognition?: RecognitionCtor;
+  };
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition;
+};
+
+export type SpeechStatus = 'idle' | 'listening' | 'error';
+
+export function useSpeechRecognition(lang = 'id-ID') {
+  const recRef = useRef<Recognition | null>(null);
+  const finalRef = useRef('');
+  const [status, setStatus] = useState<SpeechStatus>('idle');
+  const [transcript, setTranscript] = useState('');
+  const [confidence, setConfidence] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const isSupported = Boolean(getCtor());
+
+  const start = useCallback(() => {
+    const Ctor = getCtor();
+    if (!Ctor) return;
+    const rec = new Ctor();
+    rec.lang = lang;
+    rec.continuous = true;
+    rec.interimResults = true;
+
+    rec.onresult = (e) => {
+      let interim = '';
+      const confs: number[] = [];
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (r.isFinal) {
+          finalRef.current += r[0].transcript + ' ';
+          confs.push(r[0].confidence);
+        } else {
+          interim += r[0].transcript;
+        }
+      }
+      if (confs.length) {
+        setConfidence(confs.reduce((a, b) => a + b, 0) / confs.length);
+      }
+      setTranscript((finalRef.current + interim).trim());
+    };
+    rec.onerror = (e) => {
+      setError(
+        e.error === 'not-allowed'
+          ? 'Izin mikrofon ditolak. Aktifkan di pengaturan browser.'
+          : 'Suara tidak tertangkap. Coba lagi.'
+      );
+      setStatus('error');
+    };
+    rec.onend = () => setStatus((s) => (s === 'error' ? s : 'idle'));
+
+    recRef.current = rec;
+    setError(null);
+    rec.start();
+    setStatus('listening');
+  }, [lang]);
+
+  const stop = useCallback(() => recRef.current?.stop(), []);
+
+  const reset = useCallback(() => {
+    finalRef.current = '';
+    setTranscript('');
+    setConfidence(null);
+    setError(null);
+  }, []);
+
+  useEffect(() => () => recRef.current?.abort(), []);
+
+  return {
+    status,
+    transcript,
+    confidence,
+    error,
+    isSupported,
+    start,
+    stop,
+    reset,
+  };
+}

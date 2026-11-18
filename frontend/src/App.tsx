@@ -1,9 +1,10 @@
 // import { useTheme } from '@/components/theme-provider';
 import { type JSX } from 'react';
 
-import { Route, Routes } from 'react-router-dom';
 import Login from '@/pages/Login';
+import { Route, Routes } from 'react-router-dom';
 import Dashboard from './pages/Dashboard';
+import Transactions from './pages/Transactions';
 
 function App(): JSX.Element {
   return (
@@ -11,6 +12,7 @@ function App(): JSX.Element {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/transactions" element={<Transactions />} />
       </Routes>
     </>
   );

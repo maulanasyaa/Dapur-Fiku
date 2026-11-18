@@ -1,9 +1,9 @@
-import { type JSX } from 'react';
-import { BookOpen, Heart, Mic, RotateCcwKey, Scale, Table } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 import loginImage from '@/assets/images/login-image.jpg';
-import { LoginForm } from '@/components/LoginForm';
+import { LoginForm } from '@/components/login/LoginForm';
 import { Card, CardContent, CardTitle } from '@/components/ui/card';
+import type { LucideIcon } from 'lucide-react';
+import { BookOpen, Heart, Mic, RotateCcwKey, Scale, Table } from 'lucide-react';
+import { type JSX } from 'react';
 
 /* ---------- Konten ---------- */
 

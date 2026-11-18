@@ -7,6 +7,7 @@ import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarHeader,
+  SidebarInset,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -15,7 +16,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 
-import AvatarBadge from '@/components/AvatarBadge';
+import AvatarBadge from '@/components/sidebar/AvatarBadge';
 
 import LogoImage from '@/assets/images/logo-dapur-fiku.png';
 import {
@@ -27,6 +28,7 @@ import {
 } from 'lucide-react';
 
 import { Card } from '@/components/ui/card';
+import { Separator } from '../ui/separator';
 
 const data = {
   versions: ['1.0.1', '1.1.0-alpha', '2.0.0-beta1'],
@@ -41,7 +43,7 @@ const data = {
         },
         {
           title: 'Catat Transaksi',
-          url: '#',
+          url: '/transactions',
           icon: Mic,
         },
         {
@@ -64,7 +66,9 @@ const data = {
   ],
 };
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+export function AppSidebarComponent({
+  ...props
+}: React.ComponentProps<typeof Sidebar>) {
   const sidebarState = useSidebar().state;
   const location = useLocation();
 
@@ -113,3 +117,26 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     </Sidebar>
   );
 }
+
+function AppSidebar({ children }: { children: React.ReactNode }) {
+  const { state: sidebarState, isMobile, openMobile } = useSidebar();
+  const isSidebarOpen = isMobile ? openMobile : sidebarState === 'expanded';
+
+  return (
+    <>
+      <AppSidebarComponent />
+      <SidebarInset>
+        <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
+          <SidebarTrigger className={`ml-1 ${isSidebarOpen ? 'hidden' : ''}`} />
+          <Separator
+            orientation="vertical"
+            className="mr-2 data-[orientation=vertical]:h-4"
+          />
+        </header>
+        {children}
+      </SidebarInset>
+    </>
+  );
+}
+
+export default AppSidebar;
