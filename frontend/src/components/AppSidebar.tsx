@@ -15,14 +15,18 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 
+import AvatarBadge from '@/components/AvatarBadge';
+
 import LogoImage from '@/assets/images/logo-dapur-fiku.png';
 import {
   LayoutGrid,
   Mic,
   ScrollText,
-  UtensilsCrossed,
   Settings,
+  UtensilsCrossed,
 } from 'lucide-react';
+
+import { Card } from '@/components/ui/card';
 
 const data = {
   versions: ['1.0.1', '1.1.0-alpha', '2.0.0-beta1'],
@@ -99,6 +103,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         ))}
       </SidebarContent>
       <SidebarRail />
+      <Card className="flex flex-row items-center justify-start gap-5 p-2 rounded-full m-2 bg-sidebar shadow-md ring-0 h-12">
+        <AvatarBadge />
+        <div>
+          <p className="text-sm text-foreground">Dapur Fiku</p>
+          <p className="text-xs text-muted-foreground">Bu Ratna</p>
+        </div>
+      </Card>
     </Sidebar>
   );
 }
