@@ -35,7 +35,7 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
   });
 
   const handleLogin = (values: LoginValues) => {
-    console.log(form.watch());
+    console.log(values);
   };
 
   return (
