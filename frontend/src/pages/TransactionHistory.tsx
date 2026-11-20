@@ -6,11 +6,18 @@ import type { DateRange } from 'react-day-picker';
 
 import AppSidebar from '@/components/sidebar/AppSidebar';
 import {
-    CalendarRangeSingleMonth,
-    CategoryPopoverContent,
-    PopoverComponent,
+  TransactionDetailDialog,
+  type TransactionDetailData,
+} from '@/components/transaction-history/TransactionDetail';
+import {
+  CalendarRangeSingleMonth,
+  CategoryPopoverContent,
+  PopoverComponent,
 } from '@/components/transaction-history/TransactionFilters';
-import { TransactionHistoryList } from '@/components/transaction-history/TransactionHistoryList';
+import {
+  TransactionHistoryList,
+  type Transaction,
+} from '@/components/transaction-history/TransactionHistoryList';
 import { useTransactionHistory } from '@/hooks/useTransactionHistory';
 
 interface TransactionHistoryProps {
@@ -40,6 +47,9 @@ function TransactionHistory() {
   const [dateRange, setDateRange] = useState<DateRange>();
   const [openCategory, setOpenCategory] = useState(false);
   const [categories, setCategories] = useState<string[]>(['all']);
+  const [selectedTransaction, setSelectedTransaction] =
+    useState<TransactionDetailData | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
 
   const dateTriggerName =
     dateRange?.from && dateRange.to
@@ -58,6 +68,27 @@ function TransactionHistory() {
 
   const historyProps: TransactionHistoryProps = { dateRange, categories };
   const history = useTransactionHistory(historyProps);
+
+  const openTransactionDetail = (transaction: Transaction) => {
+    setSelectedTransaction({
+      id: transaction.id,
+      userId: 'current-user',
+      type: transaction.type,
+      date: transaction.date.slice(0, 10),
+      category: transaction.type,
+      description: transaction.description,
+      customerName: transaction.description.startsWith('Pelanggan: ')
+        ? transaction.description.replace('Pelanggan: ', '')
+        : null,
+      paymentStatus: transaction.status,
+      source: 'manual',
+      createdAt: transaction.date,
+      updatedAt: transaction.date,
+      totalAmount: transaction.amount,
+      items: [],
+    });
+    setDetailOpen(true);
+  };
 
   return (
     <AppSidebar>
@@ -100,8 +131,14 @@ function TransactionHistory() {
           </div>
         </header>
 
-        <TransactionHistoryList {...history} />
+        <TransactionHistoryList {...history} onSelect={openTransactionDetail} />
       </div>
+
+      <TransactionDetailDialog
+        open={detailOpen}
+        onOpenChange={setDetailOpen}
+        transaction={selectedTransaction}
+      />
     </AppSidebar>
   );
 }

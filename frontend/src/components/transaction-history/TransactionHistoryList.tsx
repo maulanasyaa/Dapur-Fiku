@@ -193,9 +193,10 @@ const TABLE_HEAD = 'font-medium text-foreground';
 
 function TransactionTable({
   transactions,
+  onSelect,
   onEdit,
   onDelete,
-}: Pick<TransactionActions, 'onEdit' | 'onDelete'> & {
+}: Pick<TransactionActions, 'onSelect' | 'onEdit' | 'onDelete'> & {
   transactions: Transaction[];
 }) {
   return (
@@ -229,7 +230,18 @@ function TransactionTable({
             const TypeIcon = type.icon;
 
             return (
-              <TableRow key={trx.id} className="h-[63px]">
+              <TableRow
+                key={trx.id}
+                className="h-[63px] cursor-pointer"
+                tabIndex={0}
+                onClick={() => onSelect?.(trx)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    onSelect?.(trx);
+                  }
+                }}
+              >
                 <TableCell className="pl-6">
                   <div className="leading-tight font-medium">
                     {formatDate(date)}
@@ -277,7 +289,10 @@ function TransactionTable({
                       size="icon"
                       className="size-9 rounded-lg bg-secondary/60"
                       aria-label={`Ubah transaksi ${trx.description}`}
-                      onClick={() => onEdit?.(trx)}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onEdit?.(trx);
+                      }}
                     >
                       <Pencil className="size-4" />
                     </Button>
@@ -286,7 +301,10 @@ function TransactionTable({
                       size="icon"
                       className="size-9 rounded-lg bg-secondary/60"
                       aria-label={`Hapus transaksi ${trx.description}`}
-                      onClick={() => onDelete?.(trx)}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onDelete?.(trx);
+                      }}
                     >
                       <Trash2 className="size-4" />
                     </Button>
@@ -420,6 +438,7 @@ export function TransactionHistoryList({
       <div className="hidden lg:block">
         <TransactionTable
           transactions={transactions}
+          onSelect={onSelect}
           onEdit={onEdit}
           onDelete={onDelete}
         />
