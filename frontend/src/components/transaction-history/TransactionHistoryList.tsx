@@ -21,31 +21,13 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
-
-export type TransactionType = 'penjualan' | 'pembelian-bahan' | 'pengeluaran';
-export type PaymentStatus = 'lunas' | 'menunggu';
-
-export interface Transaction {
-  id: string;
-  date: string;
-  type: TransactionType;
-  description: string;
-  amount: number;
-  status: PaymentStatus;
-}
-
-export interface TransactionActions {
-  onEdit?: (transaction: Transaction) => void;
-  onDelete?: (transaction: Transaction) => void;
-  onSelect?: (transaction: Transaction) => void;
-}
-
-export interface PaginationState {
-  page: number;
-  pageSize: number;
-  total: number;
-  onPageChange: (page: number) => void;
-}
+import type {
+  PaginationState,
+  PaymentStatus,
+  Transaction,
+  TransactionActions,
+  TransactionType,
+} from '@/types/transaction';
 
 export interface TransactionHistoryListProps
   extends PaginationState,
