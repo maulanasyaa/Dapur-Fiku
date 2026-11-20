@@ -103,3 +103,23 @@ export interface TransactionRow {
   total_amount?: number | string | null;
   transaction_items?: TransactionItemRow[];
 }
+
+/** Props komponen detail transaksi (digunakan lintas komponen detail). */
+export interface TransactionDetailProps {
+  transaction: TransactionDetailData;
+  onEdit?: (transaction: TransactionDetailData) => void;
+  onDelete?: (transaction: TransactionDetailData) => void;
+  /** Tombol Edit & Hapus selalu tampil; set false untuk menyembunyikan. */
+  showActions?: boolean;
+}
+
+export interface TransactionDetailDialogProps extends Pick<
+  TransactionDetailProps,
+  'onEdit' | 'onDelete' | 'showActions'
+> {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** null saat data belum tersedia */
+  transaction: TransactionDetailData | null;
+  isLoading?: boolean;
+}
