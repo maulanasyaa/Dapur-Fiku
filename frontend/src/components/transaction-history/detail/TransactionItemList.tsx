@@ -4,8 +4,8 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import type { TransactionDetailData } from '@/types/transaction';
 
-import { ITEM_GRID, TYPE_CONFIG } from './constants';
-import { formatQuantity, formatRupiah, getTotal } from './formatters';
+import { ITEM_GRID, TYPE_CONFIG } from '../transactionConfig';
+import { formatQuantity, formatRupiah, getTotal } from '../formatters';
 
 function SectionTitle({
   children,

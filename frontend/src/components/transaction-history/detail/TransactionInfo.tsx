@@ -12,8 +12,8 @@ import {
 import { cn } from '@/lib/utils';
 import type { TransactionDetailData } from '@/types/transaction';
 
-import { STATUS_CONFIG } from './constants';
-import { formatShortDate, formatTime } from './formatters';
+import { STATUS_CONFIG } from '../transactionConfig';
+import { formatShortDate, formatTime } from '../formatters';
 
 function Pill({
   className,

@@ -1,8 +1,8 @@
 import { cn } from '@/lib/utils';
 import type { TransactionDetailData } from '@/types/transaction';
 
-import { TYPE_CONFIG } from './constants';
-import { formatRupiah, getTotal } from './formatters';
+import { TYPE_CONFIG } from '../transactionConfig';
+import { formatRupiah, getTotal } from '../formatters';
 
 export function TransactionSummary({
   transaction,
