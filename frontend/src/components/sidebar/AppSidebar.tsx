@@ -20,6 +20,7 @@ import AvatarBadge from '@/components/sidebar/AvatarBadge';
 
 import LogoImage from '@/assets/images/logo-dapur-fiku.png';
 import {
+  Archive,
   LayoutGrid,
   Mic,
   ScrollText,
@@ -47,14 +48,19 @@ const data = {
           icon: Mic,
         },
         {
+          title: 'Riwayat Transaksi',
+          url: '/transaction-history',
+          icon: ScrollText,
+        },
+        {
           title: 'HPP & Menu',
           url: '#',
-          icon: ScrollText,
+          icon: UtensilsCrossed,
         },
         {
           title: 'Bahan Baku & Stok',
           url: '#',
-          icon: UtensilsCrossed,
+          icon: Archive,
         },
         {
           title: 'Pengaturan',

@@ -4,6 +4,7 @@ import { type JSX } from 'react';
 import Login from '@/pages/Login';
 import { Route, Routes } from 'react-router-dom';
 import Dashboard from './pages/Dashboard';
+import TransactionHistory from './pages/TransactionHistory';
 import Transactions from './pages/Transactions';
 
 function App(): JSX.Element {
@@ -13,6 +14,7 @@ function App(): JSX.Element {
         <Route path="/login" element={<Login />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/transactions" element={<Transactions />} />
+        <Route path="/transaction-history" element={<TransactionHistory />} />
       </Routes>
     </>
   );
