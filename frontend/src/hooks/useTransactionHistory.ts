@@ -1,30 +1,11 @@
 import { endOfDay, isWithinInterval, startOfDay } from 'date-fns';
 import { useMemo, useState } from 'react';
-import type { DateRange } from 'react-day-picker';
 
-type TransactionType = 'penjualan' | 'pembelian-bahan' | 'pengeluaran';
-type PaymentStatus = 'lunas' | 'menunggu';
-
-export interface Transaction {
-  id: string;
-  date: string;
-  type: TransactionType;
-  description: string;
-  amount: number;
-  status: PaymentStatus;
-}
-
-export interface TransactionFilters {
-  dateRange?: DateRange;
-  categories: string[];
-}
-
-export interface PaginationState {
-  page: number;
-  pageSize: number;
-  total: number;
-  onPageChange: (page: number) => void;
-}
+import type {
+  PaginationState,
+  Transaction,
+  TransactionFilters,
+} from '@/types/transaction';
 
 export const PAGE_SIZE = 10;
 

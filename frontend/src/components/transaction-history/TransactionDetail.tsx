@@ -29,42 +29,14 @@ import {
 import type { ReactNode } from 'react';
 
 // type (mengikuti ERD: tabel transactions + transaction_items)
-type TransactionType = 'penjualan' | 'pembelian-bahan' | 'pengeluaran';
-type PaymentStatus = 'lunas' | 'menunggu';
+import type {
+  PaymentStatus,
+  TransactionDetailData,
+  TransactionRow,
+  TransactionType,
+} from '@/types/transaction';
 
-export interface TransactionItem {
-  id: string;
-  transactionId: string;
-  ingredientId: string;
-  itemName: string;
-  quantity: number;
-  unit: string;
-  unitPrice: number;
-}
-
-export interface TransactionDetailData {
-  id: string;
-  userId: string;
-  type: TransactionType;
-  /** DATE, mis. "2026-11-12" (tanpa jam) */
-  date: string;
-  category: string;
-  description: string | null;
-  customerName: string | null;
-  paymentStatus: PaymentStatus;
-  source: string;
-  /** TIMESTAMPTZ (ISO 8601). Jam transaksi diambil dari sini. */
-  createdAt: string;
-  updatedAt: string;
-  /**
-   * Belum ada di ERD. Dipakai hanya jika transaksi tidak punya item
-   * (mis. pengeluaran). Disarankan menambah kolom `total_amount`.
-   */
-  totalAmount?: number | null;
-  items: TransactionItem[];
-}
-
-interface TransactionDetailProps {
+export interface TransactionDetailProps {
   transaction: TransactionDetailData;
   onEdit?: (transaction: TransactionDetailData) => void;
   onDelete?: (transaction: TransactionDetailData) => void;
@@ -81,33 +53,6 @@ interface TransactionDetailDialogProps extends Pick<
   /** null saat data belum tersedia */
   transaction: TransactionDetailData | null;
   isLoading?: boolean;
-}
-
-// type: baris database (snake_case) + mapper
-interface TransactionItemRow {
-  id: string;
-  transaction_id: string;
-  ingredient_id: string;
-  item_name: string;
-  quantity: number | string; // NUMERIC bisa datang sebagai string
-  unit: string;
-  unit_price: number | string;
-}
-
-interface TransactionRow {
-  id: string;
-  user_id: string;
-  type: TransactionType;
-  date: string;
-  category: string;
-  description: string | null;
-  customer_name: string | null;
-  payment_status: PaymentStatus;
-  source: string;
-  created_at: string;
-  updated_at: string;
-  total_amount?: number | string | null;
-  transaction_items?: TransactionItemRow[];
 }
 
 // This module intentionally exports a data mapper alongside its UI components.
