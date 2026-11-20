@@ -2,7 +2,7 @@ import { Clock, Info } from 'lucide-react';
 
 import type { TransactionDetailData } from '@/types/transaction';
 
-import { formatDateTime, getTimeZoneLabel } from './formatters';
+import { formatDateTime, getTimeZoneLabel } from '../formatters';
 
 export function TransactionRecordedNote({
   transaction,

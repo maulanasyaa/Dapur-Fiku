@@ -10,7 +10,8 @@ const quantityFormatter = new Intl.NumberFormat('id-ID', {
   maximumFractionDigits: 3,
 });
 
-export const formatRupiah = (value: number) => `Rp ${rupiahFormatter.format(value)}`;
+export const formatRupiah = (value: number) =>
+  `Rp ${rupiahFormatter.format(value)}`;
 export const formatQuantity = (value: number) => quantityFormatter.format(value);
 
 // `date` bertipe DATE: pakai parseISO agar tidak bergeser zona waktu.
@@ -20,6 +21,11 @@ export const formatTime = (timestamp: string) =>
   format(new Date(timestamp), 'HH:mm');
 export const formatDateTime = (timestamp: string) =>
   format(new Date(timestamp), 'd MMM yyyy • HH:mm', { locale: id });
+
+// Date helper untuk daftar (menerima Date).
+export const formatListDate = (date: Date) =>
+  format(date, 'd MMM yyyy', { locale: id });
+export const formatListTime = (date: Date) => format(date, 'HH:mm');
 
 // Label zona waktu Indonesia dari offset perangkat (WIB/WITA/WIT).
 export function getTimeZoneLabel(timestamp: string) {
