@@ -14,11 +14,9 @@ import {
   CategoryPopoverContent,
   PopoverComponent,
 } from '@/components/transaction-history/TransactionFilters';
-import {
-  TransactionHistoryList,
-  type Transaction,
-} from '@/components/transaction-history/TransactionHistoryList';
+import { TransactionHistoryList } from '@/components/transaction-history/TransactionHistoryList';
 import { useTransactionHistory } from '@/hooks/useTransactionHistory';
+import type { Transaction } from '@/types/transaction';
 
 interface TransactionHistoryProps {
   dateRange?: DateRange;
