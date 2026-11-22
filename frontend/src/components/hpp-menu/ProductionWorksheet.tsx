@@ -1,5 +1,7 @@
 // Lembar kerja produksi berdasarkan produk yang dipilih.
 
+import { useEffect, useState } from 'react';
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,8 +12,11 @@ import {
   calculateMargin,
   calculateTotalCost,
   formatRupiah,
+  resolveIngredients,
 } from '@/lib/hpp-calculation';
 import { cn } from '@/lib/utils';
+
+import { ingredients as masterIngredients } from '@/data/ingredients';
 
 import type { ProductionWorksheetProps } from '@/types/hpp-menu';
 
@@ -20,7 +25,21 @@ export default function ProductionWorksheet({
   recipe,
   onPriceChange,
 }: ProductionWorksheetProps & { onPriceChange?: (price: number) => void }) {
-  const ingredientTotal = recipe.ingredients.reduce(
+  // Draft string lokal untuk harga jual — mencegah bug "0 di depan":
+  // input tidak dipaksa jadi angka tiap ketikan, sehingga bisa dikosongkan.
+  const [priceDraft, setPriceDraft] = useState(() =>
+    Number.isFinite(product.price) ? String(product.price) : ''
+  );
+
+  // Sinkronkan draft saat produk terpilih berubah, bukan saat harga berubah
+  // (agar input tidak ter-reset di tengah mengetik).
+  useEffect(() => {
+    setPriceDraft(Number.isFinite(product.price) ? String(product.price) : '');
+  }, [product.id]);
+
+  const resolvedIngredients = resolveIngredients(recipe, masterIngredients);
+
+  const ingredientTotal = resolvedIngredients.reduce(
     (total, ingredient) => total + ingredient.quantity * ingredient.unitPrice,
     0
   );
@@ -30,11 +49,29 @@ export default function ProductionWorksheet({
     0
   );
 
-  const productionTotal = calculateTotalCost(recipe);
-  const hppPerUnit = calculateHpp(recipe);
+  const productionTotal = calculateTotalCost(recipe, masterIngredients);
+  const hppPerUnit = calculateHpp(recipe, masterIngredients);
 
-  const foodCostPct = calculateFoodCostPercentage(hppPerUnit, product.price);
-  const margin = calculateMargin(hppPerUnit, product.price);
+  const priceValue = Number(priceDraft);
+  const hasPrice = priceDraft.trim() !== '' && Number.isFinite(priceValue);
+
+  function handlePriceChange(value: string) {
+    setPriceDraft(value);
+    if (value.trim() === '') {
+      onPriceChange?.(NaN);
+      return;
+    }
+    const parsed = Number(value);
+    if (Number.isFinite(parsed)) {
+      onPriceChange?.(parsed);
+    }
+  }
+
+  const foodCostPct = calculateFoodCostPercentage(
+    hppPerUnit,
+    hasPrice ? priceValue : NaN
+  );
+  const margin = calculateMargin(hppPerUnit, hasPrice ? priceValue : NaN);
   const marginPct = foodCostPct == null ? null : 100 - foodCostPct;
 
   // tone untuk food cost %: baik ≤30, sedang ≤40, tinggi >40
@@ -80,10 +117,9 @@ export default function ProductionWorksheet({
                 inputMode="numeric"
                 min={0}
                 step="any"
-                value={Number.isFinite(product.price) ? product.price : ''}
-                onChange={(event) =>
-                  onPriceChange?.(Number(event.target.value))
-                }
+                placeholder="Masukkan harga jual"
+                value={priceDraft}
+                onChange={(event) => handlePriceChange(event.target.value)}
               />
               <p className="text-xs text-muted-foreground">
                 Dipakai untuk menghitung margin &amp; food cost %.
@@ -95,7 +131,7 @@ export default function ProductionWorksheet({
             <h3 className="mb-3 font-semibold">Komposisi Bahan Baku</h3>
 
             <div className="space-y-3">
-              {recipe.ingredients.map((ingredient) => {
+              {resolvedIngredients.map((ingredient) => {
                 const subtotal = ingredient.quantity * ingredient.unitPrice;
 
                 return (

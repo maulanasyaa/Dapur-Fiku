@@ -10,10 +10,9 @@ export interface Product {
 }
 
 export interface RecipeIngredient {
-  name: string;
+  /** Referensi ke ingredients.id — harga/satuan dibaca dari master, bukan disalin. */
+  ingredientId: number;
   quantity: number;
-  unit: string;
-  unitPrice: number;
 }
 
 export interface CostComponent {

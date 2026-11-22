@@ -18,6 +18,8 @@ import { SummarySection } from '@/components/hpp-menu/SummarySection';
 
 import { ingredients } from '@/data/ingredients';
 
+import { resolveIngredients } from '@/lib/hpp-calculation';
+
 import type {
   Product,
   RecipeDetail,
@@ -57,10 +59,10 @@ export default function AddRecipeDialog({
     (name) => !additionalCosts.some((cost) => cost.name === name)
   );
 
-  const ingredientTotal = recipeIngredients.reduce(
-    (total, item) => total + item.quantity * item.unitPrice,
-    0
-  );
+  const ingredientTotal = resolveIngredients(
+    { yieldQuantity: 1, yieldUnit: '', ingredients: recipeIngredients, additionalCosts: [] },
+    ingredients
+  ).reduce((total, line) => total + line.quantity * line.unitPrice, 0);
 
   const additionalCostTotal = additionalCosts.reduce(
     (total, cost) => total + cost.amount,
@@ -75,15 +77,13 @@ export default function AddRecipeDialog({
 
     if (!selected || !(quantity > 0) || !Number.isFinite(quantity)) return;
     if (quantity > selected.stock) return;
-    if (recipeIngredients.some((item) => item.name === selected.name)) return;
+    if (recipeIngredients.some((item) => item.ingredientId === selected.id)) return;
 
     setRecipeIngredients((current) => [
       ...current,
       {
-        name: selected.name,
+        ingredientId: selected.id,
         quantity,
-        unit: selected.unit,
-        unitPrice: selected.unitPrice,
       },
     ]);
 
@@ -91,9 +91,9 @@ export default function AddRecipeDialog({
     setIngredientQuantity('1');
   }
 
-  function handleRemoveIngredient(name: string) {
+  function handleRemoveIngredient(ingredientId: number) {
     setRecipeIngredients((current) =>
-      current.filter((item) => item.name !== name)
+      current.filter((item) => item.ingredientId !== ingredientId)
     );
   }
 
