@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Trash2, Plus } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 
 import {
   Dialog,
@@ -29,85 +29,81 @@ interface AddRecipeDialogProps {
   onSave: (product: Omit<Product, 'id'>, recipe: RecipeDetail) => void;
 }
 
+const costOptions = ['Kemasan', 'Utilitas', 'Tenaga Kerja'];
+
 export default function AddRecipeDialog({
   open,
   onOpenChange,
   onSave,
 }: AddRecipeDialogProps) {
-  // State informasi menu
   const [productName, setProductName] = useState('');
   const [category, setCategory] = useState('Kue Loyang');
   const [yieldQuantity, setYieldQuantity] = useState('1');
   const [yieldUnit, setYieldUnit] = useState('potong');
 
-  // State komposisi bahan baku
   const [selectedIngredientId, setSelectedIngredientId] = useState('');
   const [ingredientQuantity, setIngredientQuantity] = useState('1');
   const [recipeIngredients, setRecipeIngredients] = useState<
     RecipeIngredient[]
   >([]);
 
-  // State biaya produksi tambahan
-  const [selectedCostName, setSelectedCostName] = useState('Kemasan');
+  const [selectedCostName, setSelectedCostName] = useState('');
   const [costAmount, setCostAmount] = useState('');
   const [additionalCosts, setAdditionalCosts] = useState<CostComponent[]>([]);
 
   const selectedIngredient = ingredients.find(
-    (ingredient) => ingredient.id === Number(selectedIngredientId)
-  );
-
-  const isDuplicate = recipeIngredients.some(
-    (item) => item.name === selectedIngredient?.name
+    (item) => item.id === Number(selectedIngredientId)
   );
 
   const quantity = Number(ingredientQuantity);
+
+  const isDuplicateIngredient = recipeIngredients.some(
+    (item) => item.name === selectedIngredient?.name
+  );
 
   const canAddIngredient =
     selectedIngredient &&
     quantity > 0 &&
     Number.isFinite(quantity) &&
     quantity <= selectedIngredient.stock &&
-    !isDuplicate;
+    !isDuplicateIngredient;
 
-  // Total biaya bahan baku
+  const availableCosts = costOptions.filter(
+    (name) => !additionalCosts.some((cost) => cost.name === name)
+  );
+
   const ingredientTotal = recipeIngredients.reduce(
     (total, item) => total + item.quantity * item.unitPrice,
     0
   );
 
-  // Total biaya tambahan
   const additionalCostTotal = additionalCosts.reduce(
     (total, cost) => total + cost.amount,
     0
   );
 
-  const availableCostNames = ['Kemasan', 'Utilitas', 'Tenaga Kerja'];
-
-  // Tambah bahan baku
   function handleAddIngredient() {
     if (!selectedIngredient || !canAddIngredient) return;
 
-    const newIngredient: RecipeIngredient = {
-      name: selectedIngredient.name,
-      quantity,
-      unit: selectedIngredient.unit,
-      unitPrice: selectedIngredient.unitPrice,
-    };
-
-    setRecipeIngredients((current) => [...current, newIngredient]);
+    setRecipeIngredients((current) => [
+      ...current,
+      {
+        name: selectedIngredient.name,
+        quantity,
+        unit: selectedIngredient.unit,
+        unitPrice: selectedIngredient.unitPrice,
+      },
+    ]);
 
     setSelectedIngredientId('');
     setIngredientQuantity('1');
   }
 
-  // Hapus bahan baku
   function handleRemoveIngredient(name: string) {
     setRecipeIngredients((current) =>
       current.filter((item) => item.name !== name)
     );
   }
-
-  // Tambah biaya tambahan
 
   function handleAddCost() {
     const amount = Number(costAmount);
@@ -116,7 +112,7 @@ export default function AddRecipeDialog({
       !selectedCostName ||
       !Number.isFinite(amount) ||
       amount <= 0 ||
-      additionalCosts.some((cost) => cost.name === selectedCostName)
+      !availableCosts.includes(selectedCostName)
     ) {
       return;
     }
@@ -126,53 +122,47 @@ export default function AddRecipeDialog({
       { name: selectedCostName, amount },
     ]);
 
-    const nextCost = availableCostNames.find(
-      (name) =>
-        name !== selectedCostName &&
-        !additionalCosts.some((cost) => cost.name === name)
-    );
-
-    setSelectedCostName(nextCost ?? '');
+    setSelectedCostName('');
     setCostAmount('');
   }
 
-  // Hapus biaya tambahan
   function handleRemoveCost(name: string) {
     setAdditionalCosts((current) =>
       current.filter((cost) => cost.name !== name)
     );
   }
 
-  // Simpan resep baru
   function handleSave() {
-    const quantity = Number(yieldQuantity);
+    const yieldValue = Number(yieldQuantity);
 
     if (
       !productName.trim() ||
-      !category ||
-      !Number.isFinite(quantity) ||
-      quantity <= 0 ||
       !yieldUnit.trim() ||
+      !Number.isFinite(yieldValue) ||
+      yieldValue <= 0 ||
       recipeIngredients.length === 0
     ) {
       return;
     }
 
-    const newProduct = {
-      name: productName.trim(),
-      category,
-    };
+    onSave(
+      {
+        name: productName.trim(),
+        category,
+      },
+      {
+        yieldQuantity: yieldValue,
+        yieldUnit: yieldUnit.trim(),
+        ingredients: recipeIngredients,
+        additionalCosts,
+      }
+    );
 
-    const newRecipe: RecipeDetail = {
-      yieldQuantity: quantity,
-      yieldUnit: yieldUnit.trim(),
-      ingredients: recipeIngredients,
-      additionalCosts,
-    };
+    resetForm();
+    onOpenChange(false);
+  }
 
-    onSave(newProduct, newRecipe);
-
-    // Reset seluruh form
+  function resetForm() {
     setProductName('');
     setCategory('Kue Loyang');
     setYieldQuantity('1');
@@ -182,11 +172,9 @@ export default function AddRecipeDialog({
     setIngredientQuantity('1');
     setRecipeIngredients([]);
 
-    setSelectedCostName('Kemasan');
+    setSelectedCostName('');
     setCostAmount('');
     setAdditionalCosts([]);
-
-    onOpenChange(false);
   }
 
   return (
@@ -194,15 +182,13 @@ export default function AddRecipeDialog({
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Tambah Resep / Menu Baru</DialogTitle>
-
           <DialogDescription>
             Masukkan informasi menu dan komposisi bahan produksinya.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6">
-          {/* Informasi Menu */}
-          <div className="space-y-4">
+          <section className="space-y-4">
             <h3 className="font-semibold">Informasi Menu</h3>
 
             <div className="space-y-2">
@@ -252,20 +238,18 @@ export default function AddRecipeDialog({
                 />
               </div>
             </div>
-          </div>
+          </section>
 
-          {/* Komposisi Bahan Baku */}
-          <div className="space-y-4 border-t pt-5">
+          <section className="space-y-4 border-t pt-5">
             <div>
               <h3 className="font-semibold">Komposisi Bahan Baku</h3>
               <p className="mt-1 text-xs text-muted-foreground">
-                Pilih bahan yang sudah tersedia di data stok.
+                Pilih bahan yang tersedia di data stok.
               </p>
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="ingredient">Pilih Bahan Baku</Label>
-
               <select
                 id="ingredient"
                 value={selectedIngredientId}
@@ -275,7 +259,6 @@ export default function AddRecipeDialog({
                 className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
               >
                 <option value="">Pilih bahan baku</option>
-
                 {ingredients.map((ingredient) => (
                   <option
                     key={ingredient.id}
@@ -298,9 +281,7 @@ export default function AddRecipeDialog({
                   <span className="text-muted-foreground">
                     Harga per {selectedIngredient.unit}
                   </span>
-                  <span className="font-medium">
-                    {formatRupiah(selectedIngredient.unitPrice)}
-                  </span>
+                  <span>{formatRupiah(selectedIngredient.unitPrice)}</span>
                 </div>
 
                 <div className="mt-1 flex justify-between">
@@ -315,7 +296,6 @@ export default function AddRecipeDialog({
 
             <div className="space-y-2">
               <Label htmlFor="ingredientQuantity">Jumlah Penggunaan</Label>
-
               <Input
                 id="ingredientQuantity"
                 type="number"
@@ -327,13 +307,13 @@ export default function AddRecipeDialog({
 
               {selectedIngredient && quantity > selectedIngredient.stock && (
                 <p className="text-xs text-destructive">
-                  Jumlah penggunaan melebihi stok yang tersedia.
+                  Jumlah penggunaan melebihi stok.
                 </p>
               )}
 
-              {isDuplicate && (
+              {isDuplicateIngredient && (
                 <p className="text-xs text-destructive">
-                  Bahan ini sudah ditambahkan ke resep.
+                  Bahan sudah ditambahkan.
                 </p>
               )}
             </div>
@@ -349,48 +329,42 @@ export default function AddRecipeDialog({
               Tambah Bahan
             </Button>
 
-            {recipeIngredients.length > 0 && (
-              <div className="space-y-3">
-                <h4 className="text-sm font-semibold">Bahan yang Digunakan</h4>
-
-                {recipeIngredients.map((item) => (
-                  <div
-                    key={item.name}
-                    className="flex items-center justify-between gap-3 rounded-lg border p-3"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-medium">{item.name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {item.quantity} {item.unit} ×{' '}
-                        {formatRupiah(item.unitPrice)}
-                      </p>
-                      <p className="mt-1 text-sm font-semibold">
-                        {formatRupiah(item.quantity * item.unitPrice)}
-                      </p>
-                    </div>
-
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleRemoveIngredient(item.name)}
-                      aria-label={`Hapus ${item.name}`}
-                    >
-                      <Trash2 className="size-4 text-destructive" />
-                    </Button>
-                  </div>
-                ))}
-
-                <div className="flex justify-between border-t pt-3 font-semibold">
-                  <span>Total Biaya Bahan</span>
-                  <span>{formatRupiah(ingredientTotal)}</span>
+            {recipeIngredients.map((item) => (
+              <div
+                key={item.name}
+                className="flex items-center justify-between gap-3 rounded-lg border p-3"
+              >
+                <div>
+                  <p className="font-medium">{item.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {item.quantity} {item.unit} × {formatRupiah(item.unitPrice)}
+                  </p>
+                  <p className="mt-1 text-sm font-semibold">
+                    {formatRupiah(item.quantity * item.unitPrice)}
+                  </p>
                 </div>
+
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => handleRemoveIngredient(item.name)}
+                  aria-label={`Hapus ${item.name}`}
+                >
+                  <Trash2 className="size-4 text-destructive" />
+                </Button>
+              </div>
+            ))}
+
+            {recipeIngredients.length > 0 && (
+              <div className="flex justify-between border-t pt-3 font-semibold">
+                <span>Total Biaya Bahan</span>
+                <span>{formatRupiah(ingredientTotal)}</span>
               </div>
             )}
-          </div>
+          </section>
 
-          {/* Biaya Produksi Tambahan */}
-          <div className="space-y-4 border-t pt-5">
+          <section className="space-y-4 border-t pt-5">
             <div>
               <h3 className="font-semibold">Biaya Produksi Tambahan</h3>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -400,29 +374,23 @@ export default function AddRecipeDialog({
 
             <div className="space-y-2">
               <Label htmlFor="costName">Jenis Biaya</Label>
-
               <select
                 id="costName"
                 value={selectedCostName}
                 onChange={(event) => setSelectedCostName(event.target.value)}
                 className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
               >
-                {availableCostNames
-                  .filter(
-                    (name) =>
-                      !additionalCosts.some((cost) => cost.name === name)
-                  )
-                  .map((name) => (
-                    <option key={name} value={name}>
-                      {name}
-                    </option>
-                  ))}
+                <option value="">Pilih jenis biaya</option>
+                {availableCosts.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
               </select>
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="costAmount">Nominal Biaya (Rp)</Label>
-
               <Input
                 id="costAmount"
                 type="number"
@@ -449,44 +417,39 @@ export default function AddRecipeDialog({
               Tambah Biaya
             </Button>
 
-            {additionalCosts.length > 0 && (
-              <div className="space-y-3">
-                <h4 className="text-sm font-semibold">Daftar Biaya Tambahan</h4>
-
-                {additionalCosts.map((cost) => (
-                  <div
-                    key={cost.name}
-                    className="flex items-center justify-between gap-3 rounded-lg border p-3"
-                  >
-                    <div>
-                      <p className="font-medium">{cost.name}</p>
-                      <p className="text-sm font-semibold">
-                        {formatRupiah(cost.amount)}
-                      </p>
-                    </div>
-
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Hapus biaya ${cost.name}`}
-                      onClick={() => handleRemoveCost(cost.name)}
-                    >
-                      <Trash2 className="size-4 text-destructive" />
-                    </Button>
-                  </div>
-                ))}
-
-                <div className="flex justify-between border-t pt-3 font-semibold">
-                  <span>Total Biaya Tambahan</span>
-                  <span>{formatRupiah(additionalCostTotal)}</span>
+            {additionalCosts.map((cost) => (
+              <div
+                key={cost.name}
+                className="flex items-center justify-between gap-3 rounded-lg border p-3"
+              >
+                <div>
+                  <p className="font-medium">{cost.name}</p>
+                  <p className="text-sm font-semibold">
+                    {formatRupiah(cost.amount)}
+                  </p>
                 </div>
+
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => handleRemoveCost(cost.name)}
+                  aria-label={`Hapus biaya ${cost.name}`}
+                >
+                  <Trash2 className="size-4 text-destructive" />
+                </Button>
+              </div>
+            ))}
+
+            {additionalCosts.length > 0 && (
+              <div className="flex justify-between border-t pt-3 font-semibold">
+                <span>Total Biaya Tambahan</span>
+                <span>{formatRupiah(additionalCostTotal)}</span>
               </div>
             )}
-          </div>
+          </section>
 
-          {/* Ringkasan Biaya Produksi */}
-          <div className="space-y-2 rounded-lg bg-muted p-4">
+          <section className="space-y-2 rounded-lg bg-muted p-4">
             <h3 className="font-semibold">Ringkasan Biaya Produksi</h3>
 
             <div className="flex justify-between text-sm">
@@ -503,10 +466,9 @@ export default function AddRecipeDialog({
               <span>Total Biaya Produksi</span>
               <span>{formatRupiah(ingredientTotal + additionalCostTotal)}</span>
             </div>
-          </div>
+          </section>
         </div>
 
-        {/* Tombol Aksi */}
         <div className="flex justify-end gap-2 border-t pt-4">
           <Button
             type="button"
