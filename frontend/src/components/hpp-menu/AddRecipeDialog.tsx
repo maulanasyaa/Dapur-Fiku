@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
 
 import {
   Dialog,
@@ -13,8 +12,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
+import { CostSection } from '@/components/hpp-menu/CostSection';
+import { IngredientSection } from '@/components/hpp-menu/IngredientSection';
+import { SummarySection } from '@/components/hpp-menu/SummarySection';
+
 import { ingredients } from '@/data/ingredients';
-import { formatRupiah } from '@/lib/hpp-calculation';
 
 import type {
   Product,
@@ -51,23 +53,6 @@ export default function AddRecipeDialog({
   const [costAmount, setCostAmount] = useState('');
   const [additionalCosts, setAdditionalCosts] = useState<CostComponent[]>([]);
 
-  const selectedIngredient = ingredients.find(
-    (item) => item.id === Number(selectedIngredientId)
-  );
-
-  const quantity = Number(ingredientQuantity);
-
-  const isDuplicateIngredient = recipeIngredients.some(
-    (item) => item.name === selectedIngredient?.name
-  );
-
-  const canAddIngredient =
-    selectedIngredient &&
-    quantity > 0 &&
-    Number.isFinite(quantity) &&
-    quantity <= selectedIngredient.stock &&
-    !isDuplicateIngredient;
-
   const availableCosts = costOptions.filter(
     (name) => !additionalCosts.some((cost) => cost.name === name)
   );
@@ -83,15 +68,22 @@ export default function AddRecipeDialog({
   );
 
   function handleAddIngredient() {
-    if (!selectedIngredient || !canAddIngredient) return;
+    const selected = ingredients.find(
+      (item) => item.id === Number(selectedIngredientId)
+    );
+    const quantity = Number(ingredientQuantity);
+
+    if (!selected || !(quantity > 0) || !Number.isFinite(quantity)) return;
+    if (quantity > selected.stock) return;
+    if (recipeIngredients.some((item) => item.name === selected.name)) return;
 
     setRecipeIngredients((current) => [
       ...current,
       {
-        name: selectedIngredient.name,
+        name: selected.name,
         quantity,
-        unit: selectedIngredient.unit,
-        unitPrice: selectedIngredient.unitPrice,
+        unit: selected.unit,
+        unitPrice: selected.unitPrice,
       },
     ]);
 
@@ -240,233 +232,32 @@ export default function AddRecipeDialog({
             </div>
           </section>
 
-          <section className="space-y-4 border-t pt-5">
-            <div>
-              <h3 className="font-semibold">Komposisi Bahan Baku</h3>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Pilih bahan yang tersedia di data stok.
-              </p>
-            </div>
+          <IngredientSection
+            ingredients={ingredients}
+            selectedIngredientId={selectedIngredientId}
+            onSelectedIngredientChange={setSelectedIngredientId}
+            ingredientQuantity={ingredientQuantity}
+            onIngredientQuantityChange={setIngredientQuantity}
+            recipeIngredients={recipeIngredients}
+            onAddIngredient={handleAddIngredient}
+            onRemoveIngredient={handleRemoveIngredient}
+          />
 
-            <div className="space-y-2">
-              <Label htmlFor="ingredient">Pilih Bahan Baku</Label>
-              <select
-                id="ingredient"
-                value={selectedIngredientId}
-                onChange={(event) =>
-                  setSelectedIngredientId(event.target.value)
-                }
-                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-              >
-                <option value="">Pilih bahan baku</option>
-                {ingredients.map((ingredient) => (
-                  <option
-                    key={ingredient.id}
-                    value={ingredient.id}
-                    disabled={
-                      recipeIngredients.some(
-                        (item) => item.name === ingredient.name
-                      ) || ingredient.stock <= 0
-                    }
-                  >
-                    {ingredient.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <CostSection
+            availableCosts={availableCosts}
+            selectedCostName={selectedCostName}
+            onSelectedCostChange={setSelectedCostName}
+            costAmount={costAmount}
+            onCostAmountChange={setCostAmount}
+            additionalCosts={additionalCosts}
+            onAddCost={handleAddCost}
+            onRemoveCost={handleRemoveCost}
+          />
 
-            {selectedIngredient && (
-              <div className="rounded-lg bg-muted p-3 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">
-                    Harga per {selectedIngredient.unit}
-                  </span>
-                  <span>{formatRupiah(selectedIngredient.unitPrice)}</span>
-                </div>
-
-                <div className="mt-1 flex justify-between">
-                  <span className="text-muted-foreground">Stok tersedia</span>
-                  <span>
-                    {selectedIngredient.stock.toLocaleString('id-ID')}{' '}
-                    {selectedIngredient.unit}
-                  </span>
-                </div>
-              </div>
-            )}
-
-            <div className="space-y-2">
-              <Label htmlFor="ingredientQuantity">Jumlah Penggunaan</Label>
-              <Input
-                id="ingredientQuantity"
-                type="number"
-                min="0.01"
-                step="any"
-                value={ingredientQuantity}
-                onChange={(event) => setIngredientQuantity(event.target.value)}
-              />
-
-              {selectedIngredient && quantity > selectedIngredient.stock && (
-                <p className="text-xs text-destructive">
-                  Jumlah penggunaan melebihi stok.
-                </p>
-              )}
-
-              {isDuplicateIngredient && (
-                <p className="text-xs text-destructive">
-                  Bahan sudah ditambahkan.
-                </p>
-              )}
-            </div>
-
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full"
-              disabled={!canAddIngredient}
-              onClick={handleAddIngredient}
-            >
-              <Plus className="mr-2 size-4" />
-              Tambah Bahan
-            </Button>
-
-            {recipeIngredients.map((item) => (
-              <div
-                key={item.name}
-                className="flex items-center justify-between gap-3 rounded-lg border p-3"
-              >
-                <div>
-                  <p className="font-medium">{item.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {item.quantity} {item.unit} × {formatRupiah(item.unitPrice)}
-                  </p>
-                  <p className="mt-1 text-sm font-semibold">
-                    {formatRupiah(item.quantity * item.unitPrice)}
-                  </p>
-                </div>
-
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleRemoveIngredient(item.name)}
-                  aria-label={`Hapus ${item.name}`}
-                >
-                  <Trash2 className="size-4 text-destructive" />
-                </Button>
-              </div>
-            ))}
-
-            {recipeIngredients.length > 0 && (
-              <div className="flex justify-between border-t pt-3 font-semibold">
-                <span>Total Biaya Bahan</span>
-                <span>{formatRupiah(ingredientTotal)}</span>
-              </div>
-            )}
-          </section>
-
-          <section className="space-y-4 border-t pt-5">
-            <div>
-              <h3 className="font-semibold">Biaya Produksi Tambahan</h3>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Masukkan biaya di luar bahan baku.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="costName">Jenis Biaya</Label>
-              <select
-                id="costName"
-                value={selectedCostName}
-                onChange={(event) => setSelectedCostName(event.target.value)}
-                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-              >
-                <option value="">Pilih jenis biaya</option>
-                {availableCosts.map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="costAmount">Nominal Biaya (Rp)</Label>
-              <Input
-                id="costAmount"
-                type="number"
-                min="1"
-                placeholder="Contoh: 50000"
-                value={costAmount}
-                onChange={(event) => setCostAmount(event.target.value)}
-              />
-            </div>
-
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full"
-              disabled={
-                !selectedCostName ||
-                !costAmount ||
-                !Number.isFinite(Number(costAmount)) ||
-                Number(costAmount) <= 0
-              }
-              onClick={handleAddCost}
-            >
-              <Plus className="mr-2 size-4" />
-              Tambah Biaya
-            </Button>
-
-            {additionalCosts.map((cost) => (
-              <div
-                key={cost.name}
-                className="flex items-center justify-between gap-3 rounded-lg border p-3"
-              >
-                <div>
-                  <p className="font-medium">{cost.name}</p>
-                  <p className="text-sm font-semibold">
-                    {formatRupiah(cost.amount)}
-                  </p>
-                </div>
-
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleRemoveCost(cost.name)}
-                  aria-label={`Hapus biaya ${cost.name}`}
-                >
-                  <Trash2 className="size-4 text-destructive" />
-                </Button>
-              </div>
-            ))}
-
-            {additionalCosts.length > 0 && (
-              <div className="flex justify-between border-t pt-3 font-semibold">
-                <span>Total Biaya Tambahan</span>
-                <span>{formatRupiah(additionalCostTotal)}</span>
-              </div>
-            )}
-          </section>
-
-          <section className="space-y-2 rounded-lg bg-muted p-4">
-            <h3 className="font-semibold">Ringkasan Biaya Produksi</h3>
-
-            <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Total Bahan Baku</span>
-              <span>{formatRupiah(ingredientTotal)}</span>
-            </div>
-
-            <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Biaya Tambahan</span>
-              <span>{formatRupiah(additionalCostTotal)}</span>
-            </div>
-
-            <div className="flex justify-between border-t pt-3 font-semibold">
-              <span>Total Biaya Produksi</span>
-              <span>{formatRupiah(ingredientTotal + additionalCostTotal)}</span>
-            </div>
-          </section>
+          <SummarySection
+            ingredientTotal={ingredientTotal}
+            additionalCostTotal={additionalCostTotal}
+          />
         </div>
 
         <div className="flex justify-end gap-2 border-t pt-4">
