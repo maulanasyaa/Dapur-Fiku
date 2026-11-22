@@ -9,19 +9,24 @@ import { useHppMenu } from '@/hooks/useHppMenu';
 import type { Product, RecipeDetail } from '@/types/hpp-menu';
 
 import ProductList from '@/components/hpp-menu/ProductList';
+import { ProductListSkeleton } from '@/components/hpp-menu/ProductListSkeleton';
 import ProductionWorksheet from '@/components/hpp-menu/ProductionWorksheet';
+import { ProductionWorksheetSkeleton } from '@/components/hpp-menu/ProductionWorksheetSkeleton';
 import AddRecipeDialog from '@/components/hpp-menu/AddRecipeDialog';
 
 export default function HppMenu() {
   // Mengambil data produk dan resep dari custom hook
-  const { products, recipes, addProduct, updateProductPrice } = useHppMenu();
+  const { products, recipes, isLoading, addProduct, updateProductPrice } =
+    useHppMenu();
 
-  const [selectedProduct, setSelectedProduct] = useState<Product>(products[0]);
+  // Crash-safe: null ketika belum ada produk (hindari undefined → crash)
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(
+    products[0] ?? null
+  );
 
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [isSimulationOpen, setIsSimulationOpen] = useState(false);
 
-  const selectedRecipe = recipes[selectedProduct.id];
+  const selectedRecipe = selectedProduct ? recipes[selectedProduct.id] : undefined;
 
   // Menyimpan menu dan resep baru
   function handleAddProduct(
@@ -36,9 +41,10 @@ export default function HppMenu() {
 
   // Perbarui harga jual produk terpilih (bisa juga dari ProductionWorksheet)
   function handlePriceChange(price: number) {
+    if (!selectedProduct) return;
     if (!Number.isFinite(price) || price < 0) return;
     updateProductPrice(selectedProduct.id, price);
-    setSelectedProduct((current) => ({ ...current, price }));
+    setSelectedProduct((current) => (current ? { ...current, price } : current));
   }
 
   return (
@@ -55,14 +61,6 @@ export default function HppMenu() {
         </header>
 
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:justify-end">
-          <Button
-            variant="outline"
-            onClick={() => setIsSimulationOpen(true)}
-            disabled={!selectedRecipe}
-          >
-            Simulasi Kenaikan Bahan Baku
-          </Button>
-
           <Button onClick={() => setIsAddDialogOpen(true)}>
             <Plus className="mr-2 size-4" />
             Tambah Resep / Menu Baru
@@ -70,14 +68,29 @@ export default function HppMenu() {
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(280px,0.85fr)_minmax(0,1.5fr)]">
-          <ProductList
-            products={products}
-            recipes={recipes}
-            selectedProductId={selectedProduct.id}
-            onSelectProduct={setSelectedProduct}
-          />
+          {isLoading ? (
+            <ProductListSkeleton />
+          ) : (
+            <ProductList
+              products={products}
+              recipes={recipes}
+              selectedProductId={selectedProduct?.id ?? -1}
+              onSelectProduct={setSelectedProduct}
+            />
+          )}
 
-          {selectedRecipe && (
+          {isLoading ? (
+            <ProductionWorksheetSkeleton />
+          ) : !selectedProduct ? (
+            <div className="rounded-lg border bg-card p-8 text-center text-sm text-muted-foreground">
+              Pilih menu untuk melihat rincian biaya produksinya.
+            </div>
+          ) : !selectedRecipe ? (
+            <div className="rounded-lg border bg-card p-8 text-center text-sm text-muted-foreground">
+              {selectedProduct.name} belum memiliki resep. Tambahkan resep untuk
+              menghitung HPP.
+            </div>
+          ) : (
             <ProductionWorksheet
               product={selectedProduct}
               recipe={selectedRecipe}
