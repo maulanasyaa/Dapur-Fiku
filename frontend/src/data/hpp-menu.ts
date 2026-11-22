@@ -6,21 +6,25 @@ export const products: Product[] = [
     id: 1,
     name: 'Chiffon Pandan Keju',
     category: 'Kue Loyang',
+    price: 30000,
   },
   {
     id: 2,
     name: 'Brownies Fudgy Sekat',
     category: 'Kue Loyang',
+    price: 35000,
   },
   {
     id: 3,
     name: 'Roti Sisir Mentega',
     category: 'Pastry & Roti',
+    price: 18000,
   },
   {
     id: 4,
     name: 'Lapis Legit Prune',
     category: 'Kue Loyang',
+    price: 400000,
   },
 ];
 

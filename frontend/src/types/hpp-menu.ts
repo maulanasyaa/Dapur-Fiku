@@ -5,6 +5,8 @@ export interface Product {
   id: number;
   name: string;
   category: string;
+  /** Harga jual per unit (satuan hasil produksi). */
+  price: number;
 }
 
 export interface RecipeIngredient {

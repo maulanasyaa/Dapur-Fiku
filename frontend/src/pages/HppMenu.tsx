@@ -14,7 +14,7 @@ import AddRecipeDialog from '@/components/hpp-menu/AddRecipeDialog';
 
 export default function HppMenu() {
   // Mengambil data produk dan resep dari custom hook
-  const { products, recipes, addProduct } = useHppMenu();
+  const { products, recipes, addProduct, updateProductPrice } = useHppMenu();
 
   const [selectedProduct, setSelectedProduct] = useState<Product>(products[0]);
 
@@ -32,6 +32,13 @@ export default function HppMenu() {
 
     setSelectedProduct(newProduct);
     setIsAddDialogOpen(false);
+  }
+
+  // Perbarui harga jual produk terpilih (bisa juga dari ProductionWorksheet)
+  function handlePriceChange(price: number) {
+    if (!Number.isFinite(price) || price < 0) return;
+    updateProductPrice(selectedProduct.id, price);
+    setSelectedProduct((current) => ({ ...current, price }));
   }
 
   return (
@@ -74,6 +81,7 @@ export default function HppMenu() {
             <ProductionWorksheet
               product={selectedProduct}
               recipe={selectedRecipe}
+              onPriceChange={handlePriceChange}
             />
           )}
         </div>

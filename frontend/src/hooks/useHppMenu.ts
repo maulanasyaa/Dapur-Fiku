@@ -26,9 +26,18 @@ export function useHppMenu() {
     return newProduct;
   }
 
+  function updateProductPrice(id: number, price: number) {
+    setProducts((current) =>
+      current.map((product) =>
+        product.id === id ? { ...product, price } : product
+      )
+    );
+  }
+
   return {
     products,
     recipes,
     addProduct,
+    updateProductPrice,
   };
 }

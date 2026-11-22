@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import type { ProductListProps } from '@/types/hpp-menu';
 
 export default function ProductList({
@@ -26,17 +27,19 @@ export default function ProductList({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => onSelectProduct(product)}
-                className={`w-full rounded-lg border p-4 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                  isSelected ? 'border-primary bg-accent' : ''
-                }`}
+                className={cn(
+                  'w-full rounded-lg border p-4 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  isSelected && 'border-primary bg-accent'
+                )}
               >
                 <span className="block font-medium">{product.name}</span>
                 <span className="mt-1 block text-sm text-muted-foreground">
                   {product.category}
                 </span>
                 <span className="mt-3 block text-xs text-muted-foreground">
-                  {recipe.ingredients.length} bahan · Hasil {recipe.yieldQuantity}{' '}
-                  {recipe.yieldUnit}
+                  {recipe
+                    ? `${recipe.ingredients.length} bahan · Hasil ${recipe.yieldQuantity} ${recipe.yieldUnit}`
+                    : 'Belum ada resep'}
                 </span>
               </button>
             </li>

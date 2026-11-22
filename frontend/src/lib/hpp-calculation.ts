@@ -32,3 +32,15 @@ export function calculateHpp(recipe: RecipeDetail) {
 
   return calculateTotalCost(recipe) / recipe.yieldQuantity;
 }
+
+/** Food cost % = HPP ÷ harga jual × 100. Null jika harga jual belum diisi / tak valid. */
+export function calculateFoodCostPercentage(hppPerUnit: number, price: number) {
+  if (!(price > 0)) return null;
+  return (hppPerUnit / price) * 100;
+}
+
+/** Margin kotor per unit = harga jual − HPP. Null jika harga jual belum diisi / tak valid. */
+export function calculateMargin(hppPerUnit: number, price: number) {
+  if (!(price > 0)) return null;
+  return price - hppPerUnit;
+}
