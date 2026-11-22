@@ -160,24 +160,24 @@ function PageFooter(): JSX.Element {
 
 function Login(): JSX.Element {
   return (
-    <div className="bg-background text-foreground flex min-h-dvh flex-col lg:h-dvh lg:flex-row">
-      {/* Panel kiri: identitas & bukti sosial */}
-      <aside className="flex flex-col items-center lg:bg-accent lg:text-accent-foreground lg:h-full lg:w-1/2 lg:items-stretch lg:justify-between lg:gap-6 lg:overflow-hidden lg:p-10">
-        <MobileIntro />
-        <DesktopIntro />
-        <HeroImage />
-        <div className="hidden flex-col gap-5 lg:flex">
-          <Testimonial />
-          <FeatureList />
+    <div className="bg-background text-foreground flex min-h-dvh flex-col lg:h-dvh lg:grid lg:grid-cols-[minmax(0,1.65fr)_minmax(360px,1fr)]">
+      {/* Panel kiri: branding & info produk (≈62%) */}
+      <aside className="flex flex-col items-center lg:bg-accent lg:text-accent-foreground lg:h-full lg:items-stretch lg:overflow-hidden lg:px-12 lg:py-10">
+        <div className="flex w-full flex-col items-center justify-center gap-8 lg:mx-auto lg:max-w-3xl">
+          <MobileIntro />
+          <DesktopIntro />
+          <HeroImage />
+          <div className="hidden w-full flex-col gap-5 lg:flex">
+            <Testimonial />
+            <FeatureList />
+          </div>
         </div>
       </aside>
 
-      {/* Panel kanan: form masuk */}
-      <main className="flex flex-1 flex-col items-center lg:h-full lg:w-1/2 lg:overflow-y-auto lg:px-12">
-        <div className="flex w-full flex-1 flex-col items-center justify-center py-6">
-          <div className="flex w-full max-w-md items-center justify-center">
-            <LoginForm />
-          </div>
+      {/* Panel kanan: autentikasi (≈38%) */}
+      <main className="flex flex-col lg:h-full lg:overflow-hidden lg:px-8">
+        <div className="grid flex-1 place-items-center py-6">
+          <LoginForm className="w-full max-w-xs" />
           <PrivacyNote />
         </div>
         <PageFooter />

@@ -40,7 +40,7 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
 
   return (
     <div
-      className={cn('flex flex-col gap-6 mt-5 w-11/12', className)}
+      className={cn('flex flex-col gap-6 mt-5', className)}
       {...props}
     >
       <Card className="ring-0 hover:ring-1">
