@@ -2,6 +2,7 @@
 import { type JSX } from 'react';
 
 import { FloatingThemeToggle } from '@/components/FloatingThemeToggle';
+import { Toaster } from '@/components/ui/sonner';
 import Login from '@/pages/Login';
 import { Route, Routes } from 'react-router-dom';
 import Dashboard from './pages/Dashboard';
@@ -20,6 +21,7 @@ function App(): JSX.Element {
         <Route path="/hpp-menu" element={<HppMenu />} />
       </Routes>
       <FloatingThemeToggle />
+      <Toaster position="top-center" />
     </>
   );
 }

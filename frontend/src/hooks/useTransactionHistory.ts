@@ -44,28 +44,46 @@ function filterTransactions(
   });
 }
 
+export interface TransactionMutations {
+  updateTransaction: (updated: Transaction) => void;
+  deleteTransaction: (id: string) => void;
+}
+
+/**
+ * State transaksi + filter/pagination.
+ * `source` bersifat hidup (state) sehingga edit/hapus langsung tercermin.
+ */
 export function useTransactionHistory({
   dateRange,
   categories,
   source = MOCK_TRANSACTIONS,
   pageSize = PAGE_SIZE,
 }: TransactionFilters & { source?: Transaction[]; pageSize?: number }) {
+  const [transactions, setTransactions] = useState<Transaction[]>(source);
+
+  const updateTransaction = (updated: Transaction) =>
+    setTransactions((prev) =>
+      prev.map((t) => (t.id === updated.id ? updated : t))
+    );
+
+  const deleteTransaction = (id: string) =>
+    setTransactions((prev) => prev.filter((t) => t.id !== id));
+
   const filterKey = `${dateRange?.from?.getTime()}|${dateRange?.to?.getTime()}|${categories.join(',')}`;
   const [pagination, setPagination] = useState({
     filterKey,
     page: 1,
   });
-  const page =
-    pagination.filterKey === filterKey ? pagination.page : 1;
+  const page = pagination.filterKey === filterKey ? pagination.page : 1;
   const onPageChange = (nextPage: number) =>
     setPagination({ filterKey, page: nextPage });
 
   const filtered = useMemo(
     () =>
-      [...filterTransactions(source, { dateRange, categories })].sort(
+      [...filterTransactions(transactions, { dateRange, categories })].sort(
         (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
       ),
-    [source, dateRange, categories]
+    [transactions, dateRange, categories]
   );
 
   const total = filtered.length;
@@ -81,5 +99,9 @@ export function useTransactionHistory({
     pageSize,
     total,
     onPageChange,
-  } satisfies PaginationState & { transactions: Transaction[] };
+    updateTransaction,
+    deleteTransaction,
+  } satisfies PaginationState &
+    { transactions: Transaction[] } &
+    TransactionMutations;
 }

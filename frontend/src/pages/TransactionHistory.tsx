@@ -3,8 +3,11 @@ import { id } from 'date-fns/locale';
 import { Calendar as CalendarIcon, LayoutGrid } from 'lucide-react';
 import { useState } from 'react';
 import type { DateRange } from 'react-day-picker';
+import { toast } from 'sonner';
 
 import AppSidebar from '@/components/sidebar/AppSidebar';
+import { DeleteTransactionDialog } from '@/components/transaction-history/DeleteTransactionDialog';
+import { EditTransactionDialog } from '@/components/transaction-history/EditTransactionDialog';
 import {
   TransactionDetailDialog,
   type TransactionDetailData,
@@ -40,6 +43,18 @@ const CATEGORY_LABELS: Record<string, { label: string; className: string }> = {
   },
 };
 
+/** Konversi `TransactionDetailData` kembali ke `Transaction` flat (untuk edit/hapus). */
+function dbToFlat(detail: TransactionDetailData): Transaction {
+  return {
+    id: detail.id,
+    date: detail.date,
+    type: detail.type,
+    description: detail.description ?? '',
+    amount: detail.totalAmount ?? 0,
+    status: detail.paymentStatus,
+  };
+}
+
 function TransactionHistory() {
   const [openDate, setOpenDate] = useState(false);
   const [dateRange, setDateRange] = useState<DateRange>();
@@ -48,6 +63,8 @@ function TransactionHistory() {
   const [selectedTransaction, setSelectedTransaction] =
     useState<TransactionDetailData | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
+  const [editTarget, setEditTarget] = useState<Transaction | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Transaction | null>(null);
 
   const dateTriggerName =
     dateRange?.from && dateRange.to
@@ -86,6 +103,32 @@ function TransactionHistory() {
       items: [],
     });
     setDetailOpen(true);
+  };
+
+  const handleEdit = (transaction: Transaction) => {
+    setDetailOpen(false);
+    setEditTarget(transaction);
+  };
+
+  const handleDeleteRequest = (transaction: Transaction) => {
+    setDetailOpen(false);
+    setDeleteTarget(transaction);
+  };
+
+  const handleSaveEdit = (updated: Transaction) => {
+    history.updateTransaction(updated);
+    setEditTarget(null);
+    toast.success('Transaksi diperbarui', {
+      description: `Perubahan pada "${updated.description}" sudah disimpan.`,
+    });
+  };
+
+  const handleConfirmDelete = (transaction: Transaction) => {
+    history.deleteTransaction(transaction.id);
+    setDeleteTarget(null);
+    toast.success('Transaksi dihapus', {
+      description: `"${transaction.description}" sudah dihapus.`,
+    });
   };
 
   return (
@@ -129,13 +172,34 @@ function TransactionHistory() {
           </div>
         </header>
 
-        <TransactionHistoryList {...history} onSelect={openTransactionDetail} />
+        <TransactionHistoryList
+          {...history}
+          onSelect={openTransactionDetail}
+          onEdit={handleEdit}
+          onDelete={handleDeleteRequest}
+        />
       </div>
 
       <TransactionDetailDialog
         open={detailOpen}
         onOpenChange={setDetailOpen}
         transaction={selectedTransaction}
+        onEdit={(detail) => handleEdit(dbToFlat(detail))}
+        onDelete={(detail) => handleDeleteRequest(dbToFlat(detail))}
+      />
+
+      <EditTransactionDialog
+        open={editTarget !== null}
+        onOpenChange={(open) => !open && setEditTarget(null)}
+        transaction={editTarget}
+        onSave={handleSaveEdit}
+      />
+
+      <DeleteTransactionDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        transaction={deleteTarget}
+        onConfirm={handleConfirmDelete}
       />
     </AppSidebar>
   );
