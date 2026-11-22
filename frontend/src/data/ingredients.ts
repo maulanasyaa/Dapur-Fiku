@@ -1,4 +1,4 @@
-// bahan baku sementara yang belum fix karena fitur bahan baku belum dibuat
+// Bahan baku sementara sampai fitur bahan baku tersedia.
 
 import type { Ingredient } from '@/types/hpp-menu';
 

@@ -1,4 +1,4 @@
-// interface n types khusus hpp dan menu
+// Tipe khusus untuk fitur HPP dan menu
 
 
 export interface Product {
@@ -26,20 +26,13 @@ export interface RecipeDetail {
   additionalCosts: CostComponent[];
 }
 
-// interface prodcut list
-export interface ProductListProps {
-  products: Product[];
-  selectedProductId: number;
-  onSelectProduct: (product: Product) => void;
-}
-
 // menentukan data yang harus diterima production worksheet
 export interface ProductionWorksheetProps {
   product: Product;
   recipe: RecipeDetail;
 }
 
-// productlisg gtup: menerima data resep dari halaman utama bukan mengambil sediri dari file data
+// Menerima data resep dari halaman utama, bukan mengambil sendiri dari file data.
 export interface ProductListProps {
   products: Product[];
   recipes: Record<number, RecipeDetail>;
@@ -47,7 +40,7 @@ export interface ProductListProps {
   onSelectProduct: (product: Product) => void;
 }
 
-// identifikasi bahan baku degan ada bahan baku sementara karena belum ada fitur bahan baku
+// Bahan baku sementara — akan diganti ketika fitur bahan baku tersedia.
 export interface Ingredient {
   id: number;
   name: string;
