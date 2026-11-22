@@ -5,13 +5,14 @@ export interface Product {
   id: number;
   name: string;
   category: string;
+  /** Harga jual per unit (satuan hasil produksi). */
+  price: number;
 }
 
 export interface RecipeIngredient {
-  name: string;
+  /** Referensi ke ingredients.id — harga/satuan dibaca dari master, bukan disalin. */
+  ingredientId: number;
   quantity: number;
-  unit: string;
-  unitPrice: number;
 }
 
 export interface CostComponent {

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-import { formatRupiah } from '@/lib/hpp-calculation';
+import { formatRupiah, resolveIngredients } from '@/lib/hpp-calculation';
 
 import type { Ingredient, RecipeIngredient } from '@/types/hpp-menu';
 
@@ -16,7 +16,7 @@ interface IngredientSectionProps {
   onIngredientQuantityChange: (quantity: string) => void;
   recipeIngredients: RecipeIngredient[];
   onAddIngredient: () => void;
-  onRemoveIngredient: (name: string) => void;
+  onRemoveIngredient: (ingredientId: number) => void;
 }
 
 export function IngredientSection({
@@ -35,7 +35,7 @@ export function IngredientSection({
   const quantity = Number(ingredientQuantity);
 
   const isDuplicateIngredient = recipeIngredients.some(
-    (item) => item.name === selectedIngredient?.name
+    (item) => item.ingredientId === selectedIngredient?.id
   );
 
   const canAddIngredient =
@@ -45,8 +45,13 @@ export function IngredientSection({
     quantity <= selectedIngredient.stock &&
     !isDuplicateIngredient;
 
-  const ingredientTotal = recipeIngredients.reduce(
-    (total, item) => total + item.quantity * item.unitPrice,
+  const resolvedLines = resolveIngredients(
+    { yieldQuantity: 1, yieldUnit: '', ingredients: recipeIngredients, additionalCosts: [] },
+    ingredients
+  );
+
+  const ingredientTotal = resolvedLines.reduce(
+    (total, line) => total + line.quantity * line.unitPrice,
     0
   );
 
@@ -74,7 +79,7 @@ export function IngredientSection({
               value={ingredient.id}
               disabled={
                 recipeIngredients.some(
-                  (item) => item.name === ingredient.name
+                  (item) => item.ingredientId === ingredient.id
                 ) || ingredient.stock <= 0
               }
             >
@@ -138,18 +143,18 @@ export function IngredientSection({
         Tambah Bahan
       </Button>
 
-      {recipeIngredients.map((item) => (
+      {resolvedLines.map((line) => (
         <div
-          key={item.name}
+          key={line.ingredientId}
           className="flex items-center justify-between gap-3 rounded-lg border p-3"
         >
           <div>
-            <p className="font-medium">{item.name}</p>
+            <p className="font-medium">{line.name}</p>
             <p className="text-xs text-muted-foreground">
-              {item.quantity} {item.unit} × {formatRupiah(item.unitPrice)}
+              {line.quantity} {line.unit} × {formatRupiah(line.unitPrice)}
             </p>
             <p className="mt-1 text-sm font-semibold">
-              {formatRupiah(item.quantity * item.unitPrice)}
+              {formatRupiah(line.quantity * line.unitPrice)}
             </p>
           </div>
 
@@ -157,15 +162,15 @@ export function IngredientSection({
             type="button"
             variant="ghost"
             size="icon"
-            onClick={() => onRemoveIngredient(item.name)}
-            aria-label={`Hapus ${item.name}`}
+            onClick={() => onRemoveIngredient(line.ingredientId)}
+            aria-label={`Hapus ${line.name}`}
           >
             <Trash2 className="size-4 text-destructive" />
           </Button>
         </div>
       ))}
 
-      {recipeIngredients.length > 0 && (
+      {resolvedLines.length > 0 && (
         <div className="flex justify-between border-t pt-3 font-semibold">
           <span>Total Biaya Bahan</span>
           <span>{formatRupiah(ingredientTotal)}</span>

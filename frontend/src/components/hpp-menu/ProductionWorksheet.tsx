@@ -1,21 +1,45 @@
-// lembar kerja produksi berdasarkan produk yang dipilih
+// Lembar kerja produksi berdasarkan produk yang dipilih.
 
+import { useEffect, useState } from 'react';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 import {
+  calculateFoodCostPercentage,
   calculateHpp,
+  calculateMargin,
   calculateTotalCost,
   formatRupiah,
+  resolveIngredients,
 } from '@/lib/hpp-calculation';
+import { cn } from '@/lib/utils';
+
+import { ingredients as masterIngredients } from '@/data/ingredients';
 
 import type { ProductionWorksheetProps } from '@/types/hpp-menu';
 
 export default function ProductionWorksheet({
   product,
   recipe,
-}: ProductionWorksheetProps) {
-  const ingredientTotal = recipe.ingredients.reduce(
+  onPriceChange,
+}: ProductionWorksheetProps & { onPriceChange?: (price: number) => void }) {
+  // Draft string lokal untuk harga jual — mencegah bug "0 di depan":
+  // input tidak dipaksa jadi angka tiap ketikan, sehingga bisa dikosongkan.
+  const [priceDraft, setPriceDraft] = useState(() =>
+    Number.isFinite(product.price) ? String(product.price) : ''
+  );
+
+  // Sinkronkan draft saat produk terpilih berubah, bukan saat harga berubah
+  // (agar input tidak ter-reset di tengah mengetik).
+  useEffect(() => {
+    setPriceDraft(Number.isFinite(product.price) ? String(product.price) : '');
+  }, [product.id]);
+
+  const resolvedIngredients = resolveIngredients(recipe, masterIngredients);
+
+  const ingredientTotal = resolvedIngredients.reduce(
     (total, ingredient) => total + ingredient.quantity * ingredient.unitPrice,
     0
   );
@@ -25,8 +49,40 @@ export default function ProductionWorksheet({
     0
   );
 
-  const productionTotal = calculateTotalCost(recipe);
-  const hppPerUnit = calculateHpp(recipe);
+  const productionTotal = calculateTotalCost(recipe, masterIngredients);
+  const hppPerUnit = calculateHpp(recipe, masterIngredients);
+
+  const priceValue = Number(priceDraft);
+  const hasPrice = priceDraft.trim() !== '' && Number.isFinite(priceValue);
+
+  function handlePriceChange(value: string) {
+    setPriceDraft(value);
+    if (value.trim() === '') {
+      onPriceChange?.(NaN);
+      return;
+    }
+    const parsed = Number(value);
+    if (Number.isFinite(parsed)) {
+      onPriceChange?.(parsed);
+    }
+  }
+
+  const foodCostPct = calculateFoodCostPercentage(
+    hppPerUnit,
+    hasPrice ? priceValue : NaN
+  );
+  const margin = calculateMargin(hppPerUnit, hasPrice ? priceValue : NaN);
+  const marginPct = foodCostPct == null ? null : 100 - foodCostPct;
+
+  // tone untuk food cost %: baik ≤30, sedang ≤40, tinggi >40
+  const foodCostTone =
+    foodCostPct == null
+      ? ''
+      : foodCostPct <= 30
+        ? 'bg-success/15 text-success'
+        : foodCostPct <= 40
+          ? 'bg-warning/20 text-warning'
+          : 'bg-expense/12 text-expense';
 
   return (
     <section className="space-y-4">
@@ -41,11 +97,32 @@ export default function ProductionWorksheet({
         </CardHeader>
 
         <CardContent className="space-y-6">
-          <div>
-            <p className="mb-2 text-sm font-medium">Hasil Produksi</p>
-            <div className="rounded-lg bg-muted p-3">
-              <p className="text-lg font-semibold">
-                {recipe.yieldQuantity} {recipe.yieldUnit}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <p className="mb-2 text-sm font-medium">Hasil Produksi</p>
+              <div className="rounded-lg bg-muted p-3">
+                <p className="text-lg font-semibold">
+                  {recipe.yieldQuantity} {recipe.yieldUnit}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="selling-price">
+                Harga Jual per {recipe.yieldUnit}
+              </Label>
+              <Input
+                id="selling-price"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                step="any"
+                placeholder="Masukkan harga jual"
+                value={priceDraft}
+                onChange={(event) => handlePriceChange(event.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">
+                Dipakai untuk menghitung margin &amp; food cost %.
               </p>
             </div>
           </div>
@@ -54,7 +131,7 @@ export default function ProductionWorksheet({
             <h3 className="mb-3 font-semibold">Komposisi Bahan Baku</h3>
 
             <div className="space-y-3">
-              {recipe.ingredients.map((ingredient) => {
+              {resolvedIngredients.map((ingredient) => {
                 const subtotal = ingredient.quantity * ingredient.unitPrice;
 
                 return (
@@ -129,6 +206,36 @@ export default function ProductionWorksheet({
               <p className="text-xl font-bold text-primary">
                 {formatRupiah(hppPerUnit)}
               </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 border-t pt-3">
+              <div className="rounded-lg bg-card p-3">
+                <p className="text-xs text-muted-foreground">Food Cost %</p>
+                <p
+                  className={cn(
+                    'mt-1 inline-flex rounded-full px-2.5 py-0.5 text-sm font-semibold',
+                    foodCostTone
+                  )}
+                >
+                  {foodCostPct == null
+                    ? '—'
+                    : `${foodCostPct.toFixed(1)}%`}
+                </p>
+              </div>
+
+              <div className="rounded-lg bg-card p-3">
+                <p className="text-xs text-muted-foreground">
+                  Margin per Unit
+                </p>
+                <p className="mt-1 text-base font-semibold">
+                  {margin == null ? '—' : formatRupiah(margin)}{' '}
+                  {marginPct != null && (
+                    <span className="text-xs font-medium text-muted-foreground">
+                      ({marginPct.toFixed(0)}%)
+                    </span>
+                  )}
+                </p>
+              </div>
             </div>
           </div>
         </CardContent>
