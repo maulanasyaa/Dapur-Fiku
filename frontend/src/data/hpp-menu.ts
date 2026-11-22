@@ -1,6 +1,4 @@
 // data dummy hpp-menu
-
-
 import type { Product, RecipeDetail } from '@/types/hpp-menu';
 
 export const products: Product[] = [
