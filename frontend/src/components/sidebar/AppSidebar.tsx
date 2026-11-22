@@ -1,5 +1,7 @@
 import * as React from 'react';
+import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
+import { toast } from 'sonner';
 
 import {
   Sidebar,
@@ -17,6 +19,10 @@ import {
 } from '@/components/ui/sidebar';
 
 import AvatarBadge from '@/components/sidebar/AvatarBadge';
+import {
+  ProfileDialog,
+  type UserProfile,
+} from '@/components/sidebar/ProfileDialog';
 
 import LogoImage from '@/assets/images/logo-dapur-fiku.png';
 import {
@@ -28,7 +34,6 @@ import {
   UtensilsCrossed,
 } from 'lucide-react';
 
-import { Card } from '@/components/ui/card';
 import { Separator } from '../ui/separator';
 
 const data = {
@@ -77,6 +82,18 @@ export function AppSidebarComponent({
 }: React.ComponentProps<typeof Sidebar>) {
   const sidebarState = useSidebar().state;
   const location = useLocation();
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profile, setProfile] = useState<UserProfile>({
+    displayName: 'Bu Ratna',
+    email: 'bu.ratna@example.com',
+    bio: '',
+  });
+
+  function handleSaveProfile(updated: UserProfile) {
+    setProfile(updated);
+    setProfileOpen(false);
+    toast.success('Profil diperbarui');
+  }
 
   return (
     <Sidebar {...props}>
@@ -113,13 +130,29 @@ export function AppSidebarComponent({
         ))}
       </SidebarContent>
       <SidebarRail />
-      <Card className="flex flex-row items-center justify-start gap-5 p-2 rounded-full m-2 bg-sidebar shadow-md ring-0 h-12">
-        <AvatarBadge />
-        <div>
-          <p className="text-sm text-foreground">Dapur Fiku</p>
-          <p className="text-xs text-muted-foreground">Bu Ratna</p>
+      <button
+        type="button"
+        onClick={() => setProfileOpen(true)}
+        aria-label="Edit profil"
+        className="m-2 flex h-12 w-[calc(100%-1rem)] flex-row items-center justify-start gap-5 rounded-full bg-sidebar p-2 text-left shadow-md ring-0 transition-all duration-300 ease-in-out hover:-translate-y-0.5 hover:bg-accent hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <AvatarBadge name={profile.displayName} avatar={profile.avatar} />
+        <div className="min-w-0">
+          <p className="truncate text-sm text-foreground">
+            {profile.displayName}
+          </p>
+          <p className="truncate text-xs text-muted-foreground">
+            {profile.bio || profile.email}
+          </p>
         </div>
-      </Card>
+      </button>
+
+      <ProfileDialog
+        open={profileOpen}
+        onOpenChange={setProfileOpen}
+        profile={profile}
+        onSave={handleSaveProfile}
+      />
     </Sidebar>
   );
 }
