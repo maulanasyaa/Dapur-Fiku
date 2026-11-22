@@ -1,6 +1,7 @@
 // import { useTheme } from '@/components/theme-provider';
 import { type JSX } from 'react';
 
+import { FloatingThemeToggle } from '@/components/FloatingThemeToggle';
 import Login from '@/pages/Login';
 import { Route, Routes } from 'react-router-dom';
 import Dashboard from './pages/Dashboard';
@@ -18,6 +19,7 @@ function App(): JSX.Element {
         <Route path="/transaction-history" element={<TransactionHistory />} />
         <Route path="/hpp-menu" element={<HppMenu />} />
       </Routes>
+      <FloatingThemeToggle />
     </>
   );
 }
