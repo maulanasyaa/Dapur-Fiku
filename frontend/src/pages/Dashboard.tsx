@@ -10,9 +10,25 @@ import { SalesTrendChart } from '@/components/dashboard/SalesTrendChart';
 import { TopProductsChart } from '@/components/dashboard/TopProductsChart';
 import { TransactionTrendChart } from '@/components/dashboard/TransactionTrendChart';
 import AppSidebar from '@/components/sidebar/AppSidebar';
+import { getActiveCurrency, useAppPreferences } from '@/providers/app-preferences';
 
-const formatRupiah = (value: number) =>
-  `Rp ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(value)}`;
+const CURRENCY_LOCALE: Record<string, string> = {
+  IDR: 'id-ID',
+  USD: 'en-US',
+  MYR: 'ms-MY',
+  SGD: 'en-SG',
+  JPY: 'ja-JP',
+};
+
+const formatRupiah = (value: number) => {
+  const currency = getActiveCurrency();
+  const locale = CURRENCY_LOCALE[currency] ?? 'id-ID';
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: currency === 'JPY' ? 0 : 0,
+  }).format(value);
+};
 
 /**
  * KPI disusun sebagai daftar agar rapi & mudah dirawat.
@@ -45,6 +61,8 @@ function buildKpiEntries(kpi: KpiData): KpiEntry[] {
 }
 
 export default function Dashboard() {
+  // Subscribe ke preferensi agar format uang re-render saat berubah.
+  useAppPreferences();
   const kpis = buildKpiEntries(KPI);
   const cards = [
     { icon: ShoppingBag, iconClassName: 'bg-success/15 text-success', label: 'Produk Terjual' },

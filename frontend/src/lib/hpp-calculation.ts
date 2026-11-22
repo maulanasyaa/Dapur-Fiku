@@ -3,12 +3,23 @@
 // sehingga perubahan harga otomatis meng-update HPP semua resep terkait.
 
 import type { Ingredient, RecipeDetail } from '@/types/hpp-menu';
+import { getActiveCurrency } from '@/providers/app-preferences';
+
+const CURRENCY_LOCALE: Record<string, string> = {
+  IDR: 'id-ID',
+  USD: 'en-US',
+  MYR: 'ms-MY',
+  SGD: 'en-SG',
+  JPY: 'ja-JP',
+};
 
 export function formatRupiah(value: number) {
-  return new Intl.NumberFormat('id-ID', {
+  const currency = getActiveCurrency();
+  const locale = CURRENCY_LOCALE[currency] ?? 'id-ID';
+  return new Intl.NumberFormat(locale, {
     style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
+    currency,
+    maximumFractionDigits: currency === 'JPY' ? 0 : 0,
   }).format(value);
 }
 

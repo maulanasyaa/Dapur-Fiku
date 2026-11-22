@@ -5,6 +5,7 @@ import AppSidebar from '@/components/sidebar/AppSidebar';
 import { Button } from '@/components/ui/button';
 
 import { useHppMenu } from '@/hooks/useHppMenu';
+import { useAppPreferences } from '@/providers/app-preferences';
 
 import type { Product, RecipeDetail } from '@/types/hpp-menu';
 
@@ -15,6 +16,8 @@ import { ProductionWorksheetSkeleton } from '@/components/hpp-menu/ProductionWor
 import AddRecipeDialog from '@/components/hpp-menu/AddRecipeDialog';
 
 export default function HppMenu() {
+  // Subscribe ke preferensi agar format uang re-render saat berubah.
+  useAppPreferences();
   // Mengambil data produk dan resep dari custom hook
   const { products, recipes, isLoading, addProduct, updateProductPrice } =
     useHppMenu();

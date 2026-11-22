@@ -1,5 +1,7 @@
 import { ThemeProvider } from '@/components/theme-provider';
 import { SidebarProvider } from '@/components/ui/sidebar';
+import { UserProfileProvider } from '@/providers/user-profile';
+import { AppPreferencesProvider } from '@/providers/app-preferences';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 
@@ -11,11 +13,15 @@ import { BrowserRouter } from 'react-router-dom';
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider defaultTheme="system">
-      <SidebarProvider>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
-      </SidebarProvider>
+      <AppPreferencesProvider>
+        <UserProfileProvider>
+          <SidebarProvider>
+            <BrowserRouter>
+              <App />
+            </BrowserRouter>
+          </SidebarProvider>
+        </UserProfileProvider>
+      </AppPreferencesProvider>
     </ThemeProvider>
   </StrictMode>
 );

@@ -19,10 +19,8 @@ import {
 } from '@/components/ui/sidebar';
 
 import AvatarBadge from '@/components/sidebar/AvatarBadge';
-import {
-  ProfileDialog,
-  type UserProfile,
-} from '@/components/sidebar/ProfileDialog';
+import { ProfileDialog } from '@/components/sidebar/ProfileDialog';
+import { useUserProfile, type UserProfile } from '@/providers/user-profile';
 
 import LogoImage from '@/assets/images/logo-dapur-fiku.png';
 import {
@@ -69,7 +67,7 @@ const data = {
         },
         {
           title: 'Pengaturan',
-          url: '#',
+          url: '/settings',
           icon: Settings,
         },
       ],
@@ -83,14 +81,10 @@ export function AppSidebarComponent({
   const sidebarState = useSidebar().state;
   const location = useLocation();
   const [profileOpen, setProfileOpen] = useState(false);
-  const [profile, setProfile] = useState<UserProfile>({
-    displayName: 'Bu Ratna',
-    email: 'bu.ratna@example.com',
-    bio: '',
-  });
+  const { profile, updateProfile } = useUserProfile();
 
   function handleSaveProfile(updated: UserProfile) {
-    setProfile(updated);
+    updateProfile(updated);
     setProfileOpen(false);
     toast.success('Profil diperbarui');
   }

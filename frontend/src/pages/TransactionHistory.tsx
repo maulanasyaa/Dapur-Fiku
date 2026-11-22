@@ -6,6 +6,7 @@ import type { DateRange } from 'react-day-picker';
 import { toast } from 'sonner';
 
 import AppSidebar from '@/components/sidebar/AppSidebar';
+import { useAppPreferences } from '@/providers/app-preferences';
 import { DeleteTransactionDialog } from '@/components/transaction-history/DeleteTransactionDialog';
 import { EditTransactionDialog } from '@/components/transaction-history/EditTransactionDialog';
 import {
@@ -56,6 +57,8 @@ function dbToFlat(detail: TransactionDetailData): Transaction {
 }
 
 function TransactionHistory() {
+  // Subscribe ke preferensi agar format uang/tanggal re-render saat berubah.
+  useAppPreferences();
   const [openDate, setOpenDate] = useState(false);
   const [dateRange, setDateRange] = useState<DateRange>();
   const [openCategory, setOpenCategory] = useState(false);

@@ -2,6 +2,7 @@ import { Mic, PenLine } from 'lucide-react';
 import { useState } from 'react';
 
 import AppSidebar from '@/components/sidebar/AppSidebar';
+import { useAppPreferences } from '@/providers/app-preferences';
 import ManualPanel from '@/components/transactions/ManualPanel';
 import VoicePanel from '@/components/transactions/VoicePanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -20,6 +21,8 @@ const triggerClass = [
 ].join(' ');
 
 function Transactions() {
+  // Subscribe ke preferensi agar format uang re-render saat berubah.
+  useAppPreferences();
   const [mode, setMode] = useState<Mode>('voice');
 
   return (
