@@ -9,6 +9,7 @@ import Dashboard from './pages/Dashboard';
 import TransactionHistory from './pages/TransactionHistory';
 import Transactions from './pages/Transactions';
 import HppMenu from './pages/HppMenu';
+import Settings from './pages/Settings';
 
 function App(): JSX.Element {
   return (
@@ -19,6 +20,7 @@ function App(): JSX.Element {
         <Route path="/transactions" element={<Transactions />} />
         <Route path="/transaction-history" element={<TransactionHistory />} />
         <Route path="/hpp-menu" element={<HppMenu />} />
+        <Route path="/settings" element={<Settings />} />
       </Routes>
       <FloatingThemeToggle />
       <Toaster position="top-center" />
