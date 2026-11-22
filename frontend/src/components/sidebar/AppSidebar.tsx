@@ -54,7 +54,7 @@ const data = {
         },
         {
           title: 'HPP & Menu',
-          url: '#',
+          url: '/hpp-menu',
           icon: UtensilsCrossed,
         },
         {
