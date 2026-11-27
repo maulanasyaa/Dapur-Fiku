@@ -59,8 +59,21 @@ export default function AddRecipeDialog({
     (name) => !additionalCosts.some((cost) => cost.name === name)
   );
 
+  const yieldValue = Number(yieldQuantity);
+  const canSave =
+    productName.trim() !== '' &&
+    yieldUnit.trim() !== '' &&
+    Number.isFinite(yieldValue) &&
+    yieldValue > 0 &&
+    recipeIngredients.length > 0;
+
   const ingredientTotal = resolveIngredients(
-    { yieldQuantity: 1, yieldUnit: '', ingredients: recipeIngredients, additionalCosts: [] },
+    {
+      yieldQuantity: 1,
+      yieldUnit: '',
+      ingredients: recipeIngredients,
+      additionalCosts: [],
+    },
     ingredients
   ).reduce((total, line) => total + line.quantity * line.unitPrice, 0);
 
@@ -75,9 +88,11 @@ export default function AddRecipeDialog({
     );
     const quantity = Number(ingredientQuantity);
 
-    if (!selected || !(quantity > 0) || !Number.isFinite(quantity)) return;
+    if (!selected || quantity <= 0 || !Number.isFinite(quantity)) return;
     if (quantity > selected.stock) return;
-    if (recipeIngredients.some((item) => item.ingredientId === selected.id)) return;
+    if (recipeIngredients.some((item) => item.ingredientId === selected.id)) {
+      return;
+    }
 
     setRecipeIngredients((current) => [
       ...current,
@@ -125,22 +140,13 @@ export default function AddRecipeDialog({
   }
 
   function handleSave() {
-    const yieldValue = Number(yieldQuantity);
-
-    if (
-      !productName.trim() ||
-      !yieldUnit.trim() ||
-      !Number.isFinite(yieldValue) ||
-      yieldValue <= 0 ||
-      recipeIngredients.length === 0
-    ) {
-      return;
-    }
+    if (!canSave) return;
 
     onSave(
       {
         name: productName.trim(),
         category,
+        price: 0,
       },
       {
         yieldQuantity: yieldValue,
@@ -271,13 +277,7 @@ export default function AddRecipeDialog({
 
           <Button
             type="button"
-            disabled={
-              !productName.trim() ||
-              !yieldUnit.trim() ||
-              !Number.isFinite(Number(yieldQuantity)) ||
-              Number(yieldQuantity) <= 0 ||
-              recipeIngredients.length === 0
-            }
+            disabled={!canSave}
             onClick={handleSave}
           >
             Simpan Resep
