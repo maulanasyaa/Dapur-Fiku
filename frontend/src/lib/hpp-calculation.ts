@@ -2,7 +2,9 @@
 // Harga bahan dibaca dari master `ingredients` (satu sumber), bukan disalin ke resep —
 // sehingga perubahan harga otomatis meng-update HPP semua resep terkait.
 
-import type { Ingredient, RecipeDetail } from '@/types/hpp-menu';
+// menggati import menjadi sama dengan halamna bahan baku dan stok
+import type { Ingredient } from '@/types/bahanbaku-stok';
+import type { RecipeDetail } from '@/types/hpp-menu';
 import { getActiveCurrency } from '@/providers/app-preferences';
 
 const CURRENCY_LOCALE: Record<string, string> = {
@@ -58,7 +60,10 @@ export function resolveIngredients(
     .filter((line): line is ResolvedIngredient => line !== null);
 }
 
-export function calculateTotalCost(recipe: RecipeDetail, ingredients: Ingredient[]) {
+export function calculateTotalCost(
+  recipe: RecipeDetail,
+  ingredients: Ingredient[]
+) {
   const ingredientTotal = resolveIngredients(recipe, ingredients).reduce(
     (total, ingredient) => total + ingredient.quantity * ingredient.unitPrice,
     0

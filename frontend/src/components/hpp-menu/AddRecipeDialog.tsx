@@ -16,7 +16,8 @@ import { CostSection } from '@/components/hpp-menu/CostSection';
 import { IngredientSection } from '@/components/hpp-menu/IngredientSection';
 import { SummarySection } from '@/components/hpp-menu/SummarySection';
 
-import { ingredients } from '@/data/ingredients';
+// Mengambil data bahan baku dari Context.
+import { useIngredients } from '@/hooks/useIngredients';
 
 import { resolveIngredients } from '@/lib/hpp-calculation';
 
@@ -40,6 +41,9 @@ export default function AddRecipeDialog({
   onOpenChange,
   onSave,
 }: AddRecipeDialogProps) {
+  // Mengambil data bahan baku terbaru dari IngredientsContext.
+  const { ingredients } = useIngredients();
+
   const [productName, setProductName] = useState('');
   const [category, setCategory] = useState('Kue Loyang');
   const [yieldQuantity, setYieldQuantity] = useState('1');
@@ -55,11 +59,14 @@ export default function AddRecipeDialog({
   const [costAmount, setCostAmount] = useState('');
   const [additionalCosts, setAdditionalCosts] = useState<CostComponent[]>([]);
 
+  // Menampilkan pilihan biaya yang belum ditambahkan.
   const availableCosts = costOptions.filter(
     (name) => !additionalCosts.some((cost) => cost.name === name)
   );
 
   const yieldValue = Number(yieldQuantity);
+
+  // Memastikan data resep memenuhi persyaratan sebelum disimpan.
   const canSave =
     productName.trim() !== '' &&
     yieldUnit.trim() !== '' &&
@@ -67,6 +74,7 @@ export default function AddRecipeDialog({
     yieldValue > 0 &&
     recipeIngredients.length > 0;
 
+  // Menghitung total biaya seluruh bahan berdasarkan harga terbaru.
   const ingredientTotal = resolveIngredients(
     {
       yieldQuantity: 1,
@@ -77,11 +85,13 @@ export default function AddRecipeDialog({
     ingredients
   ).reduce((total, line) => total + line.quantity * line.unitPrice, 0);
 
+  // Menghitung total biaya tambahan.
   const additionalCostTotal = additionalCosts.reduce(
     (total, cost) => total + cost.amount,
     0
   );
 
+  // Menambahkan bahan baku ke dalam komposisi resep.
   function handleAddIngredient() {
     const selected = ingredients.find(
       (item) => item.id === Number(selectedIngredientId)
@@ -90,6 +100,8 @@ export default function AddRecipeDialog({
 
     if (!selected || quantity <= 0 || !Number.isFinite(quantity)) return;
     if (quantity > selected.stock) return;
+
+    // Mencegah bahan baku yang sama ditambahkan dua kali.
     if (recipeIngredients.some((item) => item.ingredientId === selected.id)) {
       return;
     }
@@ -106,12 +118,14 @@ export default function AddRecipeDialog({
     setIngredientQuantity('1');
   }
 
+  // Menghapus bahan baku dari komposisi resep.
   function handleRemoveIngredient(ingredientId: number) {
     setRecipeIngredients((current) =>
       current.filter((item) => item.ingredientId !== ingredientId)
     );
   }
 
+  // Menambahkan komponen biaya tambahan ke dalam resep.
   function handleAddCost() {
     const amount = Number(costAmount);
 
@@ -133,12 +147,14 @@ export default function AddRecipeDialog({
     setCostAmount('');
   }
 
+  // Menghapus komponen biaya tambahan.
   function handleRemoveCost(name: string) {
     setAdditionalCosts((current) =>
       current.filter((cost) => cost.name !== name)
     );
   }
 
+  // Menyimpan informasi menu dan komposisi resep.
   function handleSave() {
     if (!canSave) return;
 
@@ -160,6 +176,7 @@ export default function AddRecipeDialog({
     onOpenChange(false);
   }
 
+  // Mengembalikan seluruh input ke kondisi awal.
   function resetForm() {
     setProductName('');
     setCategory('Kue Loyang');
@@ -275,11 +292,7 @@ export default function AddRecipeDialog({
             Batal
           </Button>
 
-          <Button
-            type="button"
-            disabled={!canSave}
-            onClick={handleSave}
-          >
+          <Button type="button" disabled={!canSave} onClick={handleSave}>
             Simpan Resep
           </Button>
         </div>
