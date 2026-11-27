@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, ClipboardList } from 'lucide-react';
+import { Plus, ClipboardList, Download } from 'lucide-react';
 
 import AppSidebar from '@/components/sidebar/AppSidebar';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,7 @@ import IngredientList from '@/components/bahanbaku-stok/IngredientList';
 import IngredientDialog from '@/components/bahanbaku-stok/IngredientDialog';
 import StockAdjustmentDialog from '@/components/bahanbaku-stok/StockAdjustmentDialog';
 import StockAlert from '@/components/bahanbaku-stok/StockAlert';
+import DownloadReportDialog from '@/components/bahanbaku-stok/DownloadReportDialog';
 
 import { useIngredients } from '@/hooks/useIngredients';
 import type { Ingredient } from '@/types/bahanbaku-stok';
@@ -18,13 +19,14 @@ export default function BahanbakuStok() {
   const { ingredients, addIngredient, updateIngredient, applyStockMovement } =
     useIngredients();
 
-  // Mengatur kondisi buka/tutup dialog dan bahan baku yang dipilih.
+  // Mengatur kondisi dialog dan bahan baku yang sedang dipilih.
   const [isIngredientDialogOpen, setIsIngredientDialogOpen] = useState(false);
   const [isStockDialogOpen, setIsStockDialogOpen] = useState(false);
+  const [isDownloadDialogOpen, setIsDownloadDialogOpen] = useState(false);
   const [selectedIngredient, setSelectedIngredient] =
     useState<Ingredient | null>(null);
 
-  // Menentukan apakah data baru ditambahkan atau data lama diperbarui.
+  // Menambahkan bahan baku baru atau memperbarui data yang dipilih.
   function handleSaveIngredient(data: Omit<Ingredient, 'id'>) {
     if (selectedIngredient) {
       updateIngredient(selectedIngredient.id, data);
@@ -35,20 +37,19 @@ export default function BahanbakuStok() {
     setSelectedIngredient(null);
   }
 
-  // Memilih bahan baku yang akan diedit dan membuka dialog.
+  // Memilih bahan baku untuk diedit.
   function handleEditIngredient(ingredient: Ingredient) {
     setSelectedIngredient(ingredient);
     setIsIngredientDialogOpen(true);
   }
 
-  // Membuka dialog tambah bahan baku dengan pilihan kosong.
+  // Membuka dialog tambah bahan baku dengan form kosong.
   function handleOpenAddDialog() {
     setSelectedIngredient(null);
     setIsIngredientDialogOpen(true);
   }
 
   return (
-    // Membungkus halaman dengan layout Sidebar.
     <AppSidebar>
       <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -62,7 +63,7 @@ export default function BahanbakuStok() {
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row">
-            {/* Membuka dialog untuk melakukan penyesuaian stok. */}
+            {/* Membuka dialog untuk penyesuaian stok. */}
             <Button
               variant="outline"
               onClick={() => setIsStockDialogOpen(true)}
@@ -71,7 +72,15 @@ export default function BahanbakuStok() {
               Penyesuaian Stok
             </Button>
 
-            {/* Membuka dialog untuk menambahkan bahan baku. */}
+            {/* Membuka dialog untuk mengatur unduhan laporan stok. */}
+            <Button
+              variant="outline"
+              onClick={() => setIsDownloadDialogOpen(true)}
+            >
+              <Download className="mr-2 size-4" />
+              Download Laporan
+            </Button>
+
             <Button onClick={handleOpenAddDialog}>
               <Plus className="mr-2 size-4" />
               Tambah Bahan
@@ -82,16 +91,16 @@ export default function BahanbakuStok() {
         {/* Menampilkan ringkasan persediaan bahan baku. */}
         <InventorySummary ingredients={ingredients} />
 
-        {/* Menampilkan peringatan jika terdapat stok yang perlu diperhatikan. */}
+        {/* Menampilkan peringatan kondisi stok bahan baku. */}
         <StockAlert ingredients={ingredients} />
 
-        {/* Menampilkan daftar bahan baku dan menyediakan aksi edit. */}
+        {/* Menampilkan daftar bahan baku dan menyediakan fitur edit. */}
         <IngredientList
           ingredients={ingredients}
           onEdit={handleEditIngredient}
         />
 
-        {/* Dialog untuk menambah atau mengedit bahan baku. */}
+        {/* Dialog tambah dan edit bahan baku. */}
         <IngredientDialog
           open={isIngredientDialogOpen}
           onOpenChange={setIsIngredientDialogOpen}
@@ -99,12 +108,18 @@ export default function BahanbakuStok() {
           ingredient={selectedIngredient}
         />
 
-        {/* Dialog untuk mengelola pergerakan dan penyesuaian stok. */}
+        {/* Dialog untuk memproses perubahan stok. */}
         <StockAdjustmentDialog
           open={isStockDialogOpen}
           onOpenChange={setIsStockDialogOpen}
           ingredients={ingredients}
           onSave={applyStockMovement}
+        />
+
+        {/* Dialog untuk memilih periode dan format laporan stok. */}
+        <DownloadReportDialog
+          open={isDownloadDialogOpen}
+          onOpenChange={setIsDownloadDialogOpen}
         />
       </main>
     </AppSidebar>
