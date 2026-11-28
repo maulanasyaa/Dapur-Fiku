@@ -5,11 +5,15 @@ import re
 ALIASES = {
     "brp": "berapa",
     "hrg": "harga",
-    "hpp": "hpp",
     "rp": "rupiah",
     "gr": "gram",
     "kg": "kg",
     "ltr": "liter",
+    "l": "liter",
+    "pcs": "pcs",
+    "pc": "pcs",
+    "biji": "pcs",
+    "buah": "pcs",
 }
 
 
@@ -18,9 +22,7 @@ def normalize_text(text: str) -> str:
     t = t.replace("/", " ").replace("-", " ")
     t = re.sub(r"rp\s*([0-9][0-9\.,]*)", r"rupiah \1", t)
     t = re.sub(r"[^a-z0-9\s]", " ", t)
-    tokens = []
-    for tok in t.split():
-        tokens.append(ALIASES.get(tok, tok))
+    tokens = [ALIASES.get(tok, tok) for tok in t.split()]
     t = " ".join(tokens)
     t = re.sub(r"\s+", " ", t).strip()
     return t
@@ -34,4 +36,3 @@ class PreprocessTransformer:
 
     def transform(self, X):
         return [normalize_text(x) for x in X]
-

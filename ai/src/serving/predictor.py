@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import joblib
@@ -10,6 +11,39 @@ from ..data_loader import FikuData, load_fiku_data
 from ..hpp.engine import compute_hpp_from_materials
 from ..menu_resolver import resolve_menu
 from ..preprocess import normalize_text
+
+TX_INTENTS = {"catat_pembelian", "catat_penjualan"}
+QTY_UNIT_RE = re.compile(r"\b(\d{1,5})\s*(pcs|pc|cup|jar|box|bungkus|porsi|kg|gram|gr|g|liter|ltr|l|ml|butir|buah|biji)\b")
+PRICE_RE = re.compile(r"\b(?:rp|rupiah)?\s*(\d+(?:[\.,]\d+)*)\s*(rb|ribu|k)?\b")
+
+
+def _parse_price(text: str):
+    t = normalize_text(text)
+    # pick number near harga/total/rp keywords, else None
+    m = re.search(r"(?:harga|total|rupiah|rp)\s*(\d+(?:[\.,]\d+)*)(?:\s*(rb|ribu|k))?", t)
+    if not m:
+        return None
+    num = float(m.group(1).replace(".", "").replace(",", "."))
+    suf = m.group(2)
+    if suf:
+        num *= 1000
+    if num < 100:  # likely qty not price
+        return None
+    return int(num)
+
+
+def _extract_qty_unit(text: str, default_unit: str | None = None):
+    t = normalize_text(text)
+    m = QTY_UNIT_RE.search(t)
+    if m:
+        return int(m.group(1)), m.group(2)
+    # fallback: number before menu-like words, avoid years/prices
+    m2 = re.search(r"\b(\d{1,4})\b", t)
+    if m2:
+        n = int(m2.group(1))
+        if 0 < n < 1000:
+            return n, default_unit
+    return None, default_unit
 
 
 class IntentPredictor:
@@ -34,7 +68,6 @@ class IntentPredictor:
                     self.model_name = best
                     self.model_type = "sklearn"
                     return
-        # fallback: any sklearn artifact
         for p in sorted(self.artifacts_dir.glob("*.joblib")):
             self.model = joblib.load(p)
             self.model_name = p.stem
@@ -51,7 +84,6 @@ class IntentPredictor:
         if hasattr(self.model, "decision_function"):
             import numpy as np
             scores = self.model.decision_function([norm])[0]
-            # softmax-ish for display only
             ex = np.exp(scores - np.max(scores))
             prob = ex / ex.sum()
             confidence = float(prob.max())
@@ -71,13 +103,47 @@ class IntentPredictor:
             return "tanya_hpp"
         if any(k in t for k in ["resep", "bahan apa", "komposisi", "cara buat"]):
             return "tanya_resep"
-        if any(k in t for k in ["beli", "belanja", "pembelian"]):
+        if any(k in t for k in ["beli", "belanja", "pembelian", "kulak"]):
             return "catat_pembelian"
-        if any(k in t for k in ["jual", "terjual", "pesanan", "penjualan"]):
+        if any(k in t for k in ["jual", "terjual", "pesanan", "penjualan", "pesan", "order", "minta", "kirim", "ambil"]):
             return "catat_penjualan"
         if any(k in t for k in ["riwayat", "transaksi", "laporan"]):
             return "tanya_riwayat"
         return "lain_lain"
+
+    def _extract_draft(self, text: str, intent: str, menu: dict | None) -> dict:
+        t = normalize_text(text)
+        default_unit = menu.get("sales_unit") if menu else None
+        qty, unit = _extract_qty_unit(t, default_unit)
+        price = _parse_price(t)
+        draft = {
+            "type": "purchase" if intent == "catat_pembelian" else "sale",
+            "item_name": menu.get("menu_name") if menu else None,
+            "menu_id": menu.get("menu_id") if menu else None,
+            "qty": qty,
+            "unit": unit,
+            "total_price": price,
+            "currency": "IDR" if price is not None else None,
+        }
+        missing = []
+        for f in ["item_name", "qty", "unit", "total_price"]:
+            if draft.get(f) in (None, "", 0):
+                missing.append(f)
+        questions = []
+        if "item_name" in missing:
+            questions.append("Menu/barangnya apa?")
+        if "qty" in missing:
+            questions.append("Jumlahnya berapa?")
+        if "unit" in missing:
+            questions.append("Satuannya apa (pcs/jar/cup/box)?")
+        if "total_price" in missing:
+            questions.append("Total harganya berapa? (kalau belum ada, boleh isi nanti)")
+        draft["missing_fields"] = missing
+        draft["requires_clarification"] = len(missing) > 0
+        draft["questions"] = questions
+        # Never compute money: only echo parsed price from text
+        draft["data_origin"] = "extracted_from_user_text"
+        return draft
 
     def predict(self, text: str) -> dict:
         intent_res = self.predict_intent(text)
@@ -93,6 +159,10 @@ class IntentPredictor:
             "menu": menu,
             "data_origin": "synthetic_training_data",
         }
+
+        if intent_res["intent"] in TX_INTENTS:
+            response["draft"] = self._extract_draft(text, intent_res["intent"], menu)
+
         if intent_res["intent"] in {"tanya_hpp", "tanya_resep"} and menu:
             hpp = compute_hpp_from_materials(self.data, menu["menu_id"])
             if intent_res["intent"] == "tanya_hpp":

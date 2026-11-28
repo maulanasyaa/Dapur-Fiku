@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-11-28T04:21:27.192563+00:00",
+  "generated_at": "2026-11-28T06:43:01.117863+00:00",
   "dataset_path": "C:\\Users\\fadly\\Documents\\edu\\UT\\Semester 5\\Dicoding\\Capstone\\model-sample\\model-fiku-ai\\data\\intent_dataset_synthetic.csv",
-  "dataset_rows": 563,
-  "train_rows": 450,
-  "test_rows": 113,
+  "dataset_rows": 741,
+  "train_rows": 592,
+  "test_rows": 149,
   "intents": [
     "catat_pembelian",
     "catat_penjualan",
@@ -18,58 +18,58 @@
       "name": "tfidf_linear_svc",
       "type": "sklearn",
       "artifact": "C:\\Users\\fadly\\Documents\\edu\\UT\\Semester 5\\Dicoding\\Capstone\\model-sample\\model-fiku-ai\\artifacts\\tfidf_linear_svc.joblib",
-      "accuracy": 0.9734513274336283,
-      "macro_f1": 0.8517768780926676,
-      "weighted_f1": 0.9679696177134464,
+      "accuracy": 0.9932885906040269,
+      "macro_f1": 0.9638418079096045,
+      "weighted_f1": 0.992674326015243,
       "report": {
         "catat_pembelian": {
-          "precision": 0.9259259259259259,
+          "precision": 1.0,
           "recall": 1.0,
-          "f1-score": 0.9615384615384616,
-          "support": 25.0
+          "f1-score": 1.0,
+          "support": 24.0
         },
         "catat_penjualan": {
           "precision": 1.0,
           "recall": 1.0,
           "f1-score": 1.0,
-          "support": 23.0
+          "support": 57.0
         },
         "tanya_hpp": {
           "precision": 1.0,
           "recall": 1.0,
           "f1-score": 1.0,
-          "support": 32.0
+          "support": 34.0
         },
         "tanya_resep": {
-          "precision": 0.9655172413793104,
+          "precision": 0.9666666666666667,
           "recall": 1.0,
-          "f1-score": 0.9824561403508771,
-          "support": 28.0
+          "f1-score": 0.9830508474576272,
+          "support": 29.0
         },
         "tanya_riwayat": {
           "precision": 1.0,
-          "recall": 0.5,
-          "f1-score": 0.6666666666666666,
+          "recall": 1.0,
+          "f1-score": 1.0,
           "support": 2.0
         },
         "lain_lain": {
           "precision": 1.0,
-          "recall": 0.3333333333333333,
-          "f1-score": 0.5,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
           "support": 3.0
         },
-        "accuracy": 0.9734513274336283,
+        "accuracy": 0.9932885906040269,
         "macro avg": {
-          "precision": 0.9819071945508728,
-          "recall": 0.8055555555555555,
-          "f1-score": 0.8517768780926676,
-          "support": 113.0
+          "precision": 0.9944444444444445,
+          "recall": 0.9444444444444445,
+          "f1-score": 0.9638418079096045,
+          "support": 149.0
         },
         "weighted avg": {
-          "precision": 0.9750675301483969,
-          "recall": 0.9734513274336283,
-          "f1-score": 0.9679696177134464,
-          "support": 113.0
+          "precision": 0.9935123042505593,
+          "recall": 0.9932885906040269,
+          "f1-score": 0.992674326015243,
+          "support": 149.0
         }
       }
     },
@@ -77,33 +77,33 @@
       "name": "tfidf_logreg",
       "type": "sklearn",
       "artifact": "C:\\Users\\fadly\\Documents\\edu\\UT\\Semester 5\\Dicoding\\Capstone\\model-sample\\model-fiku-ai\\artifacts\\tfidf_logreg.joblib",
-      "accuracy": 0.9557522123893806,
-      "macro_f1": 0.651122502547633,
-      "weighted_f1": 0.9345419138578939,
+      "accuracy": 0.9664429530201343,
+      "macro_f1": 0.6581920903954802,
+      "weighted_f1": 0.9501763166875214,
       "report": {
         "catat_pembelian": {
-          "precision": 0.8928571428571429,
-          "recall": 1.0,
-          "f1-score": 0.9433962264150944,
-          "support": 25.0
-        },
-        "catat_penjualan": {
-          "precision": 0.9583333333333334,
-          "recall": 1.0,
-          "f1-score": 0.9787234042553191,
-          "support": 23.0
-        },
-        "tanya_hpp": {
-          "precision": 0.9696969696969697,
-          "recall": 1.0,
-          "f1-score": 0.9846153846153847,
-          "support": 32.0
-        },
-        "tanya_resep": {
           "precision": 1.0,
           "recall": 1.0,
           "f1-score": 1.0,
-          "support": 28.0
+          "support": 24.0
+        },
+        "catat_penjualan": {
+          "precision": 0.9344262295081968,
+          "recall": 1.0,
+          "f1-score": 0.9661016949152542,
+          "support": 57.0
+        },
+        "tanya_hpp": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 34.0
+        },
+        "tanya_resep": {
+          "precision": 0.9666666666666667,
+          "recall": 1.0,
+          "f1-score": 0.9830508474576272,
+          "support": 29.0
         },
         "tanya_riwayat": {
           "precision": 0.0,
@@ -117,18 +117,18 @@
           "f1-score": 0.0,
           "support": 3.0
         },
-        "accuracy": 0.9557522123893806,
+        "accuracy": 0.9664429530201343,
         "macro avg": {
-          "precision": 0.6368145743145743,
+          "precision": 0.6501821493624772,
           "recall": 0.6666666666666666,
-          "f1-score": 0.651122502547633,
-          "support": 113.0
+          "f1-score": 0.6581920903954802,
+          "support": 149.0
         },
         "weighted avg": {
-          "precision": 0.9149858253840555,
-          "recall": 0.9557522123893806,
-          "f1-score": 0.9345419138578939,
-          "support": 113.0
+          "precision": 0.9348699893644332,
+          "recall": 0.9664429530201343,
+          "f1-score": 0.9501763166875214,
+          "support": 149.0
         }
       }
     },
@@ -136,58 +136,58 @@
       "name": "tfidf_complement_nb",
       "type": "sklearn",
       "artifact": "C:\\Users\\fadly\\Documents\\edu\\UT\\Semester 5\\Dicoding\\Capstone\\model-sample\\model-fiku-ai\\artifacts\\tfidf_complement_nb.joblib",
-      "accuracy": 0.9646017699115044,
-      "macro_f1": 0.844890375325158,
-      "weighted_f1": 0.959110506013161,
+      "accuracy": 0.9731543624161074,
+      "macro_f1": 0.7908902691511388,
+      "weighted_f1": 0.9660511067572637,
       "report": {
         "catat_pembelian": {
-          "precision": 0.9259259259259259,
+          "precision": 1.0,
           "recall": 1.0,
-          "f1-score": 0.9615384615384616,
-          "support": 25.0
+          "f1-score": 1.0,
+          "support": 24.0
         },
         "catat_penjualan": {
-          "precision": 0.9565217391304348,
-          "recall": 0.9565217391304348,
-          "f1-score": 0.9565217391304348,
-          "support": 23.0
+          "precision": 0.9655172413793104,
+          "recall": 0.9824561403508771,
+          "f1-score": 0.9739130434782609,
+          "support": 57.0
         },
         "tanya_hpp": {
-          "precision": 0.9696969696969697,
+          "precision": 0.9444444444444444,
           "recall": 1.0,
-          "f1-score": 0.9846153846153847,
-          "support": 32.0
+          "f1-score": 0.9714285714285714,
+          "support": 34.0
         },
         "tanya_resep": {
           "precision": 1.0,
           "recall": 1.0,
           "f1-score": 1.0,
-          "support": 28.0
+          "support": 29.0
         },
         "tanya_riwayat": {
-          "precision": 1.0,
-          "recall": 0.5,
-          "f1-score": 0.6666666666666666,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
           "support": 2.0
         },
         "lain_lain": {
           "precision": 1.0,
-          "recall": 0.3333333333333333,
-          "f1-score": 0.5,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
           "support": 3.0
         },
-        "accuracy": 0.9646017699115044,
+        "accuracy": 0.9731543624161074,
         "macro avg": {
-          "precision": 0.975357439125555,
-          "recall": 0.7983091787439612,
-          "f1-score": 0.844890375325158,
-          "support": 113.0
+          "precision": 0.8183269476372925,
+          "recall": 0.7748538011695906,
+          "f1-score": 0.7908902691511388,
+          "support": 149.0
         },
         "weighted avg": {
-          "precision": 0.966180983880099,
-          "recall": 0.9646017699115044,
-          "f1-score": 0.959110506013161,
-          "support": 113.0
+          "precision": 0.9607086836894753,
+          "recall": 0.9731543624161074,
+          "f1-score": 0.9660511067572638,
+          "support": 149.0
         }
       }
     }

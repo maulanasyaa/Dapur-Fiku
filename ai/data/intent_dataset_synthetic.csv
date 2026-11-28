@@ -18,15 +18,27 @@ lihat resep klappertart,tanya_resep,M001,synthetic
 detail resep klappertart,tanya_resep,M001,synthetic
 bahan bahan klappertart apa,tanya_resep,M001,synthetic
 jual klappertart 1 pcs,catat_penjualan,M001,synthetic
-catat penjualan klappertart 10 pcs,catat_penjualan,M001,synthetic
-terjual klappertart 1 pcs,catat_penjualan,M001,synthetic
+catat penjualan klapper 2 pcs,catat_penjualan,M001,synthetic
+terjual klapper 10 pcs,catat_penjualan,M001,synthetic
 pesanan klappertart 10 pcs,catat_penjualan,M001,synthetic
-ada yang beli klappertart 10 pcs,catat_penjualan,M001,synthetic
-jual klappertart 10 pcs total 100000,catat_penjualan,M001,synthetic
-penjualan klappertart 5 pcs hari ini,catat_penjualan,M001,synthetic
+ada yang beli klapper 10 pcs,catat_penjualan,M001,synthetic
+jual klapper 1 pcs total 50000,catat_penjualan,M001,synthetic
+penjualan klapper 20 pcs hari ini,catat_penjualan,M001,synthetic
+pak budi pesan klapper 3 pcs,catat_penjualan,M001,synthetic
+bu ani minta klappertart 20 pcs,catat_penjualan,M001,synthetic
+kak rina order klapper 20 pcs,catat_penjualan,M001,synthetic
+mau pesan klapper 3 pcs,catat_penjualan,M001,synthetic
+ada pesanan klapper 1 pcs dari pelanggan,catat_penjualan,M001,synthetic
+tolong catat pesanan klapper 5 pcs,catat_penjualan,M001,synthetic
+mas sari pesan klapper 1 pcs,catat_penjualan,M001,synthetic
+rina order klapper 5 pcs,catat_penjualan,M001,synthetic
+pelanggan pesan klappertart 10 pcs,catat_penjualan,M001,synthetic
+minta kirim klappertart 10 pcs,catat_penjualan,M001,synthetic
 hpp klappertart,tanya_hpp,M001,synthetic
 resep klappertart,tanya_resep,M001,synthetic
 jual klappertart,catat_penjualan,M001,synthetic
+bu maya pesan klappertart 2 pcs,catat_penjualan,M001,synthetic
+pak joko pesan klapper 2 pcs,catat_penjualan,M001,synthetic
 berapa hpp bluder original,tanya_hpp,M002,synthetic
 hpp bluder original berapa,tanya_hpp,M002,synthetic
 hitung hpp bluder original,tanya_hpp,M002,synthetic
@@ -45,16 +57,28 @@ butuh bahan apa untuk bluder original,tanya_resep,M002,synthetic
 lihat resep bluder original,tanya_resep,M002,synthetic
 detail resep bluder original,tanya_resep,M002,synthetic
 bahan bahan bluder original apa,tanya_resep,M002,synthetic
-jual bluder original 5 pcs,catat_penjualan,M002,synthetic
-catat penjualan bluder original 1 pcs,catat_penjualan,M002,synthetic
-terjual bluder original 1 pcs,catat_penjualan,M002,synthetic
-pesanan bluder original 3 pcs,catat_penjualan,M002,synthetic
-ada yang beli bluder original 5 pcs,catat_penjualan,M002,synthetic
-jual bluder original 5 pcs total 35000,catat_penjualan,M002,synthetic
-penjualan bluder original 2 pcs hari ini,catat_penjualan,M002,synthetic
+jual bluder original 20 pcs,catat_penjualan,M002,synthetic
+catat penjualan bluder 2 pcs,catat_penjualan,M002,synthetic
+terjual bluder original 20 pcs,catat_penjualan,M002,synthetic
+pesanan bluder original 20 pcs,catat_penjualan,M002,synthetic
+ada yang beli bluder original 20 pcs,catat_penjualan,M002,synthetic
+jual bluder original 5 pcs total 50000,catat_penjualan,M002,synthetic
+penjualan bluder 3 pcs hari ini,catat_penjualan,M002,synthetic
+pak budi pesan bluder original 20 pcs,catat_penjualan,M002,synthetic
+bu ani minta bluder original 3 pcs,catat_penjualan,M002,synthetic
+kak rina order bluder original 5 pcs,catat_penjualan,M002,synthetic
+mau pesan bluder 5 pcs,catat_penjualan,M002,synthetic
+ada pesanan bluder 3 pcs dari pelanggan,catat_penjualan,M002,synthetic
+tolong catat pesanan bluder original 5 pcs,catat_penjualan,M002,synthetic
+mas bu maya pesan bluder original 2 pcs,catat_penjualan,M002,synthetic
+dina order bluder original 1 pcs,catat_penjualan,M002,synthetic
+pelanggan pesan bluder original 1 pcs,catat_penjualan,M002,synthetic
+minta kirim bluder 2 pcs,catat_penjualan,M002,synthetic
 hpp bluder original,tanya_hpp,M002,synthetic
 resep bluder original,tanya_resep,M002,synthetic
 jual bluder original,catat_penjualan,M002,synthetic
+budi pesan bluder 20 pcs,catat_penjualan,M002,synthetic
+sari pesan bluder original 2 pcs,catat_penjualan,M002,synthetic
 berapa hpp soft cookies,tanya_hpp,M003,synthetic
 hpp soft cookies berapa,tanya_hpp,M003,synthetic
 hitung hpp soft cookies,tanya_hpp,M003,synthetic
@@ -73,16 +97,28 @@ butuh bahan apa untuk soft cookies,tanya_resep,M003,synthetic
 lihat resep soft cookies,tanya_resep,M003,synthetic
 detail resep soft cookies,tanya_resep,M003,synthetic
 bahan bahan soft cookies apa,tanya_resep,M003,synthetic
-jual soft cookies 3 pcs,catat_penjualan,M003,synthetic
-catat penjualan soft cookies 3 pcs,catat_penjualan,M003,synthetic
-terjual soft cookies 10 pcs,catat_penjualan,M003,synthetic
-pesanan soft cookies 3 pcs,catat_penjualan,M003,synthetic
-ada yang beli soft cookies 10 pcs,catat_penjualan,M003,synthetic
-jual soft cookies 3 pcs total 35000,catat_penjualan,M003,synthetic
-penjualan soft cookies 5 pcs hari ini,catat_penjualan,M003,synthetic
+jual soft cookies 10 pcs,catat_penjualan,M003,synthetic
+catat penjualan cookies 10 pcs,catat_penjualan,M003,synthetic
+terjual soft cookies 20 pcs,catat_penjualan,M003,synthetic
+pesanan cookies 3 pcs,catat_penjualan,M003,synthetic
+ada yang beli soft cookies 20 pcs,catat_penjualan,M003,synthetic
+jual cookies 5 pcs total 100000,catat_penjualan,M003,synthetic
+penjualan soft cookies 1 pcs hari ini,catat_penjualan,M003,synthetic
+pak budi pesan cookies 2 pcs,catat_penjualan,M003,synthetic
+bu ani minta soft cookies 5 pcs,catat_penjualan,M003,synthetic
+kak rina order cookies 5 pcs,catat_penjualan,M003,synthetic
+mau pesan cookies 1 pcs,catat_penjualan,M003,synthetic
+ada pesanan soft cookies 20 pcs dari pelanggan,catat_penjualan,M003,synthetic
+tolong catat pesanan cookies 1 pcs,catat_penjualan,M003,synthetic
+mas dina pesan cookies 20 pcs,catat_penjualan,M003,synthetic
+dina order soft cookies 1 pcs,catat_penjualan,M003,synthetic
+pelanggan pesan soft cookies 2 pcs,catat_penjualan,M003,synthetic
+minta kirim cookies 5 pcs,catat_penjualan,M003,synthetic
 hpp soft cookies,tanya_hpp,M003,synthetic
 resep soft cookies,tanya_resep,M003,synthetic
 jual soft cookies,catat_penjualan,M003,synthetic
+sari pesan soft cookies 5 pcs,catat_penjualan,M003,synthetic
+pak joko pesan cookies 2 pcs,catat_penjualan,M003,synthetic
 berapa hpp milk bun isi 2 pcs/cup,tanya_hpp,M004,synthetic
 hpp milk bun isi 2 pcs/cup berapa,tanya_hpp,M004,synthetic
 hitung hpp milk bun isi 2 pcs/cup,tanya_hpp,M004,synthetic
@@ -102,15 +138,26 @@ lihat resep milk bun isi 2 pcs/cup,tanya_resep,M004,synthetic
 detail resep milk bun isi 2 pcs/cup,tanya_resep,M004,synthetic
 bahan bahan milk bun isi 2 pcs/cup apa,tanya_resep,M004,synthetic
 jual milk bun isi 2 pcs/cup 10 pcs,catat_penjualan,M004,synthetic
-catat penjualan milk bun isi 2 pcs/cup 1 pcs,catat_penjualan,M004,synthetic
-terjual milk bun isi 2 pcs/cup 3 pcs,catat_penjualan,M004,synthetic
-pesanan milk bun isi 2 pcs/cup 5 pcs,catat_penjualan,M004,synthetic
-ada yang beli milk bun isi 2 pcs/cup 5 pcs,catat_penjualan,M004,synthetic
-jual milk bun isi 2 pcs/cup 10 pcs total 50000,catat_penjualan,M004,synthetic
-penjualan milk bun isi 2 pcs/cup 1 pcs hari ini,catat_penjualan,M004,synthetic
+catat penjualan milk bun isi 2 pcs/cup 20 pcs,catat_penjualan,M004,synthetic
+terjual milk bun isi 2 pcs/cup 5 pcs,catat_penjualan,M004,synthetic
+pesanan milk bun isi 2 pcs/cup 2 pcs,catat_penjualan,M004,synthetic
+ada yang beli milk bun isi 2 pcs/cup 2 pcs,catat_penjualan,M004,synthetic
+jual milk bun isi 2 pcs/cup 5 pcs total 100000,catat_penjualan,M004,synthetic
+penjualan milk bun isi 2 pcs/cup 5 pcs hari ini,catat_penjualan,M004,synthetic
+pak budi pesan milk bun isi 2 pcs/cup 2 pcs,catat_penjualan,M004,synthetic
+bu ani minta milk bun isi 2 pcs/cup 5 pcs,catat_penjualan,M004,synthetic
+kak rina order milk bun isi 2 pcs/cup 3 pcs,catat_penjualan,M004,synthetic
+mau pesan milk bun isi 2 pcs/cup 1 pcs,catat_penjualan,M004,synthetic
+ada pesanan milk bun isi 2 pcs/cup 1 pcs dari pelanggan,catat_penjualan,M004,synthetic
+tolong catat pesanan milk bun isi 2 pcs/cup 1 pcs,catat_penjualan,M004,synthetic
+mas bu maya pesan milk bun isi 2 pcs/cup 5 pcs,catat_penjualan,M004,synthetic
+bu maya order milk bun isi 2 pcs/cup 1 pcs,catat_penjualan,M004,synthetic
+pelanggan pesan milk bun isi 2 pcs/cup 3 pcs,catat_penjualan,M004,synthetic
+minta kirim milk bun isi 2 pcs/cup 1 pcs,catat_penjualan,M004,synthetic
 hpp milk bun isi 2 pcs/cup,tanya_hpp,M004,synthetic
 resep milk bun isi 2 pcs/cup,tanya_resep,M004,synthetic
 jual milk bun isi 2 pcs/cup,catat_penjualan,M004,synthetic
+sari pesan milk bun isi 2 pcs/cup 5 pcs,catat_penjualan,M004,synthetic
 berapa hpp cake tape keju cup,tanya_hpp,M005,synthetic
 hpp cake tape keju cup berapa,tanya_hpp,M005,synthetic
 hitung hpp cake tape keju cup,tanya_hpp,M005,synthetic
@@ -130,15 +177,27 @@ lihat resep cake tape keju cup,tanya_resep,M005,synthetic
 detail resep cake tape keju cup,tanya_resep,M005,synthetic
 bahan bahan cake tape keju cup apa,tanya_resep,M005,synthetic
 jual cake tape keju cup 10 pcs,catat_penjualan,M005,synthetic
-catat penjualan cake tape keju cup 5 pcs,catat_penjualan,M005,synthetic
-terjual cake tape keju cup 10 pcs,catat_penjualan,M005,synthetic
-pesanan cake tape keju cup 5 pcs,catat_penjualan,M005,synthetic
-ada yang beli cake tape keju cup 5 pcs,catat_penjualan,M005,synthetic
-jual cake tape keju cup 10 pcs total 15000,catat_penjualan,M005,synthetic
-penjualan cake tape keju cup 10 pcs hari ini,catat_penjualan,M005,synthetic
+catat penjualan cake tape keju 20 pcs,catat_penjualan,M005,synthetic
+terjual cake tape keju 3 pcs,catat_penjualan,M005,synthetic
+pesanan cake tape keju cup 1 pcs,catat_penjualan,M005,synthetic
+ada yang beli cake tape keju 20 pcs,catat_penjualan,M005,synthetic
+jual cake tape keju 10 pcs total 35000,catat_penjualan,M005,synthetic
+penjualan cake tape keju cup 3 pcs hari ini,catat_penjualan,M005,synthetic
+pak budi pesan cake tape keju cup 3 pcs,catat_penjualan,M005,synthetic
+bu ani minta cake tape keju 3 pcs,catat_penjualan,M005,synthetic
+kak rina order cake tape keju cup 1 pcs,catat_penjualan,M005,synthetic
+mau pesan cake tape keju cup 1 pcs,catat_penjualan,M005,synthetic
+ada pesanan cake tape keju 3 pcs dari pelanggan,catat_penjualan,M005,synthetic
+tolong catat pesanan cake tape keju 5 pcs,catat_penjualan,M005,synthetic
+mas dina pesan cake tape keju 10 pcs,catat_penjualan,M005,synthetic
+bu maya order cake tape keju cup 20 pcs,catat_penjualan,M005,synthetic
+pelanggan pesan cake tape keju cup 5 pcs,catat_penjualan,M005,synthetic
+minta kirim cake tape keju cup 1 pcs,catat_penjualan,M005,synthetic
 hpp cake tape keju cup,tanya_hpp,M005,synthetic
 resep cake tape keju cup,tanya_resep,M005,synthetic
 jual cake tape keju cup,catat_penjualan,M005,synthetic
+pak joko pesan cake tape keju 10 pcs,catat_penjualan,M005,synthetic
+rina pesan cake tape keju cup 2 pcs,catat_penjualan,M005,synthetic
 berapa hpp soes isi chantily,tanya_hpp,M006,synthetic
 hpp soes isi chantily berapa,tanya_hpp,M006,synthetic
 hitung hpp soes isi chantily,tanya_hpp,M006,synthetic
@@ -157,16 +216,28 @@ butuh bahan apa untuk soes isi chantily,tanya_resep,M006,synthetic
 lihat resep soes isi chantily,tanya_resep,M006,synthetic
 detail resep soes isi chantily,tanya_resep,M006,synthetic
 bahan bahan soes isi chantily apa,tanya_resep,M006,synthetic
-jual soes isi chantily 2 pcs,catat_penjualan,M006,synthetic
-catat penjualan soes isi chantily 10 pcs,catat_penjualan,M006,synthetic
-terjual soes isi chantily 10 pcs,catat_penjualan,M006,synthetic
-pesanan soes isi chantily 5 pcs,catat_penjualan,M006,synthetic
-ada yang beli soes isi chantily 5 pcs,catat_penjualan,M006,synthetic
-jual soes isi chantily 1 pcs total 50000,catat_penjualan,M006,synthetic
-penjualan soes isi chantily 5 pcs hari ini,catat_penjualan,M006,synthetic
+jual soes 3 pcs,catat_penjualan,M006,synthetic
+catat penjualan soes 10 pcs,catat_penjualan,M006,synthetic
+terjual soes 20 pcs,catat_penjualan,M006,synthetic
+pesanan soes chantily 1 pcs,catat_penjualan,M006,synthetic
+ada yang beli soes chantily 10 pcs,catat_penjualan,M006,synthetic
+jual soes chantily 10 pcs total 20000,catat_penjualan,M006,synthetic
+penjualan soes chantily 5 pcs hari ini,catat_penjualan,M006,synthetic
+pak budi pesan soes 20 pcs,catat_penjualan,M006,synthetic
+bu ani minta soes chantily 2 pcs,catat_penjualan,M006,synthetic
+kak rina order soes 3 pcs,catat_penjualan,M006,synthetic
+mau pesan soes chantily 1 pcs,catat_penjualan,M006,synthetic
+ada pesanan soes 5 pcs dari pelanggan,catat_penjualan,M006,synthetic
+tolong catat pesanan soes 20 pcs,catat_penjualan,M006,synthetic
+mas pak joko pesan soes chantily 10 pcs,catat_penjualan,M006,synthetic
+bu maya order soes chantily 3 pcs,catat_penjualan,M006,synthetic
+pelanggan pesan soes 1 pcs,catat_penjualan,M006,synthetic
+minta kirim soes 5 pcs,catat_penjualan,M006,synthetic
 hpp soes isi chantily,tanya_hpp,M006,synthetic
 resep soes isi chantily,tanya_resep,M006,synthetic
 jual soes isi chantily,catat_penjualan,M006,synthetic
+pak joko pesan soes 20 pcs,catat_penjualan,M006,synthetic
+pak joko pesan soes chantily 10 pcs,catat_penjualan,M006,synthetic
 berapa hpp bolu kukus tanpa soda,tanya_hpp,M007,synthetic
 hpp bolu kukus tanpa soda berapa,tanya_hpp,M007,synthetic
 hitung hpp bolu kukus tanpa soda,tanya_hpp,M007,synthetic
@@ -185,16 +256,28 @@ butuh bahan apa untuk bolu kukus tanpa soda,tanya_resep,M007,synthetic
 lihat resep bolu kukus tanpa soda,tanya_resep,M007,synthetic
 detail resep bolu kukus tanpa soda,tanya_resep,M007,synthetic
 bahan bahan bolu kukus tanpa soda apa,tanya_resep,M007,synthetic
-jual bolu kukus tanpa soda 3 pcs,catat_penjualan,M007,synthetic
-catat penjualan bolu kukus tanpa soda 5 pcs,catat_penjualan,M007,synthetic
-terjual bolu kukus tanpa soda 10 pcs,catat_penjualan,M007,synthetic
-pesanan bolu kukus tanpa soda 5 pcs,catat_penjualan,M007,synthetic
-ada yang beli bolu kukus tanpa soda 5 pcs,catat_penjualan,M007,synthetic
-jual bolu kukus tanpa soda 3 pcs total 35000,catat_penjualan,M007,synthetic
+jual bolu kukus tanpa soda 2 pcs,catat_penjualan,M007,synthetic
+catat penjualan bolu kukus tanpa soda 3 pcs,catat_penjualan,M007,synthetic
+terjual bolu kukus tanpa soda 5 pcs,catat_penjualan,M007,synthetic
+pesanan bolu kukus 20 pcs,catat_penjualan,M007,synthetic
+ada yang beli bolu kukus tanpa soda 2 pcs,catat_penjualan,M007,synthetic
+jual bolu kukus tanpa soda 1 pcs total 35000,catat_penjualan,M007,synthetic
 penjualan bolu kukus tanpa soda 1 pcs hari ini,catat_penjualan,M007,synthetic
+pak budi pesan bolu kukus tanpa soda 3 pcs,catat_penjualan,M007,synthetic
+bu ani minta bolu kukus 2 pcs,catat_penjualan,M007,synthetic
+kak rina order bolu kukus 20 pcs,catat_penjualan,M007,synthetic
+mau pesan bolu kukus 5 pcs,catat_penjualan,M007,synthetic
+ada pesanan bolu kukus 10 pcs dari pelanggan,catat_penjualan,M007,synthetic
+tolong catat pesanan bolu kukus tanpa soda 20 pcs,catat_penjualan,M007,synthetic
+mas pak joko pesan bolu kukus 3 pcs,catat_penjualan,M007,synthetic
+rina order bolu kukus tanpa soda 2 pcs,catat_penjualan,M007,synthetic
+pelanggan pesan bolu kukus 3 pcs,catat_penjualan,M007,synthetic
+minta kirim bolu kukus tanpa soda 20 pcs,catat_penjualan,M007,synthetic
 hpp bolu kukus tanpa soda,tanya_hpp,M007,synthetic
 resep bolu kukus tanpa soda,tanya_resep,M007,synthetic
 jual bolu kukus tanpa soda,catat_penjualan,M007,synthetic
+dina pesan bolu kukus 10 pcs,catat_penjualan,M007,synthetic
+bu maya pesan bolu kukus tanpa soda 5 pcs,catat_penjualan,M007,synthetic
 berapa hpp serabi kinca durian,tanya_hpp,M008,synthetic
 hpp serabi kinca durian berapa,tanya_hpp,M008,synthetic
 hitung hpp serabi kinca durian,tanya_hpp,M008,synthetic
@@ -213,16 +296,28 @@ butuh bahan apa untuk serabi kinca durian,tanya_resep,M008,synthetic
 lihat resep serabi kinca durian,tanya_resep,M008,synthetic
 detail resep serabi kinca durian,tanya_resep,M008,synthetic
 bahan bahan serabi kinca durian apa,tanya_resep,M008,synthetic
-jual serabi kinca durian 2 pcs,catat_penjualan,M008,synthetic
-catat penjualan serabi kinca durian 5 pcs,catat_penjualan,M008,synthetic
-terjual serabi kinca durian 5 pcs,catat_penjualan,M008,synthetic
-pesanan serabi kinca durian 2 pcs,catat_penjualan,M008,synthetic
-ada yang beli serabi kinca durian 5 pcs,catat_penjualan,M008,synthetic
-jual serabi kinca durian 10 pcs total 50000,catat_penjualan,M008,synthetic
-penjualan serabi kinca durian 5 pcs hari ini,catat_penjualan,M008,synthetic
+jual serabi 20 pcs,catat_penjualan,M008,synthetic
+catat penjualan serabi 3 pcs,catat_penjualan,M008,synthetic
+terjual serabi 1 pcs,catat_penjualan,M008,synthetic
+pesanan serabi kinca durian 3 pcs,catat_penjualan,M008,synthetic
+ada yang beli serabi 2 pcs,catat_penjualan,M008,synthetic
+jual serabi kinca durian 2 pcs total 15000,catat_penjualan,M008,synthetic
+penjualan serabi kinca durian 1 pcs hari ini,catat_penjualan,M008,synthetic
+pak budi pesan serabi 10 pcs,catat_penjualan,M008,synthetic
+bu ani minta serabi 3 pcs,catat_penjualan,M008,synthetic
+kak rina order serabi kinca durian 10 pcs,catat_penjualan,M008,synthetic
+mau pesan serabi kinca durian 20 pcs,catat_penjualan,M008,synthetic
+ada pesanan serabi 1 pcs dari pelanggan,catat_penjualan,M008,synthetic
+tolong catat pesanan serabi 5 pcs,catat_penjualan,M008,synthetic
+mas dina pesan serabi kinca durian 2 pcs,catat_penjualan,M008,synthetic
+dina order serabi kinca durian 3 pcs,catat_penjualan,M008,synthetic
+pelanggan pesan serabi kinca durian 2 pcs,catat_penjualan,M008,synthetic
+minta kirim serabi kinca durian 2 pcs,catat_penjualan,M008,synthetic
 hpp serabi kinca durian,tanya_hpp,M008,synthetic
 resep serabi kinca durian,tanya_resep,M008,synthetic
 jual serabi kinca durian,catat_penjualan,M008,synthetic
+dina pesan serabi 20 pcs,catat_penjualan,M008,synthetic
+ani pesan serabi kinca durian 5 pcs,catat_penjualan,M008,synthetic
 berapa hpp dimsum ayam+udang,tanya_hpp,M009,synthetic
 hpp dimsum ayam+udang berapa,tanya_hpp,M009,synthetic
 hitung hpp dimsum ayam+udang,tanya_hpp,M009,synthetic
@@ -241,16 +336,28 @@ butuh bahan apa untuk dimsum ayam+udang,tanya_resep,M009,synthetic
 lihat resep dimsum ayam+udang,tanya_resep,M009,synthetic
 detail resep dimsum ayam+udang,tanya_resep,M009,synthetic
 bahan bahan dimsum ayam+udang apa,tanya_resep,M009,synthetic
-jual dimsum ayam+udang 1 pcs,catat_penjualan,M009,synthetic
-catat penjualan dimsum ayam+udang 3 pcs,catat_penjualan,M009,synthetic
-terjual dimsum ayam+udang 1 pcs,catat_penjualan,M009,synthetic
-pesanan dimsum ayam+udang 10 pcs,catat_penjualan,M009,synthetic
-ada yang beli dimsum ayam+udang 5 pcs,catat_penjualan,M009,synthetic
-jual dimsum ayam+udang 5 pcs total 50000,catat_penjualan,M009,synthetic
-penjualan dimsum ayam+udang 1 pcs hari ini,catat_penjualan,M009,synthetic
+jual dimsum 5 pcs,catat_penjualan,M009,synthetic
+catat penjualan dimsum 5 pcs,catat_penjualan,M009,synthetic
+terjual dimsum ayam udang 3 pcs,catat_penjualan,M009,synthetic
+pesanan dimsum ayam udang 3 pcs,catat_penjualan,M009,synthetic
+ada yang beli dimsum 2 pcs,catat_penjualan,M009,synthetic
+jual dimsum ayam udang 3 pcs total 35000,catat_penjualan,M009,synthetic
+penjualan dimsum 20 pcs hari ini,catat_penjualan,M009,synthetic
+pak budi pesan dimsum ayam udang 10 pcs,catat_penjualan,M009,synthetic
+bu ani minta dimsum ayam udang 3 pcs,catat_penjualan,M009,synthetic
+kak rina order dimsum 20 pcs,catat_penjualan,M009,synthetic
+mau pesan dimsum ayam udang 5 pcs,catat_penjualan,M009,synthetic
+ada pesanan dimsum 1 pcs dari pelanggan,catat_penjualan,M009,synthetic
+tolong catat pesanan dimsum ayam udang 1 pcs,catat_penjualan,M009,synthetic
+mas sari pesan dimsum ayam udang 2 pcs,catat_penjualan,M009,synthetic
+rina order dimsum 5 pcs,catat_penjualan,M009,synthetic
+pelanggan pesan dimsum 1 pcs,catat_penjualan,M009,synthetic
+minta kirim dimsum 20 pcs,catat_penjualan,M009,synthetic
 hpp dimsum ayam+udang,tanya_hpp,M009,synthetic
 resep dimsum ayam+udang,tanya_resep,M009,synthetic
 jual dimsum ayam+udang,catat_penjualan,M009,synthetic
+bu maya pesan dimsum 5 pcs,catat_penjualan,M009,synthetic
+bu maya pesan dimsum ayam udang 20 pcs,catat_penjualan,M009,synthetic
 berapa hpp karipap,tanya_hpp,M010,synthetic
 hpp karipap berapa,tanya_hpp,M010,synthetic
 hitung hpp karipap,tanya_hpp,M010,synthetic
@@ -269,16 +376,27 @@ butuh bahan apa untuk karipap,tanya_resep,M010,synthetic
 lihat resep karipap,tanya_resep,M010,synthetic
 detail resep karipap,tanya_resep,M010,synthetic
 bahan bahan karipap apa,tanya_resep,M010,synthetic
-jual karipap 5 pcs,catat_penjualan,M010,synthetic
+jual karipap 10 pcs,catat_penjualan,M010,synthetic
 catat penjualan karipap 1 pcs,catat_penjualan,M010,synthetic
-terjual karipap 5 pcs,catat_penjualan,M010,synthetic
-pesanan karipap 5 pcs,catat_penjualan,M010,synthetic
-ada yang beli karipap 1 pcs,catat_penjualan,M010,synthetic
-jual karipap 5 pcs total 100000,catat_penjualan,M010,synthetic
-penjualan karipap 10 pcs hari ini,catat_penjualan,M010,synthetic
+terjual karipap 10 pcs,catat_penjualan,M010,synthetic
+pesanan karipap 3 pcs,catat_penjualan,M010,synthetic
+ada yang beli karipap 10 pcs,catat_penjualan,M010,synthetic
+jual karipap 1 pcs total 100000,catat_penjualan,M010,synthetic
+penjualan karipap 1 pcs hari ini,catat_penjualan,M010,synthetic
+pak budi pesan karipap 1 pcs,catat_penjualan,M010,synthetic
+bu ani minta karipap 5 pcs,catat_penjualan,M010,synthetic
+kak rina order karipap 3 pcs,catat_penjualan,M010,synthetic
+mau pesan karipap 5 pcs,catat_penjualan,M010,synthetic
+ada pesanan karipap 1 pcs dari pelanggan,catat_penjualan,M010,synthetic
+tolong catat pesanan karipap 5 pcs,catat_penjualan,M010,synthetic
+mas rina pesan karipap 2 pcs,catat_penjualan,M010,synthetic
+sari order karipap 3 pcs,catat_penjualan,M010,synthetic
+pelanggan pesan karipap 5 pcs,catat_penjualan,M010,synthetic
+minta kirim karipap 5 pcs,catat_penjualan,M010,synthetic
 hpp karipap,tanya_hpp,M010,synthetic
 resep karipap,tanya_resep,M010,synthetic
 jual karipap,catat_penjualan,M010,synthetic
+dina pesan karipap 10 pcs,catat_penjualan,M010,synthetic
 berapa hpp nastar malay,tanya_hpp,M011,synthetic
 hpp nastar malay berapa,tanya_hpp,M011,synthetic
 hitung hpp nastar malay,tanya_hpp,M011,synthetic
@@ -297,16 +415,28 @@ butuh bahan apa untuk nastar malay,tanya_resep,M011,synthetic
 lihat resep nastar malay,tanya_resep,M011,synthetic
 detail resep nastar malay,tanya_resep,M011,synthetic
 bahan bahan nastar malay apa,tanya_resep,M011,synthetic
-jual nastar malay 10 pcs,catat_penjualan,M011,synthetic
-catat penjualan nastar malay 2 pcs,catat_penjualan,M011,synthetic
-terjual nastar malay 10 pcs,catat_penjualan,M011,synthetic
-pesanan nastar malay 10 pcs,catat_penjualan,M011,synthetic
-ada yang beli nastar malay 3 pcs,catat_penjualan,M011,synthetic
-jual nastar malay 1 pcs total 35000,catat_penjualan,M011,synthetic
+jual nastar 20 pcs,catat_penjualan,M011,synthetic
+catat penjualan nastar 1 pcs,catat_penjualan,M011,synthetic
+terjual nastar malay 3 pcs,catat_penjualan,M011,synthetic
+pesanan nastar 20 pcs,catat_penjualan,M011,synthetic
+ada yang beli nastar 1 pcs,catat_penjualan,M011,synthetic
+jual nastar 5 pcs total 100000,catat_penjualan,M011,synthetic
 penjualan nastar malay 10 pcs hari ini,catat_penjualan,M011,synthetic
+pak budi pesan nastar malay 20 pcs,catat_penjualan,M011,synthetic
+bu ani minta nastar 3 pcs,catat_penjualan,M011,synthetic
+kak rina order nastar 2 pcs,catat_penjualan,M011,synthetic
+mau pesan nastar 20 pcs,catat_penjualan,M011,synthetic
+ada pesanan nastar malay 20 pcs dari pelanggan,catat_penjualan,M011,synthetic
+tolong catat pesanan nastar malay 2 pcs,catat_penjualan,M011,synthetic
+mas ani pesan nastar 2 pcs,catat_penjualan,M011,synthetic
+bu maya order nastar 20 pcs,catat_penjualan,M011,synthetic
+pelanggan pesan nastar malay 20 pcs,catat_penjualan,M011,synthetic
+minta kirim nastar 10 pcs,catat_penjualan,M011,synthetic
 hpp nastar malay,tanya_hpp,M011,synthetic
 resep nastar malay,tanya_resep,M011,synthetic
 jual nastar malay,catat_penjualan,M011,synthetic
+sari pesan nastar 10 pcs,catat_penjualan,M011,synthetic
+sari pesan nastar malay 2 pcs,catat_penjualan,M011,synthetic
 berapa hpp telang sereh lemon,tanya_hpp,M012,synthetic
 hpp telang sereh lemon berapa,tanya_hpp,M012,synthetic
 hitung hpp telang sereh lemon,tanya_hpp,M012,synthetic
@@ -325,16 +455,28 @@ butuh bahan apa untuk telang sereh lemon,tanya_resep,M012,synthetic
 lihat resep telang sereh lemon,tanya_resep,M012,synthetic
 detail resep telang sereh lemon,tanya_resep,M012,synthetic
 bahan bahan telang sereh lemon apa,tanya_resep,M012,synthetic
-jual telang sereh lemon 5 pcs,catat_penjualan,M012,synthetic
-catat penjualan telang sereh lemon 10 pcs,catat_penjualan,M012,synthetic
-terjual telang sereh lemon 5 pcs,catat_penjualan,M012,synthetic
-pesanan telang sereh lemon 2 pcs,catat_penjualan,M012,synthetic
-ada yang beli telang sereh lemon 10 pcs,catat_penjualan,M012,synthetic
-jual telang sereh lemon 1 pcs total 50000,catat_penjualan,M012,synthetic
-penjualan telang sereh lemon 2 pcs hari ini,catat_penjualan,M012,synthetic
+jual telang sereh 5 pcs,catat_penjualan,M012,synthetic
+catat penjualan telang sereh 2 pcs,catat_penjualan,M012,synthetic
+terjual telang sereh 1 pcs,catat_penjualan,M012,synthetic
+pesanan telang sereh lemon 10 pcs,catat_penjualan,M012,synthetic
+ada yang beli telang sereh lemon 2 pcs,catat_penjualan,M012,synthetic
+jual telang sereh lemon 5 pcs total 50000,catat_penjualan,M012,synthetic
+penjualan telang sereh 2 pcs hari ini,catat_penjualan,M012,synthetic
+pak budi pesan telang sereh 2 pcs,catat_penjualan,M012,synthetic
+bu ani minta telang sereh 20 pcs,catat_penjualan,M012,synthetic
+kak rina order telang sereh 20 pcs,catat_penjualan,M012,synthetic
+mau pesan telang sereh lemon 10 pcs,catat_penjualan,M012,synthetic
+ada pesanan telang sereh lemon 2 pcs dari pelanggan,catat_penjualan,M012,synthetic
+tolong catat pesanan telang sereh lemon 3 pcs,catat_penjualan,M012,synthetic
+mas ani pesan telang sereh 1 pcs,catat_penjualan,M012,synthetic
+budi order telang sereh lemon 2 pcs,catat_penjualan,M012,synthetic
+pelanggan pesan telang sereh 20 pcs,catat_penjualan,M012,synthetic
+minta kirim telang sereh 5 pcs,catat_penjualan,M012,synthetic
 hpp telang sereh lemon,tanya_hpp,M012,synthetic
 resep telang sereh lemon,tanya_resep,M012,synthetic
 jual telang sereh lemon,catat_penjualan,M012,synthetic
+rina pesan telang sereh lemon 10 pcs,catat_penjualan,M012,synthetic
+dina pesan telang sereh 5 pcs,catat_penjualan,M012,synthetic
 berapa hpp cold press juice,tanya_hpp,M013,synthetic
 hpp cold press juice berapa,tanya_hpp,M013,synthetic
 hitung hpp cold press juice,tanya_hpp,M013,synthetic
@@ -353,212 +495,248 @@ butuh bahan apa untuk cold press juice,tanya_resep,M013,synthetic
 lihat resep cold press juice,tanya_resep,M013,synthetic
 detail resep cold press juice,tanya_resep,M013,synthetic
 bahan bahan cold press juice apa,tanya_resep,M013,synthetic
-jual cold press juice 10 pcs,catat_penjualan,M013,synthetic
-catat penjualan cold press juice 10 pcs,catat_penjualan,M013,synthetic
-terjual cold press juice 5 pcs,catat_penjualan,M013,synthetic
-pesanan cold press juice 10 pcs,catat_penjualan,M013,synthetic
-ada yang beli cold press juice 5 pcs,catat_penjualan,M013,synthetic
-jual cold press juice 1 pcs total 50000,catat_penjualan,M013,synthetic
-penjualan cold press juice 1 pcs hari ini,catat_penjualan,M013,synthetic
+jual cold press juice 1 pcs,catat_penjualan,M013,synthetic
+catat penjualan cold press juice 3 pcs,catat_penjualan,M013,synthetic
+terjual jus cold press 20 pcs,catat_penjualan,M013,synthetic
+pesanan jus cold press 20 pcs,catat_penjualan,M013,synthetic
+ada yang beli cold press juice 3 pcs,catat_penjualan,M013,synthetic
+jual cold press juice 3 pcs total 35000,catat_penjualan,M013,synthetic
+penjualan jus cold press 10 pcs hari ini,catat_penjualan,M013,synthetic
+pak budi pesan jus cold press 10 pcs,catat_penjualan,M013,synthetic
+bu ani minta cold press juice 10 pcs,catat_penjualan,M013,synthetic
+kak rina order cold press juice 2 pcs,catat_penjualan,M013,synthetic
+mau pesan cold press juice 1 pcs,catat_penjualan,M013,synthetic
+ada pesanan cold press juice 10 pcs dari pelanggan,catat_penjualan,M013,synthetic
+tolong catat pesanan cold press juice 20 pcs,catat_penjualan,M013,synthetic
+mas pak joko pesan cold press juice 20 pcs,catat_penjualan,M013,synthetic
+ani order jus cold press 3 pcs,catat_penjualan,M013,synthetic
+pelanggan pesan cold press juice 20 pcs,catat_penjualan,M013,synthetic
+minta kirim jus cold press 5 pcs,catat_penjualan,M013,synthetic
 hpp cold press juice,tanya_hpp,M013,synthetic
 resep cold press juice,tanya_resep,M013,synthetic
 jual cold press juice,catat_penjualan,M013,synthetic
-pembelian tepung terigu protein sedang 500 butir rp 20000,catat_pembelian,,synthetic
-belanja tepung terigu protein sedang 100 gram total 50000,catat_pembelian,,synthetic
-belanja gula pasir 500 butir total 20000,catat_pembelian,,synthetic
-belanja gula pasir 500 gram total 35000,catat_pembelian,,synthetic
-catat pembelian telur ayam ras 2 pcs,catat_pembelian,,synthetic
-belanja telur ayam ras 2 pcs total 15000,catat_pembelian,,synthetic
-masukin pembelian butter 2 ml,catat_pembelian,,synthetic
-masukin pembelian butter 250 butir,catat_pembelian,,synthetic
-beli bahan margarin sebanyak 1 gram,catat_pembelian,,synthetic
-pembelian margarin 250 gram rp 50000,catat_pembelian,,synthetic
-belanja susu uht full cream 100 liter total 15000,catat_pembelian,,synthetic
-catat pembelian susu uht full cream 5 butir,catat_pembelian,,synthetic
-pembelian susu bubuk 5 pcs rp 15000,catat_pembelian,,synthetic
-beli bahan susu bubuk sebanyak 2 kg,catat_pembelian,,synthetic
-belanja ragi instan 250 liter total 20000,catat_pembelian,,synthetic
-belanja ragi instan 2 liter total 10000,catat_pembelian,,synthetic
-catat pembelian garam 500 kg,catat_pembelian,,synthetic
-pembelian garam 500 liter rp 35000,catat_pembelian,,synthetic
-catat pembelian vanili cair 1 ml,catat_pembelian,,synthetic
-belanja vanili cair 500 pcs total 35000,catat_pembelian,,synthetic
-pembelian tepung maizena 100 pcs rp 50000,catat_pembelian,,synthetic
-catat pembelian tepung maizena 500 gram,catat_pembelian,,synthetic
-beli bahan kelapa muda (daging) sebanyak 100 gram,catat_pembelian,,synthetic
-pembelian kelapa muda (daging) 500 liter rp 50000,catat_pembelian,,synthetic
-tadi beli kismis 5 kg,catat_pembelian,,synthetic
-beli bahan kismis sebanyak 250 ml,catat_pembelian,,synthetic
-beli almond slice 2 pcs harga 15000,catat_pembelian,,synthetic
-masukin pembelian almond slice 2 butir,catat_pembelian,,synthetic
-masukin pembelian kayu manis bubuk 2 butir,catat_pembelian,,synthetic
-beli bahan kayu manis bubuk sebanyak 500 pcs,catat_pembelian,,synthetic
-pembelian whipping cream 2 kg rp 10000,catat_pembelian,,synthetic
-catat pembelian whipping cream 500 gram,catat_pembelian,,synthetic
-pembelian brown sugar 100 butir rp 10000,catat_pembelian,,synthetic
-beli bahan brown sugar sebanyak 500 butir,catat_pembelian,,synthetic
-tadi beli chocolate chips 5 gram,catat_pembelian,,synthetic
-tadi beli chocolate chips 500 pcs,catat_pembelian,,synthetic
-tadi beli baking soda 500 kg,catat_pembelian,,synthetic
-pembelian baking soda 100 gram rp 35000,catat_pembelian,,synthetic
-beli baking powder 500 liter harga 10000,catat_pembelian,,synthetic
-tadi beli baking powder 100 kg,catat_pembelian,,synthetic
-masukin pembelian susu kental manis 100 gram,catat_pembelian,,synthetic
-masukin pembelian susu kental manis 500 ml,catat_pembelian,,synthetic
-beli tape singkong 5 butir harga 50000,catat_pembelian,,synthetic
-catat pembelian tape singkong 1 ml,catat_pembelian,,synthetic
-beli bahan keju cheddar sebanyak 2 liter,catat_pembelian,,synthetic
-pembelian keju cheddar 100 butir rp 20000,catat_pembelian,,synthetic
-belanja tepung beras 2 butir total 20000,catat_pembelian,,synthetic
-beli bahan tepung beras sebanyak 500 ml,catat_pembelian,,synthetic
-tadi beli santan 5 liter,catat_pembelian,,synthetic
-beli bahan santan sebanyak 5 ml,catat_pembelian,,synthetic
-tadi beli durian kupas 100 ml,catat_pembelian,,synthetic
-tadi beli durian kupas 2 gram,catat_pembelian,,synthetic
-beli bahan gula merah sebanyak 250 pcs,catat_pembelian,,synthetic
-beli gula merah 100 kg harga 50000,catat_pembelian,,synthetic
-masukin pembelian daging ayam fillet 100 gram,catat_pembelian,,synthetic
-beli daging ayam fillet 500 pcs harga 20000,catat_pembelian,,synthetic
-tadi beli udang kupas 1 pcs,catat_pembelian,,synthetic
-catat pembelian udang kupas 1 liter,catat_pembelian,,synthetic
-pembelian tepung tapioka 1 butir rp 15000,catat_pembelian,,synthetic
-beli tepung tapioka 250 kg harga 50000,catat_pembelian,,synthetic
-beli bahan wortel sebanyak 5 butir,catat_pembelian,,synthetic
-pembelian wortel 2 liter rp 20000,catat_pembelian,,synthetic
-beli bawang putih 250 kg harga 10000,catat_pembelian,,synthetic
-belanja bawang putih 500 pcs total 35000,catat_pembelian,,synthetic
-beli bahan daun bawang sebanyak 500 ml,catat_pembelian,,synthetic
-masukin pembelian daun bawang 2 gram,catat_pembelian,,synthetic
-pembelian minyak wijen 100 butir rp 50000,catat_pembelian,,synthetic
-pembelian minyak wijen 500 ml rp 50000,catat_pembelian,,synthetic
-beli bahan kecap asin sebanyak 5 ml,catat_pembelian,,synthetic
-belanja kecap asin 100 butir total 15000,catat_pembelian,,synthetic
-pembelian kulit pangsit 100 kg rp 50000,catat_pembelian,,synthetic
-beli bahan kulit pangsit sebanyak 250 butir,catat_pembelian,,synthetic
-pembelian lada putih 500 kg rp 50000,catat_pembelian,,synthetic
-tadi beli lada putih 500 ml,catat_pembelian,,synthetic
-masukin pembelian kentang 500 liter,catat_pembelian,,synthetic
-tadi beli kentang 1 butir,catat_pembelian,,synthetic
-catat pembelian bawang bombai 250 kg,catat_pembelian,,synthetic
-pembelian bawang bombai 1 gram rp 20000,catat_pembelian,,synthetic
-pembelian minyak goreng 2 butir rp 35000,catat_pembelian,,synthetic
-beli minyak goreng 100 butir harga 15000,catat_pembelian,,synthetic
-beli bahan nanas selai sebanyak 500 ml,catat_pembelian,,synthetic
-beli nanas selai 500 kg harga 10000,catat_pembelian,,synthetic
-tadi beli butterfly pea kering 2 kg,catat_pembelian,,synthetic
-belanja butterfly pea kering 2 gram total 35000,catat_pembelian,,synthetic
-masukin pembelian serai 2 pcs,catat_pembelian,,synthetic
-beli bahan serai sebanyak 100 gram,catat_pembelian,,synthetic
-tadi beli lemon 1 ml,catat_pembelian,,synthetic
-beli bahan lemon sebanyak 500 gram,catat_pembelian,,synthetic
-tadi beli madu 250 kg,catat_pembelian,,synthetic
-catat pembelian madu 2 ml,catat_pembelian,,synthetic
-pembelian air matang 1 kg rp 10000,catat_pembelian,,synthetic
-belanja air matang 2 butir total 35000,catat_pembelian,,synthetic
-beli bahan emulsifier/sp sebanyak 500 pcs,catat_pembelian,,synthetic
-tadi beli emulsifier/sp 2 gram,catat_pembelian,,synthetic
-beli tepung gula 2 kg harga 15000,catat_pembelian,,synthetic
-pembelian tepung gula 100 pcs rp 10000,catat_pembelian,,synthetic
-tadi beli air mineral/air produksi 500 gram,catat_pembelian,,synthetic
-masukin pembelian air mineral/air produksi 250 pcs,catat_pembelian,,synthetic
-beli apel 2 kg harga 15000,catat_pembelian,,synthetic
-pembelian apel 500 liter rp 10000,catat_pembelian,,synthetic
-tadi beli jeruk peras 5 gram,catat_pembelian,,synthetic
-tadi beli jeruk peras 2 ml,catat_pembelian,,synthetic
-masukin pembelian nanas 1 liter,catat_pembelian,,synthetic
-beli bahan nanas sebanyak 2 kg,catat_pembelian,,synthetic
-beli jahe 1 pcs harga 20000,catat_pembelian,,synthetic
-pembelian jahe 100 gram rp 35000,catat_pembelian,,synthetic
-laporan penjualan bulan ini,tanya_riwayat,,synthetic
+dina pesan cold press juice 2 pcs,catat_penjualan,M013,synthetic
+dina pesan jus cold press 5 pcs,catat_penjualan,M013,synthetic
+catat pembelian tepung terigu protein sedang 2 kg,catat_pembelian,,synthetic
+masukin pembelian tepung terigu protein sedang 100 pcs,catat_pembelian,,synthetic
+beli gula pasir 1 liter harga 50000,catat_pembelian,,synthetic
+beli bahan gula pasir sebanyak 1 kg,catat_pembelian,,synthetic
+pembelian telur ayam ras 100 pcs rp 35000,catat_pembelian,,synthetic
+pembelian telur ayam ras 250 ml rp 15000,catat_pembelian,,synthetic
+pembelian butter 2 ml rp 20000,catat_pembelian,,synthetic
+beli butter 1 butir harga 50000,catat_pembelian,,synthetic
+catat pembelian margarin 500 pcs,catat_pembelian,,synthetic
+tadi beli margarin 2 gram,catat_pembelian,,synthetic
+masukin pembelian susu uht full cream 250 pcs,catat_pembelian,,synthetic
+pembelian susu uht full cream 250 liter rp 35000,catat_pembelian,,synthetic
+belanja susu bubuk 100 gram total 35000,catat_pembelian,,synthetic
+beli susu bubuk 100 kg harga 15000,catat_pembelian,,synthetic
+tadi beli ragi instan 500 kg,catat_pembelian,,synthetic
+catat pembelian ragi instan 500 gram,catat_pembelian,,synthetic
+beli garam 100 kg harga 50000,catat_pembelian,,synthetic
+tadi beli garam 1 pcs,catat_pembelian,,synthetic
+beli bahan vanili cair sebanyak 5 liter,catat_pembelian,,synthetic
+beli vanili cair 100 kg harga 35000,catat_pembelian,,synthetic
+beli bahan tepung maizena sebanyak 500 gram,catat_pembelian,,synthetic
+beli tepung maizena 100 ml harga 15000,catat_pembelian,,synthetic
+belanja kelapa muda (daging) 500 pcs total 10000,catat_pembelian,,synthetic
+catat pembelian kelapa muda (daging) 500 gram,catat_pembelian,,synthetic
+masukin pembelian kismis 2 butir,catat_pembelian,,synthetic
+pembelian kismis 2 kg rp 35000,catat_pembelian,,synthetic
+catat pembelian almond slice 100 pcs,catat_pembelian,,synthetic
+beli almond slice 2 liter harga 35000,catat_pembelian,,synthetic
+belanja kayu manis bubuk 250 gram total 10000,catat_pembelian,,synthetic
+belanja kayu manis bubuk 1 pcs total 10000,catat_pembelian,,synthetic
+catat pembelian whipping cream 5 pcs,catat_pembelian,,synthetic
+catat pembelian whipping cream 250 kg,catat_pembelian,,synthetic
+tadi beli brown sugar 2 ml,catat_pembelian,,synthetic
+belanja brown sugar 5 butir total 15000,catat_pembelian,,synthetic
+beli chocolate chips 100 gram harga 20000,catat_pembelian,,synthetic
+pembelian chocolate chips 5 kg rp 50000,catat_pembelian,,synthetic
+pembelian baking soda 2 kg rp 35000,catat_pembelian,,synthetic
+catat pembelian baking soda 5 kg,catat_pembelian,,synthetic
+catat pembelian baking powder 1 pcs,catat_pembelian,,synthetic
+beli bahan baking powder sebanyak 100 liter,catat_pembelian,,synthetic
+beli bahan susu kental manis sebanyak 1 butir,catat_pembelian,,synthetic
+tadi beli susu kental manis 2 ml,catat_pembelian,,synthetic
+beli tape singkong 100 butir harga 50000,catat_pembelian,,synthetic
+beli tape singkong 5 ml harga 15000,catat_pembelian,,synthetic
+masukin pembelian keju cheddar 1 kg,catat_pembelian,,synthetic
+catat pembelian keju cheddar 5 pcs,catat_pembelian,,synthetic
+beli tepung beras 500 butir harga 50000,catat_pembelian,,synthetic
+beli bahan tepung beras sebanyak 100 ml,catat_pembelian,,synthetic
+catat pembelian santan 1 pcs,catat_pembelian,,synthetic
+masukin pembelian santan 5 liter,catat_pembelian,,synthetic
+beli durian kupas 2 butir harga 35000,catat_pembelian,,synthetic
+masukin pembelian durian kupas 100 kg,catat_pembelian,,synthetic
+belanja gula merah 2 ml total 15000,catat_pembelian,,synthetic
+masukin pembelian gula merah 500 gram,catat_pembelian,,synthetic
+beli bahan daging ayam fillet sebanyak 500 kg,catat_pembelian,,synthetic
+masukin pembelian daging ayam fillet 5 gram,catat_pembelian,,synthetic
+pembelian udang kupas 100 gram rp 15000,catat_pembelian,,synthetic
+pembelian udang kupas 500 liter rp 10000,catat_pembelian,,synthetic
+pembelian tepung tapioka 1 ml rp 35000,catat_pembelian,,synthetic
+tadi beli tepung tapioka 1 butir,catat_pembelian,,synthetic
+belanja wortel 1 butir total 50000,catat_pembelian,,synthetic
+pembelian wortel 1 ml rp 20000,catat_pembelian,,synthetic
+masukin pembelian bawang putih 250 gram,catat_pembelian,,synthetic
+beli bahan bawang putih sebanyak 100 kg,catat_pembelian,,synthetic
+catat pembelian daun bawang 500 butir,catat_pembelian,,synthetic
+catat pembelian daun bawang 5 butir,catat_pembelian,,synthetic
+catat pembelian minyak wijen 100 kg,catat_pembelian,,synthetic
+belanja minyak wijen 2 ml total 50000,catat_pembelian,,synthetic
+tadi beli kecap asin 250 pcs,catat_pembelian,,synthetic
+beli bahan kecap asin sebanyak 2 pcs,catat_pembelian,,synthetic
+catat pembelian kulit pangsit 500 ml,catat_pembelian,,synthetic
+beli kulit pangsit 250 pcs harga 20000,catat_pembelian,,synthetic
+tadi beli lada putih 5 pcs,catat_pembelian,,synthetic
+catat pembelian lada putih 250 liter,catat_pembelian,,synthetic
+beli bahan kentang sebanyak 1 liter,catat_pembelian,,synthetic
+beli bahan kentang sebanyak 100 pcs,catat_pembelian,,synthetic
+tadi beli bawang bombai 100 pcs,catat_pembelian,,synthetic
+catat pembelian bawang bombai 2 ml,catat_pembelian,,synthetic
+pembelian minyak goreng 5 butir rp 50000,catat_pembelian,,synthetic
+masukin pembelian minyak goreng 2 ml,catat_pembelian,,synthetic
+masukin pembelian nanas selai 500 ml,catat_pembelian,,synthetic
+masukin pembelian nanas selai 250 gram,catat_pembelian,,synthetic
+tadi beli butterfly pea kering 1 liter,catat_pembelian,,synthetic
+belanja butterfly pea kering 250 pcs total 50000,catat_pembelian,,synthetic
+beli serai 500 butir harga 10000,catat_pembelian,,synthetic
+belanja serai 250 kg total 15000,catat_pembelian,,synthetic
+pembelian lemon 2 liter rp 35000,catat_pembelian,,synthetic
+catat pembelian lemon 250 liter,catat_pembelian,,synthetic
+beli madu 500 gram harga 50000,catat_pembelian,,synthetic
+belanja madu 100 gram total 15000,catat_pembelian,,synthetic
+tadi beli air matang 100 liter,catat_pembelian,,synthetic
+belanja air matang 5 pcs total 10000,catat_pembelian,,synthetic
+beli emulsifier/sp 250 ml harga 20000,catat_pembelian,,synthetic
+beli bahan emulsifier/sp sebanyak 100 gram,catat_pembelian,,synthetic
+beli tepung gula 250 liter harga 35000,catat_pembelian,,synthetic
+pembelian tepung gula 5 gram rp 15000,catat_pembelian,,synthetic
+masukin pembelian air mineral/air produksi 2 liter,catat_pembelian,,synthetic
+tadi beli air mineral/air produksi 250 gram,catat_pembelian,,synthetic
+belanja apel 250 kg total 35000,catat_pembelian,,synthetic
+pembelian apel 100 pcs rp 35000,catat_pembelian,,synthetic
+beli bahan jeruk peras sebanyak 250 gram,catat_pembelian,,synthetic
+belanja jeruk peras 1 liter total 10000,catat_pembelian,,synthetic
+belanja nanas 1 gram total 35000,catat_pembelian,,synthetic
+beli nanas 500 butir harga 10000,catat_pembelian,,synthetic
+beli bahan jahe sebanyak 1 kg,catat_pembelian,,synthetic
+masukin pembelian jahe 100 ml,catat_pembelian,,synthetic
 riwayat pembelian bahan,tanya_riwayat,,synthetic
-tampilkan transaksi minggu ini,tanya_riwayat,,synthetic
-cek transaksi kemarin,tanya_riwayat,,synthetic
 riwayat order terbaru,tanya_riwayat,,synthetic
-berapa total penjualan hari ini,tanya_riwayat,,synthetic
 berapa penjualan kemarin,tanya_riwayat,,synthetic
-apa kabar,lain_lain,,synthetic
-terima kasih,lain_lain,,synthetic
-ceritakan lelucon,lain_lain,,synthetic
+cek transaksi kemarin,tanya_riwayat,,synthetic
+tampilkan transaksi minggu ini,tanya_riwayat,,synthetic
+lihat riwayat penjualan hari ini,tanya_riwayat,,synthetic
+laporan penjualan bulan ini,tanya_riwayat,,synthetic
+berapa total penjualan hari ini,tanya_riwayat,,synthetic
 siapa kamu,lain_lain,,synthetic
-tolong bantu saya,lain_lain,,synthetic
-selamat pagi,lain_lain,,synthetic
 cuaca hari ini gimana,lain_lain,,synthetic
-jam berapa sekarang,lain_lain,,synthetic
+terima kasih,lain_lain,,synthetic
+tolong bantu saya,lain_lain,,synthetic
+ceritakan lelucon,lain_lain,,synthetic
+apa kabar,lain_lain,,synthetic
+selamat pagi,lain_lain,,synthetic
 halo,lain_lain,,synthetic
-brp hpp klappertart,tanya_hpp,M001,synthetic
+jam berapa sekarang,lain_lain,,synthetic
+hpp klappertart berapa dong,tanya_hpp,M001,synthetic
+hitung hpp klappertart dong,tanya_hpp,M001,synthetic
+modal klappertart brp,tanya_hpp,M001,synthetic
 kalau jual klappertart modalnya brp,tanya_hpp,M001,synthetic
-brp biaya produksi klappertart,tanya_hpp,M001,synthetic
-hpp untuk klappertart itu berapa ya dong,tanya_hpp,M001,synthetic
-cara buat klappertart pakai bahan apa dong,tanya_resep,M001,synthetic
-hitung hpp bluder original dong,tanya_hpp,M002,synthetic
-modal bluder original berapa dong,tanya_hpp,M002,synthetic
-hpp untuk bluder original itu brp ya,tanya_hpp,M002,synthetic
-jual bluder original dong,catat_penjualan,M002,synthetic
-berapa hpp soft cookies dong,tanya_hpp,M003,synthetic
-kalau jual soft cookies modalnya brp,tanya_hpp,M003,synthetic
-komposisi soft cookies gimana dong,tanya_resep,M003,synthetic
+detail resep klappertart dong,tanya_resep,M001,synthetic
+catat penjualan klapper 2 pcs dong,catat_penjualan,M001,synthetic
+mau pesan klapper 3 pcs dong,catat_penjualan,M001,synthetic
+mas sari pesan klapper 1 pcs dong,catat_penjualan,M001,synthetic
+rina order klapper 5 pcs dong,catat_penjualan,M001,synthetic
+berapa hpp bluder original dong,tanya_hpp,M002,synthetic
+hpp bluder original berapa dong,tanya_hpp,M002,synthetic
+kalau jual bluder original modalnya brp,tanya_hpp,M002,synthetic
+komposisi bluder original gimana dong,tanya_resep,M002,synthetic
+lihat resep bluder original dong,tanya_resep,M002,synthetic
+jual bluder original 20 pcs dong,catat_penjualan,M002,synthetic
+bu ani minta bluder original 3 pcs dong,catat_penjualan,M002,synthetic
+modal soft cookies brp,tanya_hpp,M003,synthetic
+harga pokok soft cookies per pcs berapa dong,tanya_hpp,M003,synthetic
+berapa biaya produksi soft cookies dong,tanya_hpp,M003,synthetic
+hpp untuk soft cookies itu brp ya,tanya_hpp,M003,synthetic
 resep untuk soft cookies tolong dong,tanya_resep,M003,synthetic
-hpp milk bun isi 2 pcs/cup brp,tanya_hpp,M004,synthetic
-kalau jual milk bun isi 2 pcs/cup modalnya berapa dong,tanya_hpp,M004,synthetic
-brp hpp cake tape keju cup,tanya_hpp,M005,synthetic
-hitung hpp cake tape keju cup dong,tanya_hpp,M005,synthetic
-resep untuk cake tape keju cup tolong dong,tanya_resep,M005,synthetic
-ada yang beli cake tape keju cup 5 pcs dong,catat_penjualan,M005,synthetic
-hpp soes isi chantily brp,tanya_hpp,M006,synthetic
-kalau jual soes isi chantily modalnya berapa dong,tanya_hpp,M006,synthetic
-cara buat soes isi chantily pakai bahan apa dong,tanya_resep,M006,synthetic
-resep untuk soes isi chantily tolong dong,tanya_resep,M006,synthetic
-butuh bahan apa untuk soes isi chantily dong,tanya_resep,M006,synthetic
-lihat resep soes isi chantily dong,tanya_resep,M006,synthetic
-pesanan soes isi chantily 5 pcs dong,catat_penjualan,M006,synthetic
-ada yang beli soes isi chantily 5 pcs dong,catat_penjualan,M006,synthetic
-jual soes isi chantily dong,catat_penjualan,M006,synthetic
-hpp bolu kukus tanpa soda brp,tanya_hpp,M007,synthetic
-brp biaya produksi bolu kukus tanpa soda,tanya_hpp,M007,synthetic
-berapa biaya produksi bolu kukus tanpa soda dong,tanya_hpp,M007,synthetic
-brp hpp serabi kinca durian,tanya_hpp,M008,synthetic
-hpp serabi kinca durian berapa dong,tanya_hpp,M008,synthetic
-catat penjualan serabi kinca durian 5 pcs dong,catat_penjualan,M008,synthetic
-lihat resep dimsum ayam+udang dong,tanya_resep,M009,synthetic
-pesanan dimsum ayam+udang 10 pcs dong,catat_penjualan,M009,synthetic
-jual dimsum ayam+udang 5 pcs total 50000 dong,catat_penjualan,M009,synthetic
-brp hpp karipap,tanya_hpp,M010,synthetic
+hpp milk bun isi 2 pcs/cup berapa dong,tanya_hpp,M004,synthetic
+hrg pokok milk bun isi 2 pcs/cup per pcs brp,tanya_hpp,M004,synthetic
+hpp untuk milk bun isi 2 pcs/cup itu berapa ya dong,tanya_hpp,M004,synthetic
+bahan bahan milk bun isi 2 pcs/cup apa dong,tanya_resep,M004,synthetic
+jual milk bun isi 2 pcs/cup 10 pcs dong,catat_penjualan,M004,synthetic
+terjual milk bun isi 2 pcs/cup 5 pcs dong,catat_penjualan,M004,synthetic
+bu ani minta milk bun isi 2 pcs/cup 5 pcs dong,catat_penjualan,M004,synthetic
+mas bu maya pesan milk bun isi 2 pcs/cup 5 pcs dong,catat_penjualan,M004,synthetic
+pelanggan pesan milk bun isi 2 pcs/cup 3 pcs dong,catat_penjualan,M004,synthetic
+hpp milk bun isi 2 pcs/cup dong,tanya_hpp,M004,synthetic
+resep milk bun isi 2 pcs/cup dong,tanya_resep,M004,synthetic
+hrg pokok cake tape keju cup per pcs brp,tanya_hpp,M005,synthetic
+kalau jual cake tape keju cup modalnya brp,tanya_hpp,M005,synthetic
+berapa biaya produksi cake tape keju cup dong,tanya_hpp,M005,synthetic
+hpp untuk cake tape keju cup itu brp ya,tanya_hpp,M005,synthetic
+butuh bahan apa untuk cake tape keju cup dong,tanya_resep,M005,synthetic
+pesanan cake tape keju cup 1 pcs dong,catat_penjualan,M005,synthetic
+modal soes isi chantily brp,tanya_hpp,M006,synthetic
+brp biaya produksi soes isi chantily,tanya_hpp,M006,synthetic
+pelanggan pesan soes 1 pcs dong,catat_penjualan,M006,synthetic
+hpp soes isi chantily dong,tanya_hpp,M006,synthetic
+berapa hpp bolu kukus tanpa soda dong,tanya_hpp,M007,synthetic
+kalau jual bolu kukus tanpa soda modalnya brp,tanya_hpp,M007,synthetic
+hpp untuk bolu kukus tanpa soda itu brp ya,tanya_hpp,M007,synthetic
+bahan bolu kukus tanpa soda apa aja dong,tanya_resep,M007,synthetic
+cara buat bolu kukus tanpa soda pakai bahan apa dong,tanya_resep,M007,synthetic
+jual bolu kukus tanpa soda 2 pcs dong,catat_penjualan,M007,synthetic
+ada pesanan bolu kukus 10 pcs dari pelanggan dong,catat_penjualan,M007,synthetic
+modal serabi kinca durian berapa dong,tanya_hpp,M008,synthetic
+harga pokok serabi kinca durian per pcs berapa dong,tanya_hpp,M008,synthetic
+hpp untuk serabi kinca durian itu brp ya,tanya_hpp,M008,synthetic
+komposisi serabi kinca durian gimana dong,tanya_resep,M008,synthetic
+bahan bahan serabi kinca durian apa dong,tanya_resep,M008,synthetic
+jual serabi kinca durian 2 pcs total 15000 dong,catat_penjualan,M008,synthetic
+mau pesan serabi kinca durian 20 pcs dong,catat_penjualan,M008,synthetic
+dina order serabi kinca durian 3 pcs dong,catat_penjualan,M008,synthetic
+hpp serabi kinca durian dong,tanya_hpp,M008,synthetic
+dina pesan serabi 20 pcs dong,catat_penjualan,M008,synthetic
+modal dimsum ayam+udang berapa dong,tanya_hpp,M009,synthetic
+pesanan dimsum ayam udang 3 pcs dong,catat_penjualan,M009,synthetic
+pak budi pesan dimsum ayam udang 10 pcs dong,catat_penjualan,M009,synthetic
 hpp karipap berapa dong,tanya_hpp,M010,synthetic
-hrg pokok karipap per pcs brp,tanya_hpp,M010,synthetic
-berapa biaya produksi karipap dong,tanya_hpp,M010,synthetic
-resep karipap apa saja dong,tanya_resep,M010,synthetic
-pesanan nastar malay 10 pcs dong,catat_penjualan,M011,synthetic
-ada yang beli nastar malay 3 pcs dong,catat_penjualan,M011,synthetic
-brp hpp telang sereh lemon,tanya_hpp,M012,synthetic
-hpp telang sereh lemon brp,tanya_hpp,M012,synthetic
+hpp untuk karipap itu berapa ya dong,tanya_hpp,M010,synthetic
+resep untuk karipap tolong dong,tanya_resep,M010,synthetic
+butuh bahan apa untuk karipap dong,tanya_resep,M010,synthetic
+catat penjualan karipap 1 pcs dong,catat_penjualan,M010,synthetic
+terjual karipap 10 pcs dong,catat_penjualan,M010,synthetic
+pelanggan pesan karipap 5 pcs dong,catat_penjualan,M010,synthetic
+hpp karipap dong,tanya_hpp,M010,synthetic
+modal nastar malay brp,tanya_hpp,M011,synthetic
+mau cek hpp nastar malay dong,tanya_hpp,M011,synthetic
+detail resep nastar malay dong,tanya_resep,M011,synthetic
+bahan bahan nastar malay apa dong,tanya_resep,M011,synthetic
+tolong catat pesanan nastar malay 2 pcs dong,catat_penjualan,M011,synthetic
 modal telang sereh lemon brp,tanya_hpp,M012,synthetic
-kalau jual telang sereh lemon modalnya brp,tanya_hpp,M012,synthetic
-berapa biaya produksi telang sereh lemon dong,tanya_hpp,M012,synthetic
-resep untuk telang sereh lemon tolong dong,tanya_resep,M012,synthetic
-ada yang beli telang sereh lemon 10 pcs dong,catat_penjualan,M012,synthetic
-berapa hpp cold press juice dong,tanya_hpp,M013,synthetic
-kalau jual cold press juice modalnya brp,tanya_hpp,M013,synthetic
-catat pembelian telur ayam ras 2 pcs dong,catat_pembelian,,synthetic
-masukin pembelian butter 250 butir dong,catat_pembelian,,synthetic
-pembelian whipping cream 2 kg rp 10000 dong,catat_pembelian,,synthetic
-beli baking powder 500 liter hrg 10000,catat_pembelian,,synthetic
-tadi beli baking powder 100 kg dong,catat_pembelian,,synthetic
-pembelian keju cheddar 100 butir rp 20000 dong,catat_pembelian,,synthetic
-beli bahan gula merah sebanyak 250 pcs dong,catat_pembelian,,synthetic
-beli bawang putih 250 kg hrg 10000,catat_pembelian,,synthetic
-beli bahan kecap asin sebanyak 5 ml dong,catat_pembelian,,synthetic
-pembelian kulit pangsit 100 kg rp 50000 dong,catat_pembelian,,synthetic
-pembelian lada putih 500 kg rp 50000 dong,catat_pembelian,,synthetic
-beli minyak goreng 100 butir hrg 15000,catat_pembelian,,synthetic
-tadi beli butterfly pea kering 2 kg dong,catat_pembelian,,synthetic
-belanja butterfly pea kering 2 gram total 35000 dong,catat_pembelian,,synthetic
-tadi beli lemon 1 ml dong,catat_pembelian,,synthetic
-beli bahan emulsifier/sp sebanyak 500 pcs dong,catat_pembelian,,synthetic
-beli tepung gula 2 kg hrg 15000,catat_pembelian,,synthetic
-cek transaksi kemarin dong,tanya_riwayat,,synthetic
-berapa total penjualan hari ini dong,tanya_riwayat,,synthetic
-brp total penjualan hari ini,tanya_riwayat,,synthetic
-brp penjualan kemarin,tanya_riwayat,,synthetic
+brp biaya produksi telang sereh lemon,tanya_hpp,M012,synthetic
+jual telang sereh lemon dong,catat_penjualan,M012,synthetic
+rina pesan telang sereh lemon 10 pcs dong,catat_penjualan,M012,synthetic
+modal cold press juice brp,tanya_hpp,M013,synthetic
+hpp untuk cold press juice itu brp ya,tanya_hpp,M013,synthetic
+ada yang beli cold press juice 3 pcs dong,catat_penjualan,M013,synthetic
+pembelian butter 2 ml rp 20000 dong,catat_pembelian,,synthetic
+beli garam 100 kg harga 50000 dong,catat_pembelian,,synthetic
+belanja kelapa muda (daging) 500 pcs total 10000 dong,catat_pembelian,,synthetic
+catat pembelian kelapa muda (daging) 500 gram dong,catat_pembelian,,synthetic
+belanja kayu manis bubuk 1 pcs total 10000 dong,catat_pembelian,,synthetic
+beli durian kupas 2 butir hrg 35000,catat_pembelian,,synthetic
+beli durian kupas 2 butir harga 35000 dong,catat_pembelian,,synthetic
+catat pembelian minyak wijen 100 kg dong,catat_pembelian,,synthetic
+beli bahan kentang sebanyak 1 liter dong,catat_pembelian,,synthetic
+beli bahan kentang sebanyak 100 pcs dong,catat_pembelian,,synthetic
+catat pembelian bawang bombai 2 ml dong,catat_pembelian,,synthetic
+beli emulsifier/sp 250 ml harga 20000 dong,catat_pembelian,,synthetic
+riwayat pembelian bahan dong,tanya_riwayat,,synthetic
+laporan penjualan bulan ini dong,tanya_riwayat,,synthetic
+ceritakan lelucon dong,lain_lain,,synthetic
 apa kabar dong,lain_lain,,synthetic
 jam brp sekarang,lain_lain,,synthetic
-tolong bantu saya dong,lain_lain,,synthetic
+jam berapa sekarang dong,lain_lain,,synthetic
