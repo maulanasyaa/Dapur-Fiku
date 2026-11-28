@@ -1,18 +1,8 @@
 import argon2 from 'argon2';
 import { db } from '../config/db.js';
+import { LoginInput, RegisterInput } from '../types/auth.js';
 import { ApiError } from '../utils/ApiError.js';
 import { signAccessToken, type AuthUser } from '../utils/tokens.js';
-
-interface RegisterInput {
-  name: string;
-  email: string;
-  password: string;
-}
-
-interface LoginInput {
-  email: string;
-  password: string;
-}
 
 export const register = async ({
   name,

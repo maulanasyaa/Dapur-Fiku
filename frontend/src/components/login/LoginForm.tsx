@@ -1,5 +1,7 @@
 import { cn } from '@/lib/utils';
 import type { ComponentProps } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -11,12 +13,15 @@ import {
 } from '@/components/ui/field';
 
 import { Input } from '@/components/ui/input';
-import { Mail, Lock } from 'lucide-react';
+import { Lock, Mail } from 'lucide-react';
 
 // zod + react-hook-form
-import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+
+// api
+import { api } from '@/lib/api';
 
 const loginSchema = z.object({
   email: z.email('Email tidak valid'),
@@ -34,15 +39,20 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
     },
   });
 
-  const handleLogin = (values: LoginValues) => {
-    console.log(values);
+  const navigate = useNavigate();
+
+  const handleLogin = async (values: LoginValues) => {
+    try {
+      await api.post('/auth/login', values);
+      navigate('/dashboard');
+    } catch (error) {
+      console.log(error);
+      toast.error('Email atau password salah');
+    }
   };
 
   return (
-    <div
-      className={cn('flex flex-col gap-6 mt-5', className)}
-      {...props}
-    >
+    <div className={cn('flex flex-col gap-6 mt-5', className)} {...props}>
       <Card className="ring-0 hover:ring-1">
         <CardContent>
           <form

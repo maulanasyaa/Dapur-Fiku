@@ -1,7 +1,8 @@
 import { Router } from 'express';
-// import {{resource}}Routes from "./{{resource}}.routes.js";
+import authRouter from './auth.routes.js';
 
 const router = Router();
 
-// router.use("/{{resources}}", {{resource}}Routes);
+router.use('/auth', authRouter);
+
 export default router;
