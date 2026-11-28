@@ -4,6 +4,7 @@ import { type JSX } from 'react';
 import { FloatingThemeToggle } from '@/components/FloatingThemeToggle';
 import { Toaster } from '@/components/ui/sonner';
 import Login from '@/pages/Login';
+import Register from '@/pages/Register';
 import { Route, Routes } from 'react-router-dom';
 import Dashboard from './pages/Dashboard';
 import TransactionHistory from './pages/TransactionHistory';
@@ -16,6 +17,7 @@ function App(): JSX.Element {
     <>
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/transactions" element={<Transactions />} />
         <Route path="/transaction-history" element={<TransactionHistory />} />
