@@ -31,9 +31,21 @@ export const loginUser = async (
   try {
     const { email, password } = req.body;
     const user = await authServices.login({ email, password });
+    res.cookie('accessToken', user.accessToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+    });
 
-    return res.status(200).json(user);
+    return res.status(200).json({
+      message: 'Login berhasil',
+    });
   } catch (error) {
     next(error);
   }
+};
+
+// me
+export const me = async (req: Request, res: Response) => {
+  res.json(req.user);
 };

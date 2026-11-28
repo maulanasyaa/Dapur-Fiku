@@ -1,4 +1,4 @@
-import type { Request, Response, NextFunction } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import { ApiError } from '../utils/ApiError.js';
 import { verifyAccessToken } from '../utils/tokens.js';
 
@@ -7,8 +7,8 @@ export const authenticate = (
   res: Response,
   next: NextFunction
 ): void => {
-  const [scheme, token] = (req.headers.authorization ?? '').split(' ');
-  if (scheme !== 'Bearer' || !token) {
+  const token = req.cookies.accessToken;
+  if (!token) {
     return next(new ApiError(401, 'Token tidak ada'));
   }
 
