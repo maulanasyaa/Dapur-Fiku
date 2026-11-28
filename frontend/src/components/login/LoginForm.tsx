@@ -6,7 +6,7 @@ import { Eye, EyeOff, Loader2, LockKeyhole, Mail } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ChefHatIcon } from '@/components/register/BrandLogo';
+import LogoImage from '@/assets/images/logo-dapur-fiku.png';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -55,9 +55,11 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
       <div className="w-full max-w-[500px] rounded-[28px] border border-[#EFE4D4] bg-white/95 p-8 shadow-[0_12px_40px_-12px_rgba(121,80,47,0.18)] sm:p-10">
         {/* Logo */}
         <div className="flex justify-center">
-          <span className="flex size-[72px] items-center justify-center rounded-[22px] bg-[#F8DCA8] text-[#79502F]">
-            <ChefHatIcon className="size-10" />
-          </span>
+          <img
+            src={LogoImage}
+            alt="Dapur Fiku"
+            className="size-[72px] rounded-[22px] object-contain"
+          />
         </div>
 
         {/* Heading */}
