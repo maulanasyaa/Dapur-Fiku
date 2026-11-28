@@ -1,16 +1,33 @@
 from __future__ import annotations
 
+import datetime as dt
+from typing import Annotated, Literal
+
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 from ..config import MODEL_VERSION
 from ..data_loader import load_fiku_data
+from ..extraction.extractor import MODEL_PATH as EXTRACTION_MODEL_PATH
+from ..extraction.extractor import TransactionExtractor
+from ..genai.gemini import client_from_env
+from ..genai.summary import summarize
 from ..hpp.engine import compute_hpp_from_materials
 from .predictor import IntentPredictor
 
 app = FastAPI(title="Model Fiku AI", version=MODEL_VERSION)
 predictor: IntentPredictor | None = None
 _data = None
+_extractor: TransactionExtractor | None = None
+
+
+def get_extractor() -> TransactionExtractor:
+    global _extractor
+    if _extractor is None:
+        if not EXTRACTION_MODEL_PATH.exists():
+            raise HTTPException(status_code=503, detail="Model ekstraksi belum tersedia. Jalankan: python -m src.extraction.train")
+        _extractor = TransactionExtractor.load(EXTRACTION_MODEL_PATH)
+    return _extractor
 
 
 def get_predictor() -> IntentPredictor:
@@ -75,3 +92,37 @@ def recipe(menu_id: str):
 def predict(req: PredictRequest):
     p = get_predictor()
     return p.predict(req.text)
+
+
+class ExtractRequest(BaseModel):
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)] = Field(
+        description="Teks transaksi dari STT atau ketikan, contoh: 'beli gula 2 kg 30 ribu'"
+    )
+
+
+@app.post("/extract")
+def extract(req: ExtractRequest):
+    """Draf transaksi terstruktur. Field yang tidak disebut di teks bernilai null dan masuk missing_fields."""
+    return get_extractor().extract(req.text)
+
+
+class TransactionIn(BaseModel):
+    """Transaksi tersimpan (skema sama dengan hasil /extract setelah dikoreksi user)."""
+
+    transaction_type: Literal["penjualan", "pembelian", "pengeluaran"]
+    item_name: str | None = Field(default=None, max_length=200)
+    quantity: float | None = Field(default=None, ge=0)
+    unit: str | None = Field(default=None, max_length=50)
+    price_idr: int | None = Field(default=None, ge=0)
+    date: dt.date | None = None
+
+
+class SummaryRequest(BaseModel):
+    transactions: list[TransactionIn] = Field(min_length=1, max_length=5000)
+    period_label: str | None = Field(default=None, max_length=100, description="Contoh: 'Oktober 2026'")
+
+
+@app.post("/summary")
+def summary(req: SummaryRequest):
+    """Narasi ringkasan via Gemini; otomatis fallback ke template bila Gemini gagal atau mengarang angka."""
+    return summarize([t.model_dump() for t in req.transactions], req.period_label, client_from_env())

@@ -1,0 +1,272 @@
+{
+  "generated_at": "2026-11-28T08:48:48.069034+00:00",
+  "model_version": "fiku-extract-v0.1.0",
+  "best_model": "crf",
+  "best_config": "c1=0.0,c2=0.01",
+  "selection_rule": "max validation exact_match, then micro F1",
+  "dataset": {
+    "path": "data/extraction_dataset_synthetic.jsonl",
+    "sizes": {
+      "train": 1554,
+      "val": 248,
+      "test": 338
+    },
+    "augmented_rows": 526,
+    "data_origin": "synthetic_from_dataset_dapur_fiku_dummy"
+  },
+  "tuning": [
+    {
+      "model": "crf",
+      "config": "c1=0.0,c2=0.01",
+      "exact_match": 0.9637,
+      "micro_f1": 0.9916
+    },
+    {
+      "model": "crf",
+      "config": "c1=0.0,c2=0.1",
+      "exact_match": 0.9556,
+      "micro_f1": 0.9892
+    },
+    {
+      "model": "crf",
+      "config": "c1=0.0,c2=0.5",
+      "exact_match": 0.9395,
+      "micro_f1": 0.9864
+    },
+    {
+      "model": "crf",
+      "config": "c1=0.05,c2=0.01",
+      "exact_match": 0.8952,
+      "micro_f1": 0.9761
+    },
+    {
+      "model": "crf",
+      "config": "c1=0.05,c2=0.1",
+      "exact_match": 0.9476,
+      "micro_f1": 0.9873
+    },
+    {
+      "model": "crf",
+      "config": "c1=0.05,c2=0.5",
+      "exact_match": 0.9395,
+      "micro_f1": 0.9864
+    },
+    {
+      "model": "crf",
+      "config": "c1=0.2,c2=0.01",
+      "exact_match": 0.871,
+      "micro_f1": 0.969
+    },
+    {
+      "model": "crf",
+      "config": "c1=0.2,c2=0.1",
+      "exact_match": 0.9073,
+      "micro_f1": 0.978
+    },
+    {
+      "model": "crf",
+      "config": "c1=0.2,c2=0.5",
+      "exact_match": 0.9315,
+      "micro_f1": 0.9841
+    },
+    {
+      "model": "token_logreg",
+      "config": "C=0.3",
+      "exact_match": 0.9315,
+      "micro_f1": 0.9855
+    },
+    {
+      "model": "token_logreg",
+      "config": "C=1.0",
+      "exact_match": 0.9274,
+      "micro_f1": 0.9831
+    },
+    {
+      "model": "token_logreg",
+      "config": "C=3.0",
+      "exact_match": 0.9355,
+      "micro_f1": 0.9841
+    },
+    {
+      "model": "token_logreg",
+      "config": "C=10.0",
+      "exact_match": 0.9315,
+      "micro_f1": 0.9841
+    }
+  ],
+  "test": {
+    "crf": {
+      "micro": {
+        "precision": 0.9917,
+        "recall": 0.9876,
+        "f1": 0.9897
+      },
+      "exact_match": 0.9527,
+      "per_field": {
+        "transaction_type": {
+          "precision": 0.9822,
+          "recall": 0.9822,
+          "f1": 0.9822,
+          "support": 338
+        },
+        "item_name": {
+          "precision": 0.9819,
+          "recall": 0.9645,
+          "f1": 0.9731,
+          "support": 338
+        },
+        "quantity": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 255
+        },
+        "unit": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 244
+        },
+        "price_idr": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 278
+        }
+      },
+      "n": 338,
+      "unseen_exact_match": 0.8511,
+      "unseen_n": 47
+    },
+    "token_logreg": {
+      "micro": {
+        "precision": 0.9883,
+        "recall": 0.9849,
+        "f1": 0.9866
+      },
+      "exact_match": 0.9408,
+      "per_field": {
+        "transaction_type": {
+          "precision": 0.9822,
+          "recall": 0.9822,
+          "f1": 0.9822,
+          "support": 338
+        },
+        "item_name": {
+          "precision": 0.9729,
+          "recall": 0.9556,
+          "f1": 0.9642,
+          "support": 338
+        },
+        "quantity": {
+          "precision": 0.9961,
+          "recall": 0.9961,
+          "f1": 0.9961,
+          "support": 255
+        },
+        "unit": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 244
+        },
+        "price_idr": {
+          "precision": 0.9964,
+          "recall": 1.0,
+          "f1": 0.9982,
+          "support": 278
+        }
+      },
+      "n": 338,
+      "unseen_exact_match": 0.8298,
+      "unseen_n": 47
+    },
+    "crf (tanpa augmentasi)": {
+      "micro": {
+        "precision": 0.9917,
+        "recall": 0.9876,
+        "f1": 0.9897
+      },
+      "exact_match": 0.9527,
+      "per_field": {
+        "transaction_type": {
+          "precision": 0.9793,
+          "recall": 0.9793,
+          "f1": 0.9793,
+          "support": 338
+        },
+        "item_name": {
+          "precision": 0.9849,
+          "recall": 0.9675,
+          "f1": 0.9761,
+          "support": 338
+        },
+        "quantity": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 255
+        },
+        "unit": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 244
+        },
+        "price_idr": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 278
+        }
+      },
+      "n": 338,
+      "unseen_exact_match": 0.8298,
+      "unseen_n": 47
+    },
+    "baseline_regex": {
+      "micro": {
+        "precision": 0.66,
+        "recall": 0.3847,
+        "f1": 0.4861
+      },
+      "exact_match": 0.0178,
+      "per_field": {
+        "transaction_type": {
+          "precision": 0.8779,
+          "recall": 0.6805,
+          "f1": 0.7667,
+          "support": 338
+        },
+        "item_name": {
+          "precision": 0.283,
+          "recall": 0.1331,
+          "f1": 0.1811,
+          "support": 338
+        },
+        "quantity": {
+          "precision": 0.5943,
+          "recall": 0.6549,
+          "f1": 0.6231,
+          "support": 255
+        },
+        "unit": {
+          "precision": 1.0,
+          "recall": 0.4467,
+          "f1": 0.6176,
+          "support": 244
+        },
+        "price_idr": {
+          "precision": 0.2222,
+          "recall": 0.0288,
+          "f1": 0.051,
+          "support": 278
+        }
+      },
+      "n": 338,
+      "unseen_exact_match": 0.0,
+      "unseen_n": 47
+    }
+  },
+  "test_error_count": 16
+}
