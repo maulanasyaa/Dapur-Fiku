@@ -1,12 +1,13 @@
 import { cn } from '@/lib/utils';
+import { Eye, EyeOff, Loader2, LockKeyhole, Mail } from 'lucide-react';
 import { useState, type ComponentProps } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Eye, EyeOff, Loader2, LockKeyhole, Mail } from 'lucide-react';
 
+import LogoImage from '@/assets/images/logo-dapur-fiku.png';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import LogoImage from '@/assets/images/logo-dapur-fiku.png';
+import { useAuth } from '@/providers/AuthContext';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -34,6 +35,7 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
   });
 
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -41,6 +43,8 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
     setSubmitting(true);
     try {
       await api.post('/auth/login', values);
+      const { data } = await api.get<{ id: string; role: string }>('/auth/me');
+      login(data);
       navigate('/dashboard');
     } catch (error) {
       console.log(error);
@@ -78,7 +82,10 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
         >
           {/* Email */}
           <div className="space-y-1.5">
-            <label htmlFor="email" className="block text-sm font-medium text-[#5C3A21]">
+            <label
+              htmlFor="email"
+              className="block text-sm font-medium text-[#5C3A21]"
+            >
               Email
             </label>
             <div className="relative">
@@ -103,7 +110,10 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
           {/* Password */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label htmlFor="password" className="block text-sm font-medium text-[#5C3A21]">
+              <label
+                htmlFor="password"
+                className="block text-sm font-medium text-[#5C3A21]"
+              >
                 Password
               </label>
               <a
@@ -128,9 +138,15 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
                 type="button"
                 onClick={() => setShowPassword((s) => !s)}
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8A6B52] hover:text-[#5C3A21]"
-                aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                aria-label={
+                  showPassword ? 'Sembunyikan password' : 'Tampilkan password'
+                }
               >
-                {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                {showPassword ? (
+                  <EyeOff className="size-5" />
+                ) : (
+                  <Eye className="size-5" />
+                )}
               </button>
             </div>
             {form.formState.errors.password && (
@@ -158,7 +174,10 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
 
           <p className="text-center text-sm text-[#8A6B52]">
             Belum punya akun?{' '}
-            <Link to="/register" className="font-medium text-[#79502F] underline underline-offset-2">
+            <Link
+              to="/register"
+              className="font-medium text-[#79502F] underline underline-offset-2"
+            >
               Daftar
             </Link>
           </p>

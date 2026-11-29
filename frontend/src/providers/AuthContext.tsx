@@ -1,0 +1,66 @@
+import { api } from '@/lib/api';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from 'react';
+
+// 1. Tipe data user (dari GET /auth/me)
+interface User {
+  id: string;
+  role: string;
+}
+
+// 2. Bentuk nilai yang disediakan context (yang dikonsumsi komponen lain)
+interface AuthContextType {
+  user: User | null;
+  isLoading: boolean;
+  login: (user: User) => void; // dipanggil setelah login sukses
+  logout: () => void; // dipanggil saat logout
+}
+
+// 3. Buat context object, default undefined (biar bisa deteksi "di luar provider")
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+// 4. Provider — membungkus app & menyimpan state global
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // 5. Restore sesi: cek sekali saat app dimuat
+  useEffect(() => {
+    const loadSession = async () => {
+      try {
+        const { data } = await api.get<User>('/auth/me');
+        setUser(data);
+      } catch {
+        setUser(null); // cookie tidak valid / kadaluwarsa
+      }
+    };
+
+    loadSession().finally(() => setIsLoading(false));
+  }, []);
+
+  // 6. login & logout — cuma atur state
+  const login = (loggedInUser: User) => setUser(loggedInUser);
+  const logout = () => setUser(null);
+
+  // 7. Render Provider dengan nilai context
+  return (
+    <AuthContext.Provider value={{ user, isLoading, login, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+// 8. Hook untuk mengonsumsi context
+// eslint-disable-next-line react-refresh/only-export-components
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error('useAuth harus dipakai di dalam AuthProvider');
+  }
+  return ctx;
+}
