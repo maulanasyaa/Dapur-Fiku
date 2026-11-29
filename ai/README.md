@@ -81,10 +81,10 @@ STT memakai layanan siap pakai (diizinkan, karena model ekstraksi dilatih sendir
   "quantity": 2,
   "unit": "kg",
   "price_idr": 30000,
-  "type_confidence": 0.97,
+  "type_confidence": 0.972,
   "missing_fields": [],
   "model_name": "crf",
-  "model_version": "fiku-extract-v0.1.0"
+  "model_version": "fiku-extract-v0.2.0"
 }
 ```
 
@@ -94,29 +94,44 @@ STT memakai layanan siap pakai (diizinkan, karena model ekstraksi dilatih sendir
 - Error: `422` bila `text` kosong atau lebih dari 500 karakter, `503` bila artefak model belum ada.
 
 **Cara kerja:**
-1. **Dataset**: dari tabel `Pembelian_Bahan`, `Pengeluaran`, `Penjualan_Detail` (dataset tim DS, DUMMY) dibuat kalimat sintetis bergaya hasil STT ([src/extraction/dataset.py](src/extraction/dataset.py)). Hasilnya ada di `data/extraction_dataset_synthetic.jsonl`.
+1. **Dataset**: tabel `Pembelian_Bahan` dan `Penjualan_Detail` dari zip dataset tim DS, serta `Pengeluaran` dari `data/Pengeluaran.csv` (kiriman terbaru tim DS, 181 baris; versi di dalam zip masih 31 baris). Semuanya DUMMY. Dari 1.045 transaksi ini dibuat 2.738 kalimat sintetis bergaya hasil STT ([src/extraction/dataset.py](src/extraction/dataset.py)). Hasilnya ada di `data/extraction_dataset_synthetic.jsonl`.
 2. **Preprocessing & pelabelan**: huruf kecil, buang tanda baca, tokenisasi angka (`rp30.000` → `rp`, `30.000`), lalu label BIO per token: `ITEM`, `QTY`, `UNIT`, `PRICE`.
 3. **Model**: tagger urutan (CRF vs LogReg per token) ditambah klasifikasi jenis transaksi (TF-IDF + LogReg). Span hasil model dikonversi ke nilai secara deterministik ("dua puluh lima ribu" → 25000, "kilo" → `kg`) di [src/extraction/parse.py](src/extraction/parse.py).
 4. **Anti data leakage**: split per record transaksi, plus template kalimat khusus val dan khusus test.
+5. **Keseimbangan kelas**: transaksinya tidak seimbang (penjualan 708, pengeluaran 181, pembelian 156). Karena kalimat dibuat dari template, tiap transaksi dibuatkan jumlah kalimat yang berbeda (`PER_RECORD`: penjualan 1, pembelian 4, pengeluaran 4), sehingga kalimat dasarnya seimbang: 708, 624, dan 724. Sebelum tim DS menambah data pengeluaran (v0.1.0, 31 baris), pengeluaran dibuatkan sampai 12 kalimat per transaksi.
 
-**Perbandingan (data test, 338 kalimat)**: laporan lengkap ada di [reports/extraction_comparison.md](reports/extraction_comparison.md).
+**Perbandingan (data test, 410 kalimat)**: laporan lengkap ada di [reports/extraction_comparison.md](reports/extraction_comparison.md).
 
 | Model | Precision | Recall | F1 | Exact match | Exact match (pola kalimat baru) |
 |---|---:|---:|---:|---:|---:|
-| **CRF** (terpilih) | 0.9917 | 0.9876 | 0.9897 | 0.9527 | 0.8511 |
-| LogReg per token | 0.9883 | 0.9849 | 0.9866 | 0.9408 | 0.8298 |
-| CRF tanpa augmentasi | 0.9917 | 0.9876 | 0.9897 | 0.9527 | 0.8298 |
-| Baseline regex (lama) | 0.6600 | 0.3847 | 0.4861 | 0.0178 | 0.0000 |
+| **CRF** (terpilih) | 0.9891 | 0.9880 | 0.9885 | 0.9512 | 0.7164 |
+| LogReg per token | 0.9927 | 0.9898 | 0.9913 | 0.9585 | 0.8060 |
+| CRF tanpa augmentasi | 0.9891 | 0.9861 | 0.9876 | 0.9439 | 0.6716 |
+| Baseline regex (lama) | 0.6153 | 0.3488 | 0.4452 | 0.0195 | 0.0000 |
 
-**Alasan memilih CRF:** exact match validasi tertinggi (0.9637 vs 0.9355). CRF memodelkan transisi antar-label, sehingga span multi-kata ("tepung terigu", "dua puluh lima ribu") lebih konsisten. Pemilihan model memakai data validasi, sedangkan test hanya untuk laporan.
+"Pola kalimat baru" = 67 kalimat test dari template yang tidak pernah dilihat saat training maupun tuning. Jenis transaksi kini benar di semua 410 kalimat test; kesalahan tersisa ada di batas nama barang.
 
-**Tuning & augmentasi:** grid `c1`/`c2` (CRF) dan `C` (LogReg) dicari di validasi. Augmentasi (menyisipkan frasa "di pasar", "buat stok", dst.) **efeknya kecil**: exact match keseluruhan sama, dan pada pola kalimat baru naik 0.83 → 0.85. Kenaikan terbesar justru datang dari fitur kata sambung dan template latih yang lebih beragam (exact match pola baru 0.54 → 0.85).
+**v0.1.0 vs v0.2.0 (data test yang sama, 410 kalimat):**
+
+| Versi | F1 | Exact match | Pola kalimat baru | Pengeluaran benar penuh |
+|---|---:|---:|---:|---:|
+| v0.1.0 (pengeluaran 31 baris) | 0.9767 | 0.9049 | 0.6567 | 109/144 |
+| **v0.2.0** (pengeluaran 181 baris) | 0.9885 | 0.9512 | 0.7164 | 127/144 |
+
+Angka v0.1.0 di README sebelumnya (exact match pola baru 0.8511) diukur di data test lama yang lebih kecil, jadi tidak bisa dibandingkan langsung.
+
+**Alasan memilih CRF:** di data validasi, CRF (c1=0.0, c2=0.01) dan LogReg per token (C=0.3) **seri persis**: exact match 0.9608 dan micro F1 0.9901. Pada seri penuh, aturan pemilihan mempertahankan kandidat pertama, yaitu CRF. LogReg sedikit lebih tinggi di data test, tetapi test hanya untuk laporan dan tidak dipakai memilih model. Secara konsep, CRF memodelkan transisi antar-label, sehingga span multi-kata ("tepung terigu", "dua puluh lima ribu") lebih konsisten. Untuk memecah seri secara benar, rencananya memakai cross-validation di data latih dan validasi.
+
+**Tuning & augmentasi:** grid `c1`/`c2` (CRF) dan `C` (LogReg) dicari di validasi. Augmentasi (menyisipkan frasa "di pasar", "buat stok", dst.) menaikkan exact match dari 0.9439 ke 0.9512, dan pada pola kalimat baru dari 0.6716 ke 0.7164.
 
 **Keterbatasan:**
 - Data latih sintetis. Akurasi pada ucapan asli pemilik perlu diuji ulang bersama UMKM.
 - Satu kalimat = satu barang. Kalimat dengan beberapa barang hanya mengambil barang pertama.
 - Kata kerja yang tidak pernah dilihat (mis. "kulakan") kadang ikut terbaca sebagai nama barang.
+- Pola "biaya ... bulan ini" membuat "bulan" ikut terbaca sebagai nama barang ("ongkir bulan").
+- Kalimat tanpa kata kerja ("parkir dua ribu") sering kehilangan nama barang.
 - Barang yang mirip kemasan penjualan ("beli kardus 20 pcs") bisa salah jenis menjadi penjualan.
+- Sesuai data tim DS, pembelian keperluan operasional seperti "beli gas elpiji" tercatat sebagai pengeluaran, bukan pembelian bahan.
 
 **Latih ulang:**
 
@@ -177,7 +192,7 @@ cp .env.example .env   # isi GEMINI_API_KEY
 uvicorn src.serving.api:app --reload --port 8000 --env-file .env
 ```
 
-Uji dengan data DS bulan Oktober 2026 (618 transaksi): total penjualan Rp27.383.000, pembelian Rp13.632.700, pengeluaran Rp2.369.000, dan selisih Rp11.381.300. Semua angka ini sama dengan hitungan pandas langsung dari tabel.
+Uji dengan data DS bulan Oktober 2026 (725 transaksi, pengeluaran dari `data/Pengeluaran.csv` terbaru): total penjualan Rp27.383.000, pembelian Rp13.632.700, pengeluaran Rp8.696.000, dan selisih Rp5.054.300. Semua angka ini sama dengan hitungan pandas langsung dari tabel.
 
 ## Deploy ke GCP Cloud Run
 

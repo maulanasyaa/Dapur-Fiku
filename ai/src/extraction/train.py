@@ -94,8 +94,9 @@ def write_report(summary: dict, errors: list[dict]) -> None:
         "",
         "## Dataset",
         "",
-        "Kalimat sintetis bergaya hasil Speech-to-Text, dibangun dari tabel `Pembelian_Bahan`, "
-        "`Pengeluaran`, dan `Penjualan_Detail` (dataset tim Data Science, berlabel DUMMY). "
+        "Kalimat sintetis bergaya hasil Speech-to-Text, dibangun dari tabel `Pembelian_Bahan` dan "
+        "`Penjualan_Detail` (zip dataset tim Data Science) serta `Pengeluaran` dari `data/Pengeluaran.csv` "
+        "(kiriman terbaru tim Data Science); semuanya berlabel DUMMY. "
         "Label BIO per token: `ITEM`, `QTY`, `UNIT`, `PRICE`; jenis transaksi diklasifikasi terpisah.",
         "",
         "| Split | Kalimat |",
@@ -140,6 +141,10 @@ def write_report(summary: dict, errors: list[dict]) -> None:
         f"Terpilih: **{best}** ({summary['best_config']}), berdasarkan exact match tertinggi di data "
         "validasi (tie-break: micro F1). Data test hanya dipakai untuk laporan akhir.",
         "",
+        *([f"Catatan: di validasi, {best} seri dengan {', '.join(summary['tied_on_validation'])} "
+           "(exact match dan micro F1 sama persis). Pada seri penuh, kandidat pertama dalam urutan "
+           f"pencarian ({best}) dipertahankan; data test tidak dipakai untuk memecah seri.", ""]
+          if summary.get("tied_on_validation") else []),
         "CRF memodelkan transisi antar-label (mis. `B-PRICE` lalu `I-PRICE`), sehingga span "
         "multi-token seperti \"dua puluh lima ribu\" atau \"tepung terigu\" lebih konsisten "
         "dibanding LogReg yang mengklasifikasi tiap token secara terpisah.",
@@ -181,7 +186,9 @@ def main() -> None:
             if family not in best_per_family or _score(m) > _score(best_per_family[family][2]):
                 best_per_family[family] = (config, make, m)
 
+    # max() menyimpan kandidat pertama bila seri penuh, jadi urutan CANDIDATES (CRF dulu) jadi tie-break terakhir.
     best = max(best_per_family, key=lambda k: _score(best_per_family[k][2]))
+    tied = [k for k in best_per_family if k != best and _score(best_per_family[k][2]) == _score(best_per_family[best][2])]
 
     test_metrics, finals = {}, {}
     for family, (config, make, _) in best_per_family.items():
@@ -206,7 +213,8 @@ def main() -> None:
         "model_version": MODEL_VERSION,
         "best_model": best,
         "best_config": best_per_family[best][0],
-        "selection_rule": "max validation exact_match, then micro F1",
+        "selection_rule": "max validation exact_match, then micro F1, then candidate order (crf first)",
+        "tied_on_validation": tied,
         "dataset": {
             "path": "data/extraction_dataset_synthetic.jsonl",
             "sizes": {"train": len(train), "val": len(val), "test": len(test)},
