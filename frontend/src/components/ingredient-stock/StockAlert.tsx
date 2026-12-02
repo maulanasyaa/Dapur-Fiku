@@ -2,7 +2,7 @@ import { AlertTriangle, AlertCircle, CheckCircle2 } from 'lucide-react';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import type { Ingredient } from '@/types/bahanbaku-stok';
+import type { Ingredient } from '@/types/ingredient-stock';
 
 interface StockAlertProps {
   ingredients: Ingredient[];

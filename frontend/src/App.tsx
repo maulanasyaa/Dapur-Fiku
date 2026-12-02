@@ -11,7 +11,7 @@ import Dashboard from './pages/Dashboard';
 import HppMenu from './pages/HppMenu';
 import Settings from './pages/Settings';
 
-import BahanbakuStok from './pages/BahanbakuStok';
+import IngredientStock from './pages/IngredientStock';
 import TransactionHistory from './pages/TransactionHistory';
 import Transactions from './pages/Transactions';
 
@@ -21,7 +21,7 @@ function App(): JSX.Element {
       <Routes>
         <Route path="/login" element={<Login />} />
 
-        <Route path="/bahanbaku-stok" element={<BahanbakuStok />} />
+        <Route path="/ingredient-stock" element={<IngredientStock />} />
         <Route path="/register" element={<Register />} />
 
         {/* protected routes */}

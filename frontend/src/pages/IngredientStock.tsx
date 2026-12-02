@@ -4,17 +4,17 @@ import { Plus, ClipboardList, Download } from 'lucide-react';
 import AppSidebar from '@/components/sidebar/AppSidebar';
 import { Button } from '@/components/ui/button';
 
-import InventorySummary from '@/components/bahanbaku-stok/InventorySummary';
-import IngredientList from '@/components/bahanbaku-stok/IngredientList';
-import IngredientDialog from '@/components/bahanbaku-stok/IngredientDialog';
-import StockAdjustmentDialog from '@/components/bahanbaku-stok/StockAdjustmentDialog';
-import StockAlert from '@/components/bahanbaku-stok/StockAlert';
-import DownloadReportDialog from '@/components/bahanbaku-stok/DownloadReportDialog';
+import InventorySummary from '@/components/ingredient-stock/InventorySummary';
+import IngredientList from '@/components/ingredient-stock/IngredientList';
+import IngredientDialog from '@/components/ingredient-stock/IngredientDialog';
+import StockAdjustmentDialog from '@/components/ingredient-stock/StockAdjustmentDialog';
+import StockAlert from '@/components/ingredient-stock/StockAlert';
+import DownloadReportDialog from '@/components/ingredient-stock/DownloadReportDialog';
 
 import { useIngredients } from '@/providers/IngredientsContext';
-import type { Ingredient } from '@/types/bahanbaku-stok';
+import type { Ingredient } from '@/types/ingredient-stock';
 
-export default function BahanbakuStok() {
+export default function IngredientStock() {
   // Mengambil data dan fungsi pengelolaan bahan baku dari Context.
   const { ingredients, addIngredient, updateIngredient, applyStockMovement } =
     useIngredients();

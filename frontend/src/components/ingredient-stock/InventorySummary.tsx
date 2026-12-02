@@ -2,7 +2,7 @@ import { Package, AlertTriangle, Target, Clock } from 'lucide-react';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import type { Ingredient } from '@/types/bahanbaku-stok';
+import type { Ingredient } from '@/types/ingredient-stock';
 
 import { formatRupiah } from '@/lib/hpp-calculation';
 

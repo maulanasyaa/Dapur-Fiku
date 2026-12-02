@@ -7,7 +7,7 @@
 import * as XLSX from 'xlsx';
 import JSZip from 'jszip';
 
-import type { Ingredient, StockMovement } from '@/types/bahanbaku-stok';
+import type { Ingredient, StockMovement } from '@/types/ingredient-stock';
 
 export type ReportPeriod = 'week' | 'month' | 'custom' | 'all';
 export type ReportFormat = 'xlsx' | 'csv';

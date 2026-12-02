@@ -62,7 +62,7 @@ const data = {
         },
         {
           title: 'Bahan Baku & Stok',
-          url: '/bahanbaku-stok',
+          url: '/ingredient-stock',
           icon: Archive,
         },
         {

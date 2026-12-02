@@ -2,7 +2,7 @@ import { createContext, useContext, useState } from 'react';
 
 import { ingredients as initialIngredients } from '@/data/ingredients';
 
-import type { Ingredient, StockMovement } from '@/types/bahanbaku-stok';
+import type { Ingredient, StockMovement } from '@/types/ingredient-stock';
 
 // Mendefinisikan tipe data dan fungsi yang tersedia di Context.
 interface IngredientsContextType {
