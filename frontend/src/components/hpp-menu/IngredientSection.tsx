@@ -6,7 +6,8 @@ import { Label } from '@/components/ui/label';
 
 import { formatRupiah, resolveIngredients } from '@/lib/hpp-calculation';
 
-import type { Ingredient, RecipeIngredient } from '@/types/hpp-menu';
+import type { Ingredient } from '@/types/ingredient-stock';
+import type { RecipeIngredient } from '@/types/hpp-menu';
 
 interface IngredientSectionProps {
   ingredients: Ingredient[];
@@ -16,7 +17,7 @@ interface IngredientSectionProps {
   onIngredientQuantityChange: (quantity: string) => void;
   recipeIngredients: RecipeIngredient[];
   onAddIngredient: () => void;
-  onRemoveIngredient: (ingredientId: number) => void;
+  onRemoveIngredient: (ingredientId: string) => void;
 }
 
 export function IngredientSection({
@@ -30,7 +31,7 @@ export function IngredientSection({
   onRemoveIngredient,
 }: IngredientSectionProps) {
   const selectedIngredient = ingredients.find(
-    (item) => item.id === Number(selectedIngredientId)
+    (item) => item.id === selectedIngredientId
   );
   const quantity = Number(ingredientQuantity);
 
@@ -42,13 +43,14 @@ export function IngredientSection({
     selectedIngredient &&
     quantity > 0 &&
     Number.isFinite(quantity) &&
-    quantity <= selectedIngredient.stock &&
     !isDuplicateIngredient;
 
-  const resolvedLines = resolveIngredients(
-    { yieldQuantity: 1, yieldUnit: '', ingredients: recipeIngredients, additionalCosts: [] },
-    ingredients
-  );
+  const resolvedLines = resolveIngredients({
+    yieldQuantity: 1,
+    yieldUnit: '',
+    ingredients: recipeIngredients,
+    additionalCosts: [],
+  });
 
   const ingredientTotal = resolvedLines.reduce(
     (total, line) => total + line.quantity * line.unitPrice,
@@ -77,11 +79,9 @@ export function IngredientSection({
             <option
               key={ingredient.id}
               value={ingredient.id}
-              disabled={
-                recipeIngredients.some(
-                  (item) => item.ingredientId === ingredient.id
-                ) || ingredient.stock <= 0
-              }
+              disabled={recipeIngredients.some(
+                (item) => item.ingredientId === ingredient.id
+              )}
             >
               {ingredient.name}
             </option>
@@ -118,12 +118,6 @@ export function IngredientSection({
           value={ingredientQuantity}
           onChange={(event) => onIngredientQuantityChange(event.target.value)}
         />
-
-        {selectedIngredient && quantity > selectedIngredient.stock && (
-          <p className="text-xs text-destructive">
-            Jumlah penggunaan melebihi stok.
-          </p>
-        )}
 
         {isDuplicateIngredient && (
           <p className="text-xs text-destructive">

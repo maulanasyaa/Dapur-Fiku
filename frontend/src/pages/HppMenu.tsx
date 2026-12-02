@@ -19,7 +19,7 @@ export default function HppMenu() {
   // Subscribe ke preferensi agar format uang re-render saat berubah.
   useAppPreferences();
   // Mengambil data produk dan resep dari custom hook
-  const { products, recipes, isLoading, addProduct, updateProductPrice } =
+  const { products, isLoading, addProduct, updateProductPrice, deleteProduct } =
     useHppMenu();
 
   // Crash-safe: null ketika belum ada produk (hindari undefined → crash)
@@ -29,25 +29,32 @@ export default function HppMenu() {
 
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
 
-  const selectedRecipe = selectedProduct ? recipes[selectedProduct.id] : undefined;
+  const selectedRecipe = selectedProduct?.recipe;
 
   // Menyimpan menu dan resep baru
-  function handleAddProduct(
+  async function handleAddProduct(
     productData: Omit<Product, 'id'>,
     recipeData: RecipeDetail
   ) {
-    const newProduct = addProduct(productData, recipeData);
+    const newProduct = await addProduct(productData, recipeData);
 
     setSelectedProduct(newProduct);
     setIsAddDialogOpen(false);
   }
 
   // Perbarui harga jual produk terpilih (bisa juga dari ProductionWorksheet)
-  function handlePriceChange(price: number) {
+  async function handlePriceChange(price: number) {
     if (!selectedProduct) return;
     if (!Number.isFinite(price) || price < 0) return;
-    updateProductPrice(selectedProduct.id, price);
+    await updateProductPrice(selectedProduct.id, price);
     setSelectedProduct((current) => (current ? { ...current, price } : current));
+  }
+
+  // Hapus menu/resep yang sedang dipilih.
+  async function handleDeleteProduct() {
+    if (!selectedProduct) return;
+    await deleteProduct(selectedProduct.id);
+    setSelectedProduct(products.length > 1 ? (products.find((p) => p.id !== selectedProduct.id) ?? null) : null);
   }
 
   return (
@@ -76,8 +83,7 @@ export default function HppMenu() {
           ) : (
             <ProductList
               products={products}
-              recipes={recipes}
-              selectedProductId={selectedProduct?.id ?? -1}
+              selectedProductId={selectedProduct?.id ?? ''}
               onSelectProduct={setSelectedProduct}
             />
           )}
@@ -98,6 +104,7 @@ export default function HppMenu() {
               product={selectedProduct}
               recipe={selectedRecipe}
               onPriceChange={handlePriceChange}
+              onDelete={handleDeleteProduct}
             />
           )}
         </div>

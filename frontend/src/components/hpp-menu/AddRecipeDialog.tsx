@@ -94,12 +94,11 @@ export default function AddRecipeDialog({
   // Menambahkan bahan baku ke dalam komposisi resep.
   function handleAddIngredient() {
     const selected = ingredients.find(
-      (item) => item.id === Number(selectedIngredientId)
+      (item) => item.id === selectedIngredientId
     );
     const quantity = Number(ingredientQuantity);
 
     if (!selected || quantity <= 0 || !Number.isFinite(quantity)) return;
-    if (quantity > selected.stock) return;
 
     // Mencegah bahan baku yang sama ditambahkan dua kali.
     if (recipeIngredients.some((item) => item.ingredientId === selected.id)) {
@@ -119,7 +118,7 @@ export default function AddRecipeDialog({
   }
 
   // Menghapus bahan baku dari komposisi resep.
-  function handleRemoveIngredient(ingredientId: number) {
+  function handleRemoveIngredient(ingredientId: string) {
     setRecipeIngredients((current) =>
       current.filter((item) => item.ingredientId !== ingredientId)
     );
@@ -218,17 +217,12 @@ export default function AddRecipeDialog({
 
             <div className="space-y-2">
               <Label htmlFor="category">Kategori Menu</Label>
-              <select
+              <Input
                 id="category"
+                placeholder="Contoh: Kue Loyang, Pastry & Roti"
                 value={category}
                 onChange={(event) => setCategory(event.target.value)}
-                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-              >
-                <option value="Kue Loyang">Kue Loyang</option>
-                <option value="Pastry & Roti">Pastry & Roti</option>
-                <option value="Kue Kering">Kue Kering</option>
-                <option value="Dessert">Dessert</option>
-              </select>
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-3">

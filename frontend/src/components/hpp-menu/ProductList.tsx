@@ -3,7 +3,6 @@ import type { ProductListProps } from '@/types/hpp-menu';
 
 export default function ProductList({
   products,
-  recipes,
   selectedProductId,
   onSelectProduct,
 }: ProductListProps) {
@@ -23,7 +22,7 @@ export default function ProductList({
       ) : (
         <ul className="space-y-3">
           {products.map((product) => {
-            const recipe = recipes[product.id];
+            const recipe = product.recipe;
             const isSelected = selectedProductId === product.id;
 
             return (
