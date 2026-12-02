@@ -19,8 +19,14 @@ export default function HppMenu() {
   // Subscribe ke preferensi agar format uang re-render saat berubah.
   useAppPreferences();
   // Mengambil data produk dan resep dari custom hook
-  const { products, isLoading, addProduct, updateProductPrice, deleteProduct } =
-    useHppMenu();
+  const {
+    products,
+    isLoading,
+    refreshProducts,
+    addProduct,
+    updateProductPrice,
+    deleteProduct,
+  } = useHppMenu();
 
   // Crash-safe: null ketika belum ada produk (hindari undefined → crash)
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(
@@ -38,7 +44,11 @@ export default function HppMenu() {
   ) {
     const newProduct = await addProduct(productData, recipeData);
 
-    setSelectedProduct(newProduct);
+    // Refetch agar daftar sinkron dengan server, lalu pilih produk baru.
+    const freshProducts = await refreshProducts();
+    const selected =
+      freshProducts.find((p) => p.id === newProduct.id) ?? newProduct;
+    setSelectedProduct(selected);
     setIsAddDialogOpen(false);
   }
 
@@ -54,7 +64,10 @@ export default function HppMenu() {
   async function handleDeleteProduct() {
     if (!selectedProduct) return;
     await deleteProduct(selectedProduct.id);
-    setSelectedProduct(products.length > 1 ? (products.find((p) => p.id !== selectedProduct.id) ?? null) : null);
+
+    // Refetch lalu pilih produk pertama yang tersisa (jika ada).
+    const freshProducts = await refreshProducts();
+    setSelectedProduct(freshProducts[0] ?? null);
   }
 
   return (

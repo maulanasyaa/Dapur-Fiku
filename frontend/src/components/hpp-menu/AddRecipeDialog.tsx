@@ -105,11 +105,19 @@ export default function AddRecipeDialog({
       return;
     }
 
+    // Simpan snapshot bahan lengkap agar bisa ditampilkan & dihitung,
+    // konsisten dengan bentuk data yang dikembalikan BE.
     setRecipeIngredients((current) => [
       ...current,
       {
         ingredientId: selected.id,
         quantity,
+        ingredient: {
+          code: selected.code,
+          name: selected.name,
+          unit: selected.unit,
+          unitPrice: selected.unitPrice,
+        },
       },
     ]);
 

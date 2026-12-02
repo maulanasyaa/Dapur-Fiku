@@ -84,7 +84,9 @@ export function useHppMenu() {
   async function loadProducts() {
     try {
       const { data } = await api.get<ApiProduct[]>('/products');
-      setProducts(data.map(toProduct));
+      const mapped = data.map(toProduct);
+      setProducts(mapped);
+      return mapped;
     } finally {
       setIsLoading(false);
     }
@@ -93,6 +95,12 @@ export function useHppMenu() {
   useEffect(() => {
     loadProducts();
   }, []);
+
+  // Refetch ulang dari server — dipakai setelah mutasi (create/delete)
+  // agar daftar selalu sinkron dengan sumber data sebenarnya.
+  function refreshProducts() {
+    return loadProducts();
+  }
 
   async function addProduct(productData: Omit<Product, 'id'>, recipeData: RecipeDetail) {
     const { data } = await api.post<ApiProduct>('/products', {
@@ -130,6 +138,7 @@ export function useHppMenu() {
   return {
     products,
     isLoading,
+    refreshProducts,
     addProduct,
     updateProductPrice,
     deleteProduct,

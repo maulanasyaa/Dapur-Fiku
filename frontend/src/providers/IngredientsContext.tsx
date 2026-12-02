@@ -59,6 +59,8 @@ interface IngredientsContextType {
   ingredients: Ingredient[];
   movements: StockMovement[];
   isLoading: boolean;
+  error: string | null;
+  refresh: () => Promise<void>;
   addIngredient: (data: Omit<Ingredient, 'id'>) => Promise<void>;
   updateIngredient: (id: string, data: Partial<Ingredient>) => Promise<void>;
   deleteIngredient: (id: string) => Promise<void>;
@@ -75,11 +77,15 @@ export function IngredientsProvider({
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [movements, setMovements] = useState<StockMovement[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   async function loadIngredients() {
     try {
       const { data } = await api.get<ApiIngredient[]>('/ingredients');
       setIngredients(data.map(toIngredient));
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal memuat bahan baku.');
     } finally {
       setIsLoading(false);
     }
@@ -94,9 +100,16 @@ export function IngredientsProvider({
     }
   }
 
+  // Load ulang dari server. Dipanggil saat provider mount dan saat
+  // halaman dibuka, agar data selalu segar (tidak butuh reload manual).
+  async function refresh() {
+    setIsLoading(true);
+    await Promise.all([loadIngredients(), loadMovements()]);
+  }
+
   useEffect(() => {
-    loadIngredients();
-    loadMovements();
+    refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function addIngredient(data: Omit<Ingredient, 'id'>) {
@@ -153,6 +166,8 @@ export function IngredientsProvider({
         ingredients,
         movements,
         isLoading,
+        error,
+        refresh,
         addIngredient,
         updateIngredient,
         deleteIngredient,
