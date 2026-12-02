@@ -22,7 +22,14 @@ import AvatarBadge from '@/components/sidebar/AvatarBadge';
 import { ProfileDialog } from '@/components/sidebar/ProfileDialog';
 import { useUserProfile, type UserProfile } from '@/providers/user-profile';
 import { useAuth } from '@/providers/AuthContext';
-import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 import LogoImage from '@/assets/images/logo-dapur-fiku.png';
 import {
@@ -32,6 +39,7 @@ import {
   Mic,
   ScrollText,
   Settings,
+  User,
   UtensilsCrossed,
 } from 'lucide-react';
 
@@ -137,35 +145,61 @@ export function AppSidebarComponent({
         ))}
       </SidebarContent>
       <SidebarRail />
-      <button
-        type="button"
-        onClick={() => setProfileOpen(true)}
-        aria-label="Edit profil"
-        className="m-2 flex h-12 w-[calc(100%-1rem)] flex-row items-center justify-start gap-5 rounded-full bg-sidebar p-2 text-left shadow-md ring-0 transition-all duration-300 ease-in-out hover:-translate-y-0.5 hover:bg-accent hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <AvatarBadge name={profile.displayName} avatar={profile.avatar} />
-        <div className="min-w-0">
-          <p className="truncate text-sm text-foreground">
-            {profile.displayName}
-          </p>
-          <p className="truncate text-xs text-muted-foreground">
-            {profile.bio || profile.email}
-          </p>
-        </div>
-      </button>
-
-      <div className="m-2 mt-0">
-        <Button
-          type="button"
-          variant="outline"
-          className="w-full"
-          onClick={handleLogout}
-          disabled={loggingOut}
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <button
+              type="button"
+              aria-label="Menu akun"
+              className="m-2 flex h-12 w-[calc(100%-1rem)] flex-row items-center justify-start gap-5 rounded-full bg-sidebar p-2 text-left shadow-md ring-0 transition-all duration-300 ease-in-out hover:-translate-y-0.5 hover:bg-accent hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-accent"
+            >
+              <AvatarBadge name={profile.displayName} avatar={profile.avatar} />
+              <div className="min-w-0">
+                <p className="truncate text-sm text-foreground">
+                  {profile.displayName}
+                </p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {profile.bio || profile.email}
+                </p>
+              </div>
+            </button>
+          }
+        />
+        <DropdownMenuContent
+          align="start"
+          side="top"
+          className="w-64"
         >
-          <LogOut className="mr-2 size-4" />
-          {loggingOut ? 'Keluar...' : 'Logout'}
-        </Button>
-      </div>
+          <DropdownMenuLabel className="font-normal">
+            <div className="flex flex-col gap-1">
+              <p className="text-sm font-medium text-foreground leading-none">
+                {profile.displayName}
+              </p>
+              <p className="text-xs text-muted-foreground leading-none">
+                {profile.email}
+              </p>
+            </div>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => setProfileOpen(true)}>
+            <User aria-hidden="true" />
+            Profil
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => navigate('/settings')}>
+            <Settings aria-hidden="true" />
+            Pengaturan
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            variant="destructive"
+            onSelect={handleLogout}
+            disabled={loggingOut}
+          >
+            <LogOut aria-hidden="true" />
+            {loggingOut ? 'Keluar...' : 'Logout'}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
 
       <ProfileDialog
         open={profileOpen}
