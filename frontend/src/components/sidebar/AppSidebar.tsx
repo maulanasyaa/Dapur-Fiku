@@ -22,11 +22,23 @@ import AvatarBadge from '@/components/sidebar/AvatarBadge';
 import { ProfileDialog } from '@/components/sidebar/ProfileDialog';
 import { useUserProfile, type UserProfile } from '@/providers/user-profile';
 import { useAuth } from '@/providers/AuthContext';
+import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 import LogoImage from '@/assets/images/logo-dapur-fiku.png';
 import {
   Archive,
   LayoutGrid,
+  LogOut,
   Mic,
   ScrollText,
   Settings,
@@ -83,6 +95,7 @@ export function AppSidebarComponent({
   const location = useLocation();
   const navigate = useNavigate();
   const [profileOpen, setProfileOpen] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const { profile, updateProfile } = useUserProfile();
   const { logout } = useAuth();
@@ -152,13 +165,44 @@ export function AppSidebarComponent({
         </div>
       </button>
 
+      <div className="m-2 mt-0">
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          onClick={() => setLogoutConfirmOpen(true)}
+        >
+          <LogOut className="mr-2 size-4" />
+          Logout
+        </Button>
+      </div>
+
+      <AlertDialog open={logoutConfirmOpen} onOpenChange={setLogoutConfirmOpen}>
+        <AlertDialogContent size="sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Yakin ingin logout?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Anda akan kembali ke halaman login. Sesi Anda akan diakhiri.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={loggingOut}>Batal</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={handleLogout}
+              disabled={loggingOut}
+            >
+              {loggingOut ? 'Keluar...' : 'Logout'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <ProfileDialog
         open={profileOpen}
         onOpenChange={setProfileOpen}
         profile={profile}
         onSave={handleSaveProfile}
-        onLogout={handleLogout}
-        loggingOut={loggingOut}
       />
     </Sidebar>
   );
