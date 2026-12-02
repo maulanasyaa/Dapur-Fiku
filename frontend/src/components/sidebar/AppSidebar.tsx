@@ -169,10 +169,10 @@ export function AppSidebarComponent({
         <Button
           type="button"
           variant="outline"
-          className="w-full"
+          className="w-full justify-start text-muted-foreground transition-colors hover:border-destructive/30 hover:bg-destructive/10 hover:text-destructive"
           onClick={() => setLogoutConfirmOpen(true)}
         >
-          <LogOut className="mr-2 size-4" />
+          <LogOut className="size-4" aria-hidden />
           Logout
         </Button>
       </div>
