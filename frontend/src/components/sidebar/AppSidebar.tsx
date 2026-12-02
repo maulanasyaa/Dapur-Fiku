@@ -22,25 +22,14 @@ import AvatarBadge from '@/components/sidebar/AvatarBadge';
 import { ProfileDialog } from '@/components/sidebar/ProfileDialog';
 import { useUserProfile, type UserProfile } from '@/providers/user-profile';
 import { useAuth } from '@/providers/AuthContext';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 
 import LogoImage from '@/assets/images/logo-dapur-fiku.png';
 import {
   Archive,
   LayoutGrid,
-  LogOut,
   Mic,
   ScrollText,
   Settings,
-  User,
   UtensilsCrossed,
 } from 'lucide-react';
 
@@ -146,71 +135,30 @@ export function AppSidebarComponent({
         ))}
       </SidebarContent>
       <SidebarRail />
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <button
-              type="button"
-              aria-label="Menu akun"
-              className="m-2 flex h-12 w-[calc(100%-1rem)] flex-row items-center justify-start gap-5 rounded-full bg-sidebar p-2 text-left shadow-md ring-0 transition-all duration-300 ease-in-out hover:-translate-y-0.5 hover:bg-accent hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-accent"
-            >
-              <AvatarBadge name={profile.displayName} avatar={profile.avatar} />
-              <div className="min-w-0">
-                <p className="truncate text-sm text-foreground">
-                  {profile.displayName}
-                </p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {profile.bio || profile.email}
-                </p>
-              </div>
-            </button>
-          }
-        />
-        <DropdownMenuContent
-          align="start"
-          side="top"
-          className="w-64"
-        >
-          <DropdownMenuGroup>
-            <DropdownMenuLabel className="font-normal">
-              <div className="flex flex-col gap-1">
-                <p className="text-sm font-medium text-foreground leading-none">
-                  {profile.displayName}
-                </p>
-                <p className="text-xs text-muted-foreground leading-none">
-                  {profile.email}
-                </p>
-              </div>
-            </DropdownMenuLabel>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuItem onSelect={() => setProfileOpen(true)}>
-              <User aria-hidden="true" />
-              Profil
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => navigate('/settings')}>
-              <Settings aria-hidden="true" />
-              Pengaturan
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            variant="destructive"
-            onSelect={handleLogout}
-            disabled={loggingOut}
-          >
-            <LogOut aria-hidden="true" />
-            {loggingOut ? 'Keluar...' : 'Logout'}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <button
+        type="button"
+        onClick={() => setProfileOpen(true)}
+        aria-label="Edit profil"
+        className="m-2 flex h-12 w-[calc(100%-1rem)] flex-row items-center justify-start gap-5 rounded-full bg-sidebar p-2 text-left shadow-md ring-0 transition-all duration-300 ease-in-out hover:-translate-y-0.5 hover:bg-accent hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <AvatarBadge name={profile.displayName} avatar={profile.avatar} />
+        <div className="min-w-0">
+          <p className="truncate text-sm text-foreground">
+            {profile.displayName}
+          </p>
+          <p className="truncate text-xs text-muted-foreground">
+            {profile.bio || profile.email}
+          </p>
+        </div>
+      </button>
 
       <ProfileDialog
         open={profileOpen}
         onOpenChange={setProfileOpen}
         profile={profile}
         onSave={handleSaveProfile}
+        onLogout={handleLogout}
+        loggingOut={loggingOut}
       />
     </Sidebar>
   );

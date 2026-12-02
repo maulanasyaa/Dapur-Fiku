@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Camera } from 'lucide-react';
+import { Camera, LogOut } from 'lucide-react';
 import { z } from 'zod';
 
 import UserIcon from '@/assets/images/user-icon.png';
@@ -42,6 +42,8 @@ interface ProfileDialogProps {
   onOpenChange: (open: boolean) => void;
   profile: UserProfile;
   onSave: (profile: UserProfile) => void;
+  onLogout?: () => void | Promise<void>;
+  loggingOut?: boolean;
 }
 
 function initials(name: string): string {
@@ -60,6 +62,8 @@ export function ProfileDialog({
   onOpenChange,
   profile,
   onSave,
+  onLogout,
+  loggingOut,
 }: ProfileDialogProps) {
   const {
     register,
@@ -192,16 +196,30 @@ export function ProfileDialog({
           </div>
 
           <DialogFooter className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-            >
-              Batal
-            </Button>
-            <Button type="submit" disabled={!isDirty && !avatarDirty}>
-              Simpan Perubahan
-            </Button>
+            {onLogout && (
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={onLogout}
+                disabled={loggingOut}
+                className="sm:mr-auto"
+              >
+                <LogOut className="size-4" aria-hidden />
+                {loggingOut ? 'Keluar...' : 'Logout'}
+              </Button>
+            )}
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+              >
+                Batal
+              </Button>
+              <Button type="submit" disabled={!isDirty && !avatarDirty}>
+                Simpan Perubahan
+              </Button>
+            </div>
           </DialogFooter>
         </form>
       </DialogContent>
