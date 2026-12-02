@@ -1,22 +1,39 @@
 import { useMemo, useState } from 'react';
-import { Search, Pencil } from 'lucide-react';
+import { Search, Pencil, Trash2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import type { Ingredient } from '@/types/ingredient-stock';
 import { formatRupiah } from '@/lib/hpp-calculation';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface IngredientListProps {
   ingredients: Ingredient[];
+  isLoading?: boolean;
   onEdit: (ingredient: Ingredient) => void;
+  onDelete: (id: string) => Promise<void>;
 }
 
 export default function IngredientList({
   ingredients,
+  isLoading = false,
   onEdit,
+  onDelete,
 }: IngredientListProps) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
   const [status, setStatus] = useState('all');
+  const [deleteTarget, setDeleteTarget] = useState<Ingredient | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const categories = useMemo(
     () => [...new Set(ingredients.map((item) => item.category))],
@@ -97,7 +114,34 @@ export default function IngredientList({
           </thead>
 
           <tbody className="divide-y">
-            {filteredIngredients.map((item) => (
+            {isLoading
+              ? Array.from({ length: 4 }).map((_, index) => (
+                  <tr key={index}>
+                    <td className="px-3 py-4">
+                      <Skeleton className="h-4 w-28" />
+                      <Skeleton className="mt-2 h-3 w-16" />
+                    </td>
+                    <td className="px-3 py-4">
+                      <Skeleton className="h-4 w-20" />
+                    </td>
+                    <td className="px-3 py-4">
+                      <Skeleton className="h-4 w-16" />
+                    </td>
+                    <td className="px-3 py-4">
+                      <Skeleton className="h-4 w-16" />
+                    </td>
+                    <td className="px-3 py-4">
+                      <Skeleton className="h-4 w-24" />
+                    </td>
+                    <td className="px-3 py-4">
+                      <Skeleton className="h-4 w-24" />
+                    </td>
+                    <td className="px-3 py-4">
+                      <Skeleton className="h-8 w-20" />
+                    </td>
+                  </tr>
+                ))
+              : filteredIngredients.map((item) => (
               <tr key={item.id}>
                 <td className="px-3 py-4">
                   <p className="font-medium">{item.name}</p>
@@ -115,19 +159,30 @@ export default function IngredientList({
                   {formatRupiah(item.stock * item.unitPrice)}
                 </td>
                 <td className="px-3 py-4">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => onEdit(item)}
-                  >
-                    <Pencil className="mr-1 size-3" />
-                    Edit
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => onEdit(item)}
+                    >
+                      <Pencil className="mr-1 size-3" />
+                      Edit
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      aria-label={`Hapus ${item.name}`}
+                      onClick={() => setDeleteTarget(item)}
+                      className="text-muted-foreground hover:text-destructive"
+                    >
+                      <Trash2 className="size-3.5" />
+                    </Button>
+                  </div>
                 </td>
               </tr>
             ))}
 
-            {filteredIngredients.length === 0 && (
+            {!isLoading && filteredIngredients.length === 0 && (
               <tr>
                 <td
                   colSpan={7}
@@ -140,6 +195,39 @@ export default function IngredientList({
           </tbody>
         </table>
       </div>
+
+      <AlertDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+      >
+        <AlertDialogContent size="sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Hapus bahan baku?</AlertDialogTitle>
+            <AlertDialogDescription>
+              "{deleteTarget?.name}" akan dihapus permanen beserta riwayat stoknya.
+              Tindakan ini tidak dapat dibatalkan.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Batal</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={deleting}
+              onClick={async () => {
+                if (!deleteTarget) return;
+                setDeleting(true);
+                await onDelete(deleteTarget.id);
+                setDeleting(false);
+                setDeleteTarget(null);
+              }}
+            >
+              {deleting ? 'Menghapus...' : 'Hapus'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 }

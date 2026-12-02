@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Plus, ClipboardList, Download } from 'lucide-react';
+import { toast } from 'sonner';
 
 import AppSidebar from '@/components/sidebar/AppSidebar';
 import { Button } from '@/components/ui/button';
@@ -10,14 +11,22 @@ import IngredientDialog from '@/components/ingredient-stock/IngredientDialog';
 import StockAdjustmentDialog from '@/components/ingredient-stock/StockAdjustmentDialog';
 import StockAlert from '@/components/ingredient-stock/StockAlert';
 import DownloadReportDialog from '@/components/ingredient-stock/DownloadReportDialog';
+import MovementHistory from '@/components/ingredient-stock/MovementHistory';
 
 import { useIngredients } from '@/providers/IngredientsContext';
 import type { Ingredient } from '@/types/ingredient-stock';
 
 export default function IngredientStock() {
   // Mengambil data dan fungsi pengelolaan bahan baku dari Context.
-  const { ingredients, addIngredient, updateIngredient, applyStockMovement } =
-    useIngredients();
+  const {
+    ingredients,
+    movements,
+    isLoading,
+    addIngredient,
+    updateIngredient,
+    deleteIngredient,
+    applyStockMovement,
+  } = useIngredients();
 
   // Mengatur kondisi dialog dan bahan baku yang sedang dipilih.
   const [isIngredientDialogOpen, setIsIngredientDialogOpen] = useState(false);
@@ -27,14 +36,21 @@ export default function IngredientStock() {
     useState<Ingredient | null>(null);
 
   // Menambahkan bahan baku baru atau memperbarui data yang dipilih.
-  function handleSaveIngredient(data: Omit<Ingredient, 'id'>) {
-    if (selectedIngredient) {
-      updateIngredient(selectedIngredient.id, data);
-    } else {
-      addIngredient(data);
+  async function handleSaveIngredient(data: Omit<Ingredient, 'id'>) {
+    try {
+      if (selectedIngredient) {
+        await updateIngredient(selectedIngredient.id, data);
+      } else {
+        await addIngredient(data);
+      }
+      setSelectedIngredient(null);
+      setIsIngredientDialogOpen(false);
+      toast.success(selectedIngredient ? 'Bahan diperbarui' : 'Bahan ditambahkan');
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'Gagal menyimpan bahan.';
+      toast.error(message);
     }
-
-    setSelectedIngredient(null);
   }
 
   // Memilih bahan baku untuk diedit.
@@ -97,8 +113,12 @@ export default function IngredientStock() {
         {/* Menampilkan daftar bahan baku dan menyediakan fitur edit. */}
         <IngredientList
           ingredients={ingredients}
+          isLoading={isLoading}
           onEdit={handleEditIngredient}
+          onDelete={deleteIngredient}
         />
+
+        <MovementHistory movements={movements} isLoading={isLoading} />
 
         {/* Dialog tambah dan edit bahan baku. */}
         <IngredientDialog

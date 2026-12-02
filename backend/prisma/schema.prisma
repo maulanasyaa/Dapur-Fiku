@@ -17,3 +17,34 @@ model User {
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 }
+
+model Ingredient {
+  id          String         @id @default(uuid())
+  code        String         @unique
+  name        String
+  category    String
+  unit        String
+  unitPrice   Decimal        @default(0) @db.Decimal(12, 2)
+  stock       Decimal        @default(0) @db.Decimal(12, 2)
+  minimumStock Decimal       @default(0) @db.Decimal(12, 2)
+  movements   StockMovement[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model StockMovement {
+  id          String      @id @default(uuid())
+  ingredientId String
+  ingredient  Ingredient  @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+  type        MovementType
+  quantity    Decimal     @db.Decimal(12, 2)
+  note        String?
+  date        DateTime    @default(now())
+  createdAt   DateTime    @default(now())
+}
+
+enum MovementType {
+  in
+  out
+  adjustment
+}

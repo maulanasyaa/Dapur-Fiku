@@ -1,19 +1,70 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 
-import { ingredients as initialIngredients } from '@/data/ingredients';
+import { api } from '@/lib/api';
 
 import type { Ingredient, StockMovement } from '@/types/ingredient-stock';
 
-// Mendefinisikan tipe data dan fungsi yang tersedia di Context.
+// Tipe hasil dari BE: Decimal dikembalikan sebagai string.
+interface ApiIngredient {
+  id: string;
+  code: string;
+  name: string;
+  category: string;
+  unit: string;
+  unitPrice: string;
+  stock: string;
+  minimumStock: string;
+}
+
+interface ApiStockMovement {
+  id: string;
+  ingredientId: string;
+  type: 'in' | 'out' | 'adjustment';
+  quantity: string;
+  note: string | null;
+  date: string;
+  ingredient?: {
+    code: string;
+    name: string;
+    unit: string;
+  };
+}
+
+function toIngredient(data: ApiIngredient): Ingredient {
+  return {
+    id: data.id,
+    code: data.code,
+    name: data.name,
+    category: data.category,
+    unit: data.unit,
+    unitPrice: Number(data.unitPrice),
+    stock: Number(data.stock),
+    minimumStock: Number(data.minimumStock),
+  };
+}
+
+function toMovement(data: ApiStockMovement): StockMovement {
+  return {
+    id: data.id,
+    ingredientId: data.ingredientId,
+    type: data.type,
+    quantity: Number(data.quantity),
+    note: data.note ?? '',
+    date: data.date,
+    ingredient: data.ingredient,
+  };
+}
+
 interface IngredientsContextType {
   ingredients: Ingredient[];
   movements: StockMovement[];
-  addIngredient: (data: Omit<Ingredient, 'id'>) => Ingredient;
-  updateIngredient: (id: number, data: Partial<Ingredient>) => void;
-  applyStockMovement: (data: Omit<StockMovement, 'id' | 'date'>) => boolean;
+  isLoading: boolean;
+  addIngredient: (data: Omit<Ingredient, 'id'>) => Promise<void>;
+  updateIngredient: (id: string, data: Partial<Ingredient>) => Promise<void>;
+  deleteIngredient: (id: string) => Promise<void>;
+  applyStockMovement: (data: Omit<StockMovement, 'id' | 'date'>) => Promise<boolean>;
 }
 
-// Membuat Context untuk membagikan data bahan baku dan stok.
 const IngredientsContext = createContext<IngredientsContextType | null>(null);
 
 export function IngredientsProvider({
@@ -21,81 +72,90 @@ export function IngredientsProvider({
 }: {
   children: React.ReactNode;
 }) {
-  // Menginisialisasi data bahan baku dari data awal.
-  const [ingredients, setIngredients] =
-    useState<Ingredient[]>(initialIngredients);
-
-  // Menyimpan riwayat pergerakan stok.
+  const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [movements, setMovements] = useState<StockMovement[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // Menambahkan bahan baku baru dengan ID otomatis.
-  function addIngredient(data: Omit<Ingredient, 'id'>) {
-    const newId = Math.max(0, ...ingredients.map((item) => item.id)) + 1;
-
-    const newIngredient = { id: newId, ...data };
-
-    setIngredients((current) => [...current, newIngredient]);
-
-    return newIngredient;
-  }
-
-  // Memperbarui data bahan baku berdasarkan ID.
-  function updateIngredient(id: number, data: Partial<Ingredient>) {
-    setIngredients((current) =>
-      current.map((item) => (item.id === id ? { ...item, ...data } : item))
-    );
-  }
-
-  // Memproses stok masuk, keluar, atau penyesuaian stok.
-  function applyStockMovement(data: Omit<StockMovement, 'id' | 'date'>) {
-    const ingredient = ingredients.find(
-      (item) => item.id === data.ingredientId
-    );
-
-    // Validasi bahan baku dan jumlah stok sebelum diproses.
-    if (!ingredient || !Number.isFinite(data.quantity)) return false;
-    if (data.quantity < 0) return false;
-    if (data.type !== 'adjustment' && data.quantity === 0) return false;
-
-    let newStock = ingredient.stock;
-
-    if (data.type === 'in') {
-      newStock += data.quantity;
-    } else if (data.type === 'out') {
-      // Mencegah stok keluar melebihi stok yang tersedia.
-      if (data.quantity > ingredient.stock) return false;
-      newStock -= data.quantity;
-    } else {
-      newStock = data.quantity;
+  async function loadIngredients() {
+    try {
+      const { data } = await api.get<ApiIngredient[]>('/ingredients');
+      setIngredients(data.map(toIngredient));
+    } finally {
+      setIsLoading(false);
     }
-
-    // Memperbarui jumlah stok bahan baku.
-    setIngredients((current) =>
-      current.map((item) =>
-        item.id === data.ingredientId ? { ...item, stock: newStock } : item
-      )
-    );
-
-    // Mencatat riwayat pergerakan stok dengan ID dan tanggal otomatis.
-    const newMovement: StockMovement = {
-      id: Math.max(0, ...movements.map((item) => item.id)) + 1,
-      ...data,
-      date: new Date().toISOString(),
-    };
-
-    setMovements((current) => [...current, newMovement]);
-
-    return true;
   }
 
-  // Menyediakan data dan fungsi Context untuk seluruh children.
+  async function loadMovements() {
+    try {
+      const { data } = await api.get<ApiStockMovement[]>('/ingredients/movements');
+      setMovements(data.map(toMovement));
+    } catch {
+      // abaikan — movements bersifat opsional
+    }
+  }
+
+  useEffect(() => {
+    loadIngredients();
+    loadMovements();
+  }, []);
+
+  async function addIngredient(data: Omit<Ingredient, 'id'>) {
+    const { data: created } = await api.post<ApiIngredient>('/ingredients', data);
+    setIngredients((current) => [...current, toIngredient(created)]);
+  }
+
+  async function updateIngredient(id: string, data: Partial<Ingredient>) {
+    const { data: updated } = await api.patch<ApiIngredient>(
+      `/ingredients/${id}`,
+      data
+    );
+    setIngredients((current) =>
+      current.map((item) => (item.id === id ? toIngredient(updated) : item))
+    );
+  }
+
+  async function deleteIngredient(id: string) {
+    await api.delete(`/ingredients/${id}`);
+    setIngredients((current) => current.filter((item) => item.id !== id));
+    setMovements((current) =>
+      current.filter((item) => item.ingredientId !== id)
+    );
+  }
+
+  async function applyStockMovement(data: Omit<StockMovement, 'id' | 'date'>) {
+    try {
+      const { data: created } = await api.post<ApiStockMovement>(
+        `/ingredients/${data.ingredientId}/movements`,
+        data
+      );
+      const movement = toMovement(created);
+      setMovements((current) => [movement, ...current]);
+
+      setIngredients((current) =>
+        current.map((item) => {
+          if (item.id !== movement.ingredientId) return item;
+          let newStock = item.stock;
+          if (movement.type === 'in') newStock += movement.quantity;
+          else if (movement.type === 'out') newStock -= movement.quantity;
+          else newStock = movement.quantity;
+          return { ...item, stock: newStock };
+        })
+      );
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   return (
     <IngredientsContext.Provider
       value={{
         ingredients,
         movements,
+        isLoading,
         addIngredient,
         updateIngredient,
+        deleteIngredient,
         applyStockMovement,
       }}
     >
@@ -104,16 +164,10 @@ export function IngredientsProvider({
   );
 }
 
-// Custom hook untuk mengakses IngredientsContext.
 export function useIngredients() {
   const context = useContext(IngredientsContext);
-
-  // Memastikan hook hanya digunakan di dalam IngredientsProvider.
   if (!context) {
-    throw new Error(
-      'useIngredients harus digunakan di dalam IngredientsProvider'
-    );
+    throw new Error('useIngredients harus digunakan di dalam IngredientsProvider');
   }
-
   return context;
 }

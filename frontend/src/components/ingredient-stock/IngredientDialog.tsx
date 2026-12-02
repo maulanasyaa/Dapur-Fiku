@@ -17,7 +17,7 @@ import type { Ingredient } from '@/types/ingredient-stock';
 interface IngredientDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (data: Omit<Ingredient, 'id'>) => void;
+  onSave: (data: Omit<Ingredient, 'id'>) => void | Promise<void>;
   ingredient?: Ingredient | null;
 }
 
@@ -102,8 +102,6 @@ export default function IngredientDialog({
       stock,
       minimumStock,
     });
-
-    onOpenChange(false);
   }
 
   return (
@@ -164,10 +162,20 @@ export default function IngredientDialog({
               onChange={handleChange}
               className="h-10 w-full rounded-md border bg-background px-3 text-sm"
             >
-              <option value="gram">Gram</option>
+              <option value="gram">Gram (gr)</option>
+              <option value="kg">Kilogram (kg)</option>
               <option value="ml">Mililiter (ml)</option>
+              <option value="liter">Liter (l)</option>
               <option value="butir">Butir</option>
+              <option value="buah">Buah</option>
               <option value="pcs">Pcs</option>
+              <option value="siung">Siung</option>
+              <option value="lembar">Lembar</option>
+              <option value="batang">Batang</option>
+              <option value="ikat">Ikat</option>
+              <option value="bungkus">Bungkus</option>
+              <option value="potong">Potong</option>
+              <option value="kotak">Kotak</option>
             </select>
           </div>
 
@@ -198,7 +206,14 @@ export default function IngredientDialog({
                 value={form.stock}
                 onChange={handleChange}
                 required
+                disabled={Boolean(ingredient)}
+                aria-describedby={ingredient ? 'stock-hint' : undefined}
               />
+              {ingredient && (
+                <p id="stock-hint" className="text-xs text-muted-foreground">
+                  Stok diubah lewat Penyesuaian Stok.
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">

@@ -16,7 +16,7 @@ interface StockAdjustmentDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   ingredients: Ingredient[];
-  onSave: (movement: Omit<StockMovement, 'id' | 'date'>) => void;
+  onSave: (movement: Omit<StockMovement, 'id' | 'date'>) => void | Promise<boolean>;
 }
 
 export default function StockAdjustmentDialog({
@@ -29,8 +29,9 @@ export default function StockAdjustmentDialog({
   const [type, setType] = useState<'in' | 'out' | 'adjustment'>('in');
   const [quantity, setQuantity] = useState('');
   const [note, setNote] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const amount = Number(quantity);
@@ -39,12 +40,16 @@ export default function StockAdjustmentDialog({
       return;
     }
 
-    onSave({
-      ingredientId: Number(ingredientId),
+    setSubmitting(true);
+    const ok = await onSave({
+      ingredientId,
       type,
       quantity: amount,
       note: note.trim(),
     });
+    setSubmitting(false);
+
+    if (ok === false) return;
 
     setIngredientId('');
     setType('in');
@@ -137,7 +142,9 @@ export default function StockAdjustmentDialog({
             >
               Batal
             </Button>
-            <Button type="submit">Simpan Perubahan</Button>
+            <Button type="submit" disabled={submitting}>
+              {submitting ? 'Menyimpan...' : 'Simpan Perubahan'}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

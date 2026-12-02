@@ -21,10 +21,17 @@ function App(): JSX.Element {
       <Routes>
         <Route path="/login" element={<Login />} />
 
-        <Route path="/ingredient-stock" element={<IngredientStock />} />
         <Route path="/register" element={<Register />} />
 
         {/* protected routes */}
+        <Route
+          path="/ingredient-stock"
+          element={
+            <ProtectedRoute>
+              <IngredientStock />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/dashboard"
           element={
