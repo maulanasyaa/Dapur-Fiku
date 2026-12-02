@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Plus, ClipboardList, Download } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -14,7 +14,9 @@ import DownloadReportDialog from '@/components/ingredient-stock/DownloadReportDi
 import MovementHistory from '@/components/ingredient-stock/MovementHistory';
 
 import { useIngredients } from '@/providers/IngredientsContext';
+import { api } from '@/lib/api';
 import type { Ingredient } from '@/types/ingredient-stock';
+import type { Product } from '@/types/hpp-menu';
 
 export default function IngredientStock() {
   // Mengambil data dan fungsi pengelolaan bahan baku dari Context.
@@ -22,11 +24,23 @@ export default function IngredientStock() {
     ingredients,
     movements,
     isLoading,
+    error,
+    refresh,
     addIngredient,
     updateIngredient,
     deleteIngredient,
     applyStockMovement,
   } = useIngredients();
+
+  // Refetch setiap halaman dibuka agar data selalu segar (tidak butuh reload manual).
+  useEffect(() => {
+    refresh();
+    api
+      .get<Product[]>('/products')
+      .then(({ data }) => setProducts(data))
+      .catch(() => setProducts([]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Mengatur kondisi dialog dan bahan baku yang sedang dipilih.
   const [isIngredientDialogOpen, setIsIngredientDialogOpen] = useState(false);
@@ -34,6 +48,7 @@ export default function IngredientStock() {
   const [isDownloadDialogOpen, setIsDownloadDialogOpen] = useState(false);
   const [selectedIngredient, setSelectedIngredient] =
     useState<Ingredient | null>(null);
+  const [products, setProducts] = useState<Product[]>([]);
 
   // Menambahkan bahan baku baru atau memperbarui data yang dipilih.
   async function handleSaveIngredient(data: Omit<Ingredient, 'id'>) {
@@ -104,8 +119,18 @@ export default function IngredientStock() {
           </div>
         </header>
 
+        {error && (
+          <div className="rounded-lg border border-expense/30 bg-expense/10 p-4 text-sm text-expense">
+            {error}
+          </div>
+        )}
+
         {/* Menampilkan ringkasan persediaan bahan baku. */}
-        <InventorySummary ingredients={ingredients} />
+        <InventorySummary
+          ingredients={ingredients}
+          movements={movements}
+          products={products}
+        />
 
         {/* Menampilkan peringatan kondisi stok bahan baku. */}
         <StockAlert ingredients={ingredients} />

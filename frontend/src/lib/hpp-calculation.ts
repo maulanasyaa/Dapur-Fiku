@@ -1,9 +1,7 @@
 // Perhitungan HPP.
-// Harga bahan dibaca dari master `ingredients` (satu sumber), bukan disalin ke resep —
-// sehingga perubahan harga otomatis meng-update HPP semua resep terkait.
+// Resep sudah membawa data bahan lengkap (dari BE /products), jadi tidak perlu
+// lookup terpisah ke master ingredients.
 
-// menggati import menjadi sama dengan halamna bahan baku dan stok
-import type { Ingredient } from '@/types/ingredient-stock';
 import type { RecipeDetail } from '@/types/hpp-menu';
 import { getActiveCurrency } from '@/providers/app-preferences';
 
@@ -25,46 +23,38 @@ export function formatRupiah(value: number) {
   }).format(value);
 }
 
-/** Baris bahan yang sudah di-resolve (bergabung dengan master ingredients). */
+/** Baris bahan yang sudah di-resolve (data lengkap). */
 export interface ResolvedIngredient {
-  ingredientId: number;
+  ingredientId: string;
   quantity: number;
   name: string;
   unit: string;
   unitPrice: number;
 }
 
-/** Expand satu baris resep ke data lengkap bahan. Null jika id bahan tidak ditemukan. */
+/** Konversi baris resep ke data lengkap. Null jika data bahan tidak ada. */
 export function resolveIngredient(
-  line: RecipeDetail['ingredients'][number],
-  ingredients: Ingredient[]
+  line: RecipeDetail['ingredients'][number]
 ): ResolvedIngredient | null {
-  const master = ingredients.find((item) => item.id === line.ingredientId);
-  if (!master) return null;
+  if (!line.ingredient) return null;
   return {
     ingredientId: line.ingredientId,
     quantity: line.quantity,
-    name: master.name,
-    unit: master.unit,
-    unitPrice: master.unitPrice,
+    name: line.ingredient.name,
+    unit: line.ingredient.unit,
+    unitPrice: line.ingredient.unitPrice,
   };
 }
 
-/** Semua baris bahan resep, di-resolve dengan harga saat ini dari master. */
-export function resolveIngredients(
-  recipe: RecipeDetail,
-  ingredients: Ingredient[]
-): ResolvedIngredient[] {
+/** Semua baris bahan resep yang valid. */
+export function resolveIngredients(recipe: RecipeDetail): ResolvedIngredient[] {
   return recipe.ingredients
-    .map((line) => resolveIngredient(line, ingredients))
+    .map((line) => resolveIngredient(line))
     .filter((line): line is ResolvedIngredient => line !== null);
 }
 
-export function calculateTotalCost(
-  recipe: RecipeDetail,
-  ingredients: Ingredient[]
-) {
-  const ingredientTotal = resolveIngredients(recipe, ingredients).reduce(
+export function calculateTotalCost(recipe: RecipeDetail) {
+  const ingredientTotal = resolveIngredients(recipe).reduce(
     (total, ingredient) => total + ingredient.quantity * ingredient.unitPrice,
     0
   );
@@ -77,12 +67,12 @@ export function calculateTotalCost(
   return ingredientTotal + additionalCostTotal;
 }
 
-export function calculateHpp(recipe: RecipeDetail, ingredients: Ingredient[]) {
+export function calculateHpp(recipe: RecipeDetail) {
   if (recipe.yieldQuantity <= 0) {
     return 0;
   }
 
-  return calculateTotalCost(recipe, ingredients) / recipe.yieldQuantity;
+  return calculateTotalCost(recipe) / recipe.yieldQuantity;
 }
 
 /** Food cost % = HPP ÷ harga jual × 100. Null jika harga jual belum diisi / tak valid. */

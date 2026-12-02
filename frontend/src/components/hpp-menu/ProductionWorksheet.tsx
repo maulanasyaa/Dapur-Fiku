@@ -5,6 +5,18 @@ import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
+import { Trash2 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 import {
   calculateFoodCostPercentage,
@@ -16,15 +28,18 @@ import {
 } from '@/lib/hpp-calculation';
 import { cn } from '@/lib/utils';
 
-import { ingredients as masterIngredients } from '@/data/ingredients';
-
 import type { ProductionWorksheetProps } from '@/types/hpp-menu';
 
 export default function ProductionWorksheet({
   product,
   recipe,
   onPriceChange,
-}: ProductionWorksheetProps & { onPriceChange?: (price: number) => void }) {
+  onDelete,
+}: ProductionWorksheetProps & {
+  onPriceChange?: (price: number) => void;
+  onDelete?: () => void;
+}) {
+  const [deleteOpen, setDeleteOpen] = useState(false);
   // Draft string lokal untuk harga jual — mencegah bug "0 di depan":
   // input tidak dipaksa jadi angka tiap ketikan, sehingga bisa dikosongkan.
   const [priceDraft, setPriceDraft] = useState(() =>
@@ -37,7 +52,7 @@ export default function ProductionWorksheet({
     setPriceDraft(Number.isFinite(product.price) ? String(product.price) : '');
   }, [product.id]);
 
-  const resolvedIngredients = resolveIngredients(recipe, masterIngredients);
+  const resolvedIngredients = resolveIngredients(recipe);
 
   const ingredientTotal = resolvedIngredients.reduce(
     (total, ingredient) => total + ingredient.quantity * ingredient.unitPrice,
@@ -49,8 +64,8 @@ export default function ProductionWorksheet({
     0
   );
 
-  const productionTotal = calculateTotalCost(recipe, masterIngredients);
-  const hppPerUnit = calculateHpp(recipe, masterIngredients);
+  const productionTotal = calculateTotalCost(recipe);
+  const hppPerUnit = calculateHpp(recipe);
 
   const priceValue = Number(priceDraft);
   const hasPrice = priceDraft.trim() !== '' && Number.isFinite(priceValue);
@@ -91,9 +106,23 @@ export default function ProductionWorksheet({
       </h2>
 
       <Card>
-        <CardHeader>
-          <CardTitle>{product.name}</CardTitle>
-          <p className="text-sm text-muted-foreground">{product.category}</p>
+        <CardHeader className="flex flex-row items-start justify-between gap-3">
+          <div>
+            <CardTitle>{product.name}</CardTitle>
+            <p className="text-sm text-muted-foreground">{product.category}</p>
+          </div>
+          {onDelete && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={`Hapus menu ${product.name}`}
+              onClick={() => setDeleteOpen(true)}
+              className="text-muted-foreground hover:text-destructive"
+            >
+              <Trash2 className="size-4" />
+            </Button>
+          )}
         </CardHeader>
 
         <CardContent className="space-y-6">
@@ -240,6 +269,30 @@ export default function ProductionWorksheet({
           </div>
         </CardContent>
       </Card>
+
+      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <AlertDialogContent size="sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Hapus menu ini?</AlertDialogTitle>
+            <AlertDialogDescription>
+              "{product.name}" beserta resepnya akan dihapus permanen. Tindakan
+              ini tidak dapat dibatalkan.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Batal</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={() => {
+                setDeleteOpen(false);
+                onDelete?.();
+              }}
+            >
+              Hapus
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 }

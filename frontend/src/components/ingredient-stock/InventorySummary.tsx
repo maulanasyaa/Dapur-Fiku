@@ -2,17 +2,53 @@ import { Package, AlertTriangle, Target, Clock } from 'lucide-react';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import type { Ingredient } from '@/types/ingredient-stock';
+import type { Ingredient, StockMovement } from '@/types/ingredient-stock';
+import type { Product } from '@/types/hpp-menu';
 
 import { formatRupiah } from '@/lib/hpp-calculation';
 
 interface InventorySummaryProps {
   ingredients: Ingredient[];
+  movements: StockMovement[];
+  products: Product[];
 }
 
-export default function InventorySummary({
-  ingredients,
-}: InventorySummaryProps) {
+/** Hitung estimasi ketahanan stok (hari) dari riwayat pemakaian keluar. */
+function estimateDaysRemaining(
+  ingredients: Ingredient[],
+  movements: StockMovement[]
+): number | null {
+  const outMovements = movements.filter((m) => m.type === 'out');
+  if (outMovements.length === 0) return null;
+
+  const totalStock = ingredients.reduce((sum, i) => sum + i.stock, 0);
+  const totalOut = outMovements.reduce((sum, m) => sum + m.quantity, 0);
+  if (totalStock <= 0 || totalOut <= 0) return null;
+
+  const days = Math.max(
+    1,
+    new Set(outMovements.map((m) => m.date.slice(0, 10))).size
+  );
+  const avgDailyUse = totalOut / days;
+  return totalStock / avgDailyUse;
+}
+
+/** Persentase bahan baku yang terpakai di minimal satu resep. */
+function calculateIngredientUsage(ingredients: Ingredient[], products: Product[]): number | null {
+  if (ingredients.length === 0) return null;
+
+  const usedIds = new Set<string>();
+  for (const product of products) {
+    for (const line of product.recipe?.ingredients ?? []) {
+      usedIds.add(line.ingredientId);
+    }
+  }
+
+  const usedCount = ingredients.filter((i) => usedIds.has(i.id)).length;
+  return Math.round((usedCount / ingredients.length) * 1000) / 10;
+}
+
+export default function InventorySummary({ ingredients, movements, products }: InventorySummaryProps) {
   const totalValue = ingredients.reduce(
     (total, item) => total + item.stock * item.unitPrice,
     0
@@ -21,6 +57,9 @@ export default function InventorySummary({
   const criticalItems = ingredients.filter(
     (item) => item.stock <= item.minimumStock
   ).length;
+
+  const daysLeft = estimateDaysRemaining(ingredients, movements);
+  const usagePct = calculateIngredientUsage(ingredients, products);
 
   const summaries = [
     {
@@ -37,14 +76,20 @@ export default function InventorySummary({
     },
     {
       title: 'Presisi Potong Resep',
-      value: '98.4%',
-      description: 'Akurasi penggunaan bahan resep',
+      value: usagePct == null ? '—' : `${usagePct}%`,
+      description:
+        usagePct == null
+          ? 'Belum ada resep untuk dihitung'
+          : 'Persentase bahan yang terpakai di menu',
       icon: Target,
     },
     {
       title: 'Estimasi Ketahanan Dapur',
-      value: '3.5 Hari',
-      description: 'Perkiraan ketahanan stok bahan',
+      value: daysLeft == null ? '—' : `${daysLeft.toFixed(1)} Hari`,
+      description:
+        daysLeft == null
+          ? 'Belum ada data pemakaian stok'
+          : 'Perkiraan ketahanan stok bahan',
       icon: Clock,
     },
   ];

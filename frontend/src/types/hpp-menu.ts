@@ -1,18 +1,26 @@
 // Tipe khusus untuk fitur HPP dan menu
-
+// Menyamakan bentuk data dengan response API BE /products.
 
 export interface Product {
-  id: number;
+  id: string;
   name: string;
   category: string;
   /** Harga jual per unit (satuan hasil produksi). */
   price: number;
+  recipe?: RecipeDetail;
 }
 
 export interface RecipeIngredient {
-  /** Referensi ke ingredients.id — harga/satuan dibaca dari master, bukan disalin. */
-  ingredientId: number;
+  /** Referensi ke ingredients.id. */
+  ingredientId: string;
   quantity: number;
+  /** Data bahan lengkap (sudah ter-resolve dari master). */
+  ingredient?: {
+    code: string;
+    name: string;
+    unit: string;
+    unitPrice: number;
+  };
 }
 
 export interface CostComponent {
@@ -21,26 +29,23 @@ export interface CostComponent {
 }
 
 export interface RecipeDetail {
+  id?: string;
+  productId?: string;
   yieldQuantity: number;
   yieldUnit: string;
   ingredients: RecipeIngredient[];
   additionalCosts: CostComponent[];
 }
 
-// menentukan data yang harus diterima production worksheet
+// Data yang diterima ProductionWorksheet.
 export interface ProductionWorksheetProps {
   product: Product;
   recipe: RecipeDetail;
 }
 
-// Menerima data resep dari halaman utama, bukan mengambil sendiri dari file data.
+// Data yang diterima ProductList.
 export interface ProductListProps {
   products: Product[];
-  recipes: Record<number, RecipeDetail>;
-  selectedProductId: number;
+  selectedProductId: string;
   onSelectProduct: (product: Product) => void;
 }
-
-// Bahan baku sementara — akan diganti ketika fitur bahan baku tersedia.
-
-
