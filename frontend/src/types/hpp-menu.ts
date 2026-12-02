@@ -42,12 +42,5 @@ export interface ProductListProps {
 }
 
 // Bahan baku sementara — akan diganti ketika fitur bahan baku tersedia.
-export interface Ingredient {
-  id: number;
-  name: string;
-  unit: string;
-  unitPrice: number;
-  stock: number;
-}
 
 

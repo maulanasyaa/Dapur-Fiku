@@ -1,0 +1,127 @@
+import { useState } from 'react';
+import { Plus, ClipboardList, Download } from 'lucide-react';
+
+import AppSidebar from '@/components/sidebar/AppSidebar';
+import { Button } from '@/components/ui/button';
+
+import InventorySummary from '@/components/bahanbaku-stok/InventorySummary';
+import IngredientList from '@/components/bahanbaku-stok/IngredientList';
+import IngredientDialog from '@/components/bahanbaku-stok/IngredientDialog';
+import StockAdjustmentDialog from '@/components/bahanbaku-stok/StockAdjustmentDialog';
+import StockAlert from '@/components/bahanbaku-stok/StockAlert';
+import DownloadReportDialog from '@/components/bahanbaku-stok/DownloadReportDialog';
+
+import { useIngredients } from '@/hooks/useIngredients';
+import type { Ingredient } from '@/types/bahanbaku-stok';
+
+export default function BahanbakuStok() {
+  // Mengambil data dan fungsi pengelolaan bahan baku dari Context.
+  const { ingredients, addIngredient, updateIngredient, applyStockMovement } =
+    useIngredients();
+
+  // Mengatur kondisi dialog dan bahan baku yang sedang dipilih.
+  const [isIngredientDialogOpen, setIsIngredientDialogOpen] = useState(false);
+  const [isStockDialogOpen, setIsStockDialogOpen] = useState(false);
+  const [isDownloadDialogOpen, setIsDownloadDialogOpen] = useState(false);
+  const [selectedIngredient, setSelectedIngredient] =
+    useState<Ingredient | null>(null);
+
+  // Menambahkan bahan baku baru atau memperbarui data yang dipilih.
+  function handleSaveIngredient(data: Omit<Ingredient, 'id'>) {
+    if (selectedIngredient) {
+      updateIngredient(selectedIngredient.id, data);
+    } else {
+      addIngredient(data);
+    }
+
+    setSelectedIngredient(null);
+  }
+
+  // Memilih bahan baku untuk diedit.
+  function handleEditIngredient(ingredient: Ingredient) {
+    setSelectedIngredient(ingredient);
+    setIsIngredientDialogOpen(true);
+  }
+
+  // Membuka dialog tambah bahan baku dengan form kosong.
+  function handleOpenAddDialog() {
+    setSelectedIngredient(null);
+    setIsIngredientDialogOpen(true);
+  }
+
+  return (
+    <AppSidebar>
+      <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="font-heading text-3xl font-semibold sm:text-4xl">
+              Bahan Baku & Manajemen Stok
+            </h1>
+            <p className="mt-2 text-muted-foreground">
+              Kelola bahan baku dan persediaan usaha Anda.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-2 sm:flex-row">
+            {/* Membuka dialog untuk penyesuaian stok. */}
+            <Button
+              variant="outline"
+              onClick={() => setIsStockDialogOpen(true)}
+            >
+              <ClipboardList className="mr-2 size-4" />
+              Penyesuaian Stok
+            </Button>
+
+            {/* Membuka dialog untuk mengatur unduhan laporan stok. */}
+            <Button
+              variant="outline"
+              onClick={() => setIsDownloadDialogOpen(true)}
+            >
+              <Download className="mr-2 size-4" />
+              Download Laporan
+            </Button>
+
+            <Button onClick={handleOpenAddDialog}>
+              <Plus className="mr-2 size-4" />
+              Tambah Bahan
+            </Button>
+          </div>
+        </header>
+
+        {/* Menampilkan ringkasan persediaan bahan baku. */}
+        <InventorySummary ingredients={ingredients} />
+
+        {/* Menampilkan peringatan kondisi stok bahan baku. */}
+        <StockAlert ingredients={ingredients} />
+
+        {/* Menampilkan daftar bahan baku dan menyediakan fitur edit. */}
+        <IngredientList
+          ingredients={ingredients}
+          onEdit={handleEditIngredient}
+        />
+
+        {/* Dialog tambah dan edit bahan baku. */}
+        <IngredientDialog
+          open={isIngredientDialogOpen}
+          onOpenChange={setIsIngredientDialogOpen}
+          onSave={handleSaveIngredient}
+          ingredient={selectedIngredient}
+        />
+
+        {/* Dialog untuk memproses perubahan stok. */}
+        <StockAdjustmentDialog
+          open={isStockDialogOpen}
+          onOpenChange={setIsStockDialogOpen}
+          ingredients={ingredients}
+          onSave={applyStockMovement}
+        />
+
+        {/* Dialog untuk memilih periode dan format laporan stok. */}
+        <DownloadReportDialog
+          open={isDownloadDialogOpen}
+          onOpenChange={setIsDownloadDialogOpen}
+        />
+      </main>
+    </AppSidebar>
+  );
+}

@@ -62,7 +62,7 @@ const data = {
         },
         {
           title: 'Bahan Baku & Stok',
-          url: '#',
+          url: '/bahanbaku-stok',
           icon: Archive,
         },
         {
