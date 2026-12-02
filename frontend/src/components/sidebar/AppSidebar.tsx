@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
 import {
@@ -21,11 +21,14 @@ import {
 import AvatarBadge from '@/components/sidebar/AvatarBadge';
 import { ProfileDialog } from '@/components/sidebar/ProfileDialog';
 import { useUserProfile, type UserProfile } from '@/providers/user-profile';
+import { useAuth } from '@/providers/AuthContext';
+import { Button } from '@/components/ui/button';
 
 import LogoImage from '@/assets/images/logo-dapur-fiku.png';
 import {
   Archive,
   LayoutGrid,
+  LogOut,
   Mic,
   ScrollText,
   Settings,
@@ -80,13 +83,23 @@ export function AppSidebarComponent({
 }: React.ComponentProps<typeof Sidebar>) {
   const sidebarState = useSidebar().state;
   const location = useLocation();
+  const navigate = useNavigate();
   const [profileOpen, setProfileOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const { profile, updateProfile } = useUserProfile();
+  const { logout } = useAuth();
 
   function handleSaveProfile(updated: UserProfile) {
     updateProfile(updated);
     setProfileOpen(false);
     toast.success('Profil diperbarui');
+  }
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    await logout();
+    setLoggingOut(false);
+    navigate('/login');
   }
 
   return (
@@ -140,6 +153,19 @@ export function AppSidebarComponent({
           </p>
         </div>
       </button>
+
+      <div className="m-2 mt-0">
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          onClick={handleLogout}
+          disabled={loggingOut}
+        >
+          <LogOut className="mr-2 size-4" />
+          {loggingOut ? 'Keluar...' : 'Logout'}
+        </Button>
+      </div>
 
       <ProfileDialog
         open={profileOpen}
