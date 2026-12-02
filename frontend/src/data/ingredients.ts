@@ -1,4 +1,4 @@
-import type { Ingredient } from '@/types/bahanbaku-stok';
+import type { Ingredient } from '@/types/ingredient-stock';
 
 export const ingredients: Ingredient[] = [
   {

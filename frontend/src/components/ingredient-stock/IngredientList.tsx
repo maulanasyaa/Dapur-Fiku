@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Search, Pencil } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import type { Ingredient } from '@/types/bahanbaku-stok';
+import type { Ingredient } from '@/types/ingredient-stock';
 import { formatRupiah } from '@/lib/hpp-calculation';
 
 interface IngredientListProps {

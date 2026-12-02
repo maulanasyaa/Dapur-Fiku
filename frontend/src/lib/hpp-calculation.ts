@@ -3,7 +3,7 @@
 // sehingga perubahan harga otomatis meng-update HPP semua resep terkait.
 
 // menggati import menjadi sama dengan halamna bahan baku dan stok
-import type { Ingredient } from '@/types/bahanbaku-stok';
+import type { Ingredient } from '@/types/ingredient-stock';
 import type { RecipeDetail } from '@/types/hpp-menu';
 import { getActiveCurrency } from '@/providers/app-preferences';
 

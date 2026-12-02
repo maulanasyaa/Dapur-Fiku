@@ -17,7 +17,7 @@ import { IngredientSection } from '@/components/hpp-menu/IngredientSection';
 import { SummarySection } from '@/components/hpp-menu/SummarySection';
 
 // Mengambil data bahan baku dari Context.
-import { useIngredients } from '@/hooks/useIngredients';
+import { useIngredients } from '@/providers/IngredientsContext';
 
 import { resolveIngredients } from '@/lib/hpp-calculation';
 

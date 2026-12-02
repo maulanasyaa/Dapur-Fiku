@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 
-import { useIngredients } from '@/hooks/useIngredients';
+import { useIngredients } from '@/providers/IngredientsContext';
 import {
   exportStockReport,
   type ReportPeriod,
