@@ -25,6 +25,7 @@ import { useAuth } from '@/providers/AuthContext';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -170,25 +171,29 @@ export function AppSidebarComponent({
           side="top"
           className="w-64"
         >
-          <DropdownMenuLabel className="font-normal">
-            <div className="flex flex-col gap-1">
-              <p className="text-sm font-medium text-foreground leading-none">
-                {profile.displayName}
-              </p>
-              <p className="text-xs text-muted-foreground leading-none">
-                {profile.email}
-              </p>
-            </div>
-          </DropdownMenuLabel>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel className="font-normal">
+              <div className="flex flex-col gap-1">
+                <p className="text-sm font-medium text-foreground leading-none">
+                  {profile.displayName}
+                </p>
+                <p className="text-xs text-muted-foreground leading-none">
+                  {profile.email}
+                </p>
+              </div>
+            </DropdownMenuLabel>
+          </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => setProfileOpen(true)}>
-            <User aria-hidden="true" />
-            Profil
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => navigate('/settings')}>
-            <Settings aria-hidden="true" />
-            Pengaturan
-          </DropdownMenuItem>
+          <DropdownMenuGroup>
+            <DropdownMenuItem onSelect={() => setProfileOpen(true)}>
+              <User aria-hidden="true" />
+              Profil
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => navigate('/settings')}>
+              <Settings aria-hidden="true" />
+              Pengaturan
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             variant="destructive"
