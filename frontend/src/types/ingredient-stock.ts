@@ -1,5 +1,5 @@
 export interface Ingredient {
-  id: number;
+  id: string;
   code: string;
   name: string;
   category: string;
@@ -10,10 +10,15 @@ export interface Ingredient {
 }
 
 export interface StockMovement {
-  id: number;
-  ingredientId: number;
+  id: string;
+  ingredientId: string;
   type: 'in' | 'out' | 'adjustment';
   quantity: number;
   note: string;
   date: string;
+  ingredient?: {
+    code: string;
+    name: string;
+    unit: string;
+  };
 }

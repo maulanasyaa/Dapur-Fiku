@@ -1,8 +1,10 @@
-import { api } from '@/lib/api';
+import { api, onUnauthorized } from '@/lib/api';
+import { toast } from 'sonner';
 import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -41,6 +43,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     loadSession().finally(() => setIsLoading(false));
+  }, []);
+
+  // 6. Tangani token kedaluwarsa secara terpusat: logout + redirect.
+  // Didaftarkan sekali saat mount. Guard mencegah 401 paralel memicu
+  // logout berulang; jika sudah di /login, hanya kosongkan state.
+  const handlingUnauthorized = useRef(false);
+  useEffect(() => {
+    onUnauthorized(async () => {
+      if (handlingUnauthorized.current) return;
+      handlingUnauthorized.current = true;
+      try {
+        await logout();
+      } finally {
+        handlingUnauthorized.current = false;
+        if (window.location.pathname !== '/login') {
+          toast.error('Sesi kedaluwarsa. Silakan login kembali.');
+          window.location.href = '/login';
+        }
+      }
+    });
+
+    return () => {
+      onUnauthorized(null);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // 6. login & logout

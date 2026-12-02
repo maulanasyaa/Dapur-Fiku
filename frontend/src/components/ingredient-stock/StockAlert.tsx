@@ -3,6 +3,7 @@ import { AlertTriangle, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { Ingredient } from '@/types/ingredient-stock';
+import stockAlertEmptyImage from '@/assets/images/stock-alert-empty.png';
 
 interface StockAlertProps {
   ingredients: Ingredient[];
@@ -71,10 +72,39 @@ export default function StockAlert({ ingredients }: StockAlertProps) {
           </div>
         )}
 
-        {ingredients.length === 0 && (
-          <p className="py-4 text-center text-sm text-muted-foreground">
-            Belum ada data bahan baku.
-          </p>
+        {criticalItems.length === 0 && lowItems.length === 0 && (
+          <div className="flex items-center gap-4 rounded-lg border border-dashed bg-muted/40 p-4 sm:p-5">
+            <img
+              src={stockAlertEmptyImage}
+              alt=""
+              aria-hidden
+              className="h-20 w-20 object-contain sm:h-24 sm:w-24"
+            />
+            <div className="min-w-0">
+              {ingredients.length === 0 ? (
+                <>
+                  <p className="font-medium text-foreground">
+                    Belum ada bahan baku
+                  </p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Tambahkan bahan baku untuk mulai memantau stok. Peringatan
+                    akan muncul di sini saat ada stok kritis atau mulai
+                    menipis.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="font-medium text-foreground">
+                    Tidak ada peringatan saat ini
+                  </p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Semua bahan baku stoknya aman. Peringatan akan muncul di
+                    sini saat ada stok kritis atau mulai menipis.
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
         )}
       </CardContent>
     </Card>
