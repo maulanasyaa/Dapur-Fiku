@@ -11,7 +11,7 @@ import StockAdjustmentDialog from '@/components/bahanbaku-stok/StockAdjustmentDi
 import StockAlert from '@/components/bahanbaku-stok/StockAlert';
 import DownloadReportDialog from '@/components/bahanbaku-stok/DownloadReportDialog';
 
-import { useIngredients } from '@/hooks/useIngredients';
+import { useIngredients } from '@/providers/IngredientsContext';
 import type { Ingredient } from '@/types/bahanbaku-stok';
 
 export default function BahanbakuStok() {

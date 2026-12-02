@@ -19,17 +19,15 @@ createRoot(document.getElementById('root')!).render(
       <AppPreferencesProvider>
         <IngredientsProvider>
           <UserProfileProvider>
-        <UserProfileProvider>
-          <AuthProvider>
-            <SidebarProvider>
-              <BrowserRouter>
-                <App />
-              </BrowserRouter>
-            </SidebarProvider>
+            <AuthProvider>
+              <SidebarProvider>
+                <BrowserRouter>
+                  <App />
+                </BrowserRouter>
+              </SidebarProvider>
+            </AuthProvider>
           </UserProfileProvider>
         </IngredientsProvider>
-          </AuthProvider>
-        </UserProfileProvider>
       </AppPreferencesProvider>
     </ThemeProvider>
   </StrictMode>

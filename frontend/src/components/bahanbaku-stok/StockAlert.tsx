@@ -30,13 +30,13 @@ export default function StockAlert({ ingredients }: StockAlertProps) {
 
       <CardContent className="space-y-4">
         {criticalItems.length > 0 && (
-          <div className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-3">
-            <AlertTriangle className="mt-0.5 size-5 text-red-600" />
+          <div className="flex items-start gap-3 rounded-lg border border-expense/30 bg-expense/10 p-3">
+            <AlertTriangle className="mt-0.5 size-5 text-expense" />
             <div>
-              <p className="font-medium text-red-700">
+              <p className="font-medium text-expense">
                 {criticalItems.length} bahan stok kritis
               </p>
-              <p className="text-sm text-red-600">
+              <p className="text-sm text-expense/90">
                 {criticalItems.map((item) => item.name).join(', ')}
               </p>
             </div>
@@ -44,13 +44,13 @@ export default function StockAlert({ ingredients }: StockAlertProps) {
         )}
 
         {lowItems.length > 0 && (
-          <div className="flex items-start gap-3 rounded-lg border border-yellow-200 bg-yellow-50 p-3">
-            <AlertCircle className="mt-0.5 size-5 text-yellow-600" />
+          <div className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-3">
+            <AlertCircle className="mt-0.5 size-5 text-warning" />
             <div>
-              <p className="font-medium text-yellow-700">
+              <p className="font-medium text-warning">
                 {lowItems.length} bahan mulai menipis
               </p>
-              <p className="text-sm text-yellow-600">
+              <p className="text-sm text-warning/90">
                 {lowItems.map((item) => item.name).join(', ')}
               </p>
             </div>
@@ -58,13 +58,13 @@ export default function StockAlert({ ingredients }: StockAlertProps) {
         )}
 
         {safeItems.length > 0 && (
-          <div className="flex items-start gap-3 rounded-lg border border-green-200 bg-green-50 p-3">
-            <CheckCircle2 className="mt-0.5 size-5 text-green-600" />
+          <div className="flex items-start gap-3 rounded-lg border border-success/30 bg-success/10 p-3">
+            <CheckCircle2 className="mt-0.5 size-5 text-success" />
             <div>
-              <p className="font-medium text-green-700">
+              <p className="font-medium text-success">
                 {safeItems.length} bahan stok aman
               </p>
-              <p className="text-sm text-green-600">
+              <p className="text-sm text-success/90">
                 Persediaan bahan masih mencukupi.
               </p>
             </div>
