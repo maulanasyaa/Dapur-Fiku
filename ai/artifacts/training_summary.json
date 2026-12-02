@@ -1,0 +1,197 @@
+{
+  "generated_at": "2026-11-28T06:43:01.117863+00:00",
+  "dataset_path": "C:\\Users\\fadly\\Documents\\edu\\UT\\Semester 5\\Dicoding\\Capstone\\model-sample\\model-fiku-ai\\data\\intent_dataset_synthetic.csv",
+  "dataset_rows": 741,
+  "train_rows": 592,
+  "test_rows": 149,
+  "intents": [
+    "catat_pembelian",
+    "catat_penjualan",
+    "tanya_hpp",
+    "tanya_resep",
+    "tanya_riwayat",
+    "lain_lain"
+  ],
+  "data_origin": "synthetic_from_templates_and_dataset_dapur_fiku",
+  "results": [
+    {
+      "name": "tfidf_linear_svc",
+      "type": "sklearn",
+      "artifact": "C:\\Users\\fadly\\Documents\\edu\\UT\\Semester 5\\Dicoding\\Capstone\\model-sample\\model-fiku-ai\\artifacts\\tfidf_linear_svc.joblib",
+      "accuracy": 0.9932885906040269,
+      "macro_f1": 0.9638418079096045,
+      "weighted_f1": 0.992674326015243,
+      "report": {
+        "catat_pembelian": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 24.0
+        },
+        "catat_penjualan": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 57.0
+        },
+        "tanya_hpp": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 34.0
+        },
+        "tanya_resep": {
+          "precision": 0.9666666666666667,
+          "recall": 1.0,
+          "f1-score": 0.9830508474576272,
+          "support": 29.0
+        },
+        "tanya_riwayat": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 2.0
+        },
+        "lain_lain": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "accuracy": 0.9932885906040269,
+        "macro avg": {
+          "precision": 0.9944444444444445,
+          "recall": 0.9444444444444445,
+          "f1-score": 0.9638418079096045,
+          "support": 149.0
+        },
+        "weighted avg": {
+          "precision": 0.9935123042505593,
+          "recall": 0.9932885906040269,
+          "f1-score": 0.992674326015243,
+          "support": 149.0
+        }
+      }
+    },
+    {
+      "name": "tfidf_logreg",
+      "type": "sklearn",
+      "artifact": "C:\\Users\\fadly\\Documents\\edu\\UT\\Semester 5\\Dicoding\\Capstone\\model-sample\\model-fiku-ai\\artifacts\\tfidf_logreg.joblib",
+      "accuracy": 0.9664429530201343,
+      "macro_f1": 0.6581920903954802,
+      "weighted_f1": 0.9501763166875214,
+      "report": {
+        "catat_pembelian": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 24.0
+        },
+        "catat_penjualan": {
+          "precision": 0.9344262295081968,
+          "recall": 1.0,
+          "f1-score": 0.9661016949152542,
+          "support": 57.0
+        },
+        "tanya_hpp": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 34.0
+        },
+        "tanya_resep": {
+          "precision": 0.9666666666666667,
+          "recall": 1.0,
+          "f1-score": 0.9830508474576272,
+          "support": 29.0
+        },
+        "tanya_riwayat": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 2.0
+        },
+        "lain_lain": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 3.0
+        },
+        "accuracy": 0.9664429530201343,
+        "macro avg": {
+          "precision": 0.6501821493624772,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.6581920903954802,
+          "support": 149.0
+        },
+        "weighted avg": {
+          "precision": 0.9348699893644332,
+          "recall": 0.9664429530201343,
+          "f1-score": 0.9501763166875214,
+          "support": 149.0
+        }
+      }
+    },
+    {
+      "name": "tfidf_complement_nb",
+      "type": "sklearn",
+      "artifact": "C:\\Users\\fadly\\Documents\\edu\\UT\\Semester 5\\Dicoding\\Capstone\\model-sample\\model-fiku-ai\\artifacts\\tfidf_complement_nb.joblib",
+      "accuracy": 0.9731543624161074,
+      "macro_f1": 0.7908902691511388,
+      "weighted_f1": 0.9660511067572637,
+      "report": {
+        "catat_pembelian": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 24.0
+        },
+        "catat_penjualan": {
+          "precision": 0.9655172413793104,
+          "recall": 0.9824561403508771,
+          "f1-score": 0.9739130434782609,
+          "support": 57.0
+        },
+        "tanya_hpp": {
+          "precision": 0.9444444444444444,
+          "recall": 1.0,
+          "f1-score": 0.9714285714285714,
+          "support": 34.0
+        },
+        "tanya_resep": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 29.0
+        },
+        "tanya_riwayat": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 2.0
+        },
+        "lain_lain": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.8,
+          "support": 3.0
+        },
+        "accuracy": 0.9731543624161074,
+        "macro avg": {
+          "precision": 0.8183269476372925,
+          "recall": 0.7748538011695906,
+          "f1-score": 0.7908902691511388,
+          "support": 149.0
+        },
+        "weighted avg": {
+          "precision": 0.9607086836894753,
+          "recall": 0.9731543624161074,
+          "f1-score": 0.9660511067572638,
+          "support": 149.0
+        }
+      }
+    }
+  ],
+  "best_model": "tfidf_linear_svc",
+  "selection_rule": "max macro_f1, then accuracy"
+}

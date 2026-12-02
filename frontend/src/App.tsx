@@ -2,27 +2,69 @@
 import { type JSX } from 'react';
 
 import { FloatingThemeToggle } from '@/components/FloatingThemeToggle';
+import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { Toaster } from '@/components/ui/sonner';
 import Login from '@/pages/Login';
+import Register from '@/pages/Register';
 import { Route, Routes } from 'react-router-dom';
 import Dashboard from './pages/Dashboard';
-import TransactionHistory from './pages/TransactionHistory';
-import Transactions from './pages/Transactions';
 import HppMenu from './pages/HppMenu';
 import Settings from './pages/Settings';
+
 import BahanbakuStok from './pages/BahanbakuStok';
+import TransactionHistory from './pages/TransactionHistory';
+import Transactions from './pages/Transactions';
 
 function App(): JSX.Element {
   return (
     <>
       <Routes>
         <Route path="/login" element={<Login />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/transactions" element={<Transactions />} />
-        <Route path="/transaction-history" element={<TransactionHistory />} />
-        <Route path="/hpp-menu" element={<HppMenu />} />
-        <Route path="/settings" element={<Settings />} />
+
         <Route path="/bahanbaku-stok" element={<BahanbakuStok />} />
+        <Route path="/register" element={<Register />} />
+
+        {/* protected routes */}
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/transactions"
+          element={
+            <ProtectedRoute>
+              <Transactions />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/transaction-history"
+          element={
+            <ProtectedRoute>
+              <TransactionHistory />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/hpp-menu"
+          element={
+            <ProtectedRoute>
+              <HppMenu />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            <ProtectedRoute>
+              <Settings />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
       <FloatingThemeToggle />
       <Toaster position="top-center" />

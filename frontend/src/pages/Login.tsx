@@ -1,16 +1,22 @@
 import loginImage from '@/assets/images/login-image.jpg';
 import { LoginForm } from '@/components/login/LoginForm';
-import { Card, CardContent, CardTitle } from '@/components/ui/card';
+import { BackgroundBlobs } from '@/components/register/BackgroundBlobs';
+import { BrandLogo } from '@/components/register/BrandLogo';
 import type { LucideIcon } from 'lucide-react';
-import { BookOpen, Heart, Mic, RotateCcwKey, Scale, Table } from 'lucide-react';
+import {
+  BookOpen,
+  Calculator,
+  Heart,
+  Mic,
+  ShieldCheck,
+  UserRound,
+} from 'lucide-react';
 import { type JSX } from 'react';
-
-/* ---------- Konten ---------- */
 
 const FEATURES: ReadonlyArray<{ icon: LucideIcon; label: string }> = [
   { icon: Mic, label: 'Catat transaksi dengan suara, tanpa sentuh layar' },
-  { icon: Scale, label: 'Penyesuaian otomatis saat harga bahan baku berubah' },
-  { icon: Table, label: 'Laporan laba rugi dalam bentuk tabel' },
+  { icon: Calculator, label: 'Penyesuaian otomatis saat harga bahan baku berubah' },
+  { icon: ShieldCheck, label: 'Laporan laba rugi dalam bentuk tabel' },
 ];
 
 const TESTIMONIAL = {
@@ -22,61 +28,23 @@ const TESTIMONIAL = {
 
 const CURRENT_YEAR = new Date().getFullYear();
 
-/* ---------- Komponen ---------- */
-
-function MobileIntro(): JSX.Element {
+function BakeryHeroImage(): JSX.Element {
   return (
-    <div className="mx-auto flex max-w-md flex-col items-center gap-3 px-5 pb-4 pt-6 text-center lg:hidden">
-      <p className="bg-accent text-accent-foreground inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium">
-        <span
-          aria-hidden="true"
-          className="size-2 rounded-full bg-emerald-600"
-        />
-        Buku kas & HPP digital
-      </p>
-      <h1 className="font-heading text-balance text-2xl">
-        Masuk ke Dapur Anda
-      </h1>
-      <p className="text-muted-foreground text-pretty text-sm">
-        Kelola kalkulasi HPP resep, pencatatan kas lewat suara, dan omzet harian
-        dengan presisi.
-      </p>
-    </div>
-  );
-}
-
-function DesktopIntro(): JSX.Element {
-  return (
-    <div className="hidden lg:block">
-      <p className="font-heading text-3xl">Dapur Fiku</p>
-      <p className="text-accent-foreground/70 mt-1 text-sm">
-        Jurnal operasional dan finansial
-      </p>
-      <h1 className="font-heading mt-8 text-balance text-4xl leading-tight xl:text-5xl">
-        Presisi buku kas, mudah dilakukan
-      </h1>
-    </div>
-  );
-}
-
-function HeroImage(): JSX.Element {
-  return (
-    <figure className="relative mx-auto w-11/12 max-w-md overflow-hidden rounded-2xl lg:mx-0 lg:min-h-40 lg:w-full lg:max-w-none lg:flex-1">
-      {/* Gambar dekoratif: isi alt dengan deskripsi nyata jika gambar membawa informasi. */}
+    <figure className="relative w-full max-w-[850px] overflow-hidden rounded-[22px]">
       <img
         src={loginImage}
-        alt=""
+        alt="Ruang kerja bakery artisanal dengan roti sourdough dan peralatan dapur"
         width={1200}
         height={800}
         fetchPriority="high"
         decoding="async"
-        className="h-32 w-full object-cover lg:absolute lg:inset-0 lg:h-full"
+        className="h-[220px] w-full object-cover"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-linear-to-t from-black/75 via-black/20 to-transparent"
+        className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent"
       />
-      <figcaption className="absolute bottom-3.5 left-4 flex items-center gap-2 text-white">
+      <figcaption className="absolute bottom-3.5 left-4 flex items-center gap-2 rounded-full bg-black/35 px-3 py-1.5 text-white backdrop-blur-sm">
         <BookOpen aria-hidden="true" className="size-4" />
         <span className="text-xs font-semibold">Smart F&B Management</span>
       </figcaption>
@@ -84,104 +52,119 @@ function HeroImage(): JSX.Element {
   );
 }
 
-function Testimonial(): JSX.Element {
+function TestimonialCard(): JSX.Element {
   return (
-    <figure className="bg-card rounded-2xl p-5 shadow-sm">
+    <figure className="max-w-[850px] rounded-[20px] border border-[#EFE4D4] bg-white/90 p-6 shadow-[0_8px_24px_-12px_rgba(121,80,47,0.14)]">
       <blockquote>
-        <p className="font-heading text-pretty text-lg leading-relaxed">
+        <p className="font-heading text-lg italic leading-relaxed text-[#5C3A21]">
           “{TESTIMONIAL.quote}”
         </p>
       </blockquote>
-      <figcaption className="mt-3 text-sm">
-        <span className="font-semibold">{TESTIMONIAL.name}</span>
-        <span className="text-muted-foreground block">{TESTIMONIAL.role}</span>
+      <figcaption className="mt-4 flex items-center gap-3">
+        <span className="flex size-10 items-center justify-center rounded-full bg-[#F5E7D3] text-[#79502F]">
+          <UserRound className="size-5" aria-hidden />
+        </span>
+        <span>
+          <span className="block text-sm font-semibold text-[#5C3A21]">
+            {TESTIMONIAL.name}
+          </span>
+          <span className="block text-sm text-[#8A6B52]">
+            {TESTIMONIAL.role}
+          </span>
+        </span>
       </figcaption>
     </figure>
   );
 }
 
-function FeatureList(): JSX.Element {
+function FeatureHighlights(): JSX.Element {
   return (
-    <ul className="flex flex-col items-start gap-2">
-      {FEATURES.map(({ icon: Icon, label }) => (
-        <li
-          key={label}
-          className="bg-card flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold shadow-sm"
-        >
-          <Icon
-            aria-hidden="true"
-            className="text-muted-foreground size-4 shrink-0"
-          />
-          {label}
+    <ul className="flex max-w-[850px] flex-col gap-4 sm:flex-row sm:gap-5">
+      {FEATURES.map(({ icon: Icon, label }, i) => (
+        <li key={label} className="flex flex-1 items-start gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#F8DCA8] text-[#79502F]">
+            <Icon className="size-5" aria-hidden />
+          </span>
+          <span className="text-sm font-medium leading-snug text-[#5C3A21]">
+            {label}
+          </span>
+          {i < FEATURES.length - 1 && (
+            <span className="hidden w-px self-stretch bg-[#E8D8C4] sm:block" />
+          )}
         </li>
       ))}
     </ul>
   );
 }
 
-function PrivacyNote(): JSX.Element {
+function HeroSection(): JSX.Element {
   return (
-    <Card
-      role="note"
-      className="bg-secondary mt-5 flex w-11/12 max-w-md flex-row items-start gap-3 p-3 ring-0 lg:hidden"
-    >
-      <div className="bg-foreground/5 shrink-0 rounded-full p-1.5">
-        <RotateCcwKey aria-hidden="true" className="size-4" />
+    <section className="relative flex flex-col px-[6%] py-10 lg:py-12">
+      <BackgroundBlobs />
+
+      {/* Brand */}
+      <BrandLogo className="relative z-10" />
+
+      {/* Headline */}
+      <div className="relative z-10 mt-10 max-w-[620px]">
+        <h1 className="font-heading text-[44px] font-semibold leading-[1.1] text-[#5C3A21] lg:text-[56px]">
+          Presisi buku kas,{' '}
+          <span className="italic text-[#C98A4B]">mudah dilakukan</span>
+        </h1>
       </div>
-      <CardContent className="flex-1 p-0">
-        <CardTitle className="text-sm">Formula dapur tetap rahasia</CardTitle>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Resep, kalkulasi HPP, dan catatan omzet harian Anda otomatis
-          terenkripsi dan hanya bisa diakses akun Anda.
-        </p>
-      </CardContent>
-    </Card>
+
+      {/* Gambar bakery */}
+      <div className="relative z-10 mt-8">
+        <BakeryHeroImage />
+      </div>
+
+      {/* Testimoni */}
+      <div className="relative z-10 mt-6">
+        <TestimonialCard />
+      </div>
+
+      {/* Fitur */}
+      <div className="relative z-10 mt-6">
+        <FeatureHighlights />
+      </div>
+    </section>
   );
 }
-
-function PageFooter(): JSX.Element {
-  return (
-    <footer className="text-muted-foreground mb-5 mt-8 flex flex-col items-center gap-0.5 px-4 text-center text-xs">
-      <small>© {CURRENT_YEAR} Dapur Fiku. Hak cipta dilindungi.</small>
-      <small className="inline-flex items-center gap-1">
-        Dibuat dengan
-        <Heart
-          role="img"
-          aria-label="cinta"
-          className="size-3.5 fill-red-500 text-red-500"
-        />
-        oleh A26-CS073
-      </small>
-    </footer>
-  );
-}
-
-/* ---------- Halaman ---------- */
 
 function Login(): JSX.Element {
   return (
-    <div className="bg-background text-foreground flex min-h-dvh flex-col lg:h-dvh lg:grid lg:grid-cols-[minmax(0,1.65fr)_minmax(360px,1fr)]">
-      {/* Panel kiri: branding & info produk (≈62%) */}
-      <aside className="flex flex-col items-center lg:bg-accent lg:text-accent-foreground lg:h-full lg:items-stretch lg:overflow-hidden lg:px-12 lg:py-10">
-        <div className="flex w-full flex-col items-center justify-center gap-8 lg:mx-auto lg:max-w-3xl">
-          <MobileIntro />
-          <DesktopIntro />
-          <HeroImage />
-          <div className="hidden w-full flex-col gap-5 lg:flex">
-            <Testimonial />
-            <FeatureList />
-          </div>
+    <div className="relative min-h-svh bg-[#FAF5EF] text-foreground">
+      <div className="mx-auto grid min-h-svh max-w-[1440px] grid-cols-1 lg:grid-cols-[62%_38%]">
+        {/* Hero — hidden di mobile */}
+        <div className="hidden lg:block">
+          <HeroSection />
         </div>
-      </aside>
 
-      {/* Panel kanan: autentikasi (≈38%) */}
-      <main className="flex flex-col lg:h-full lg:overflow-hidden lg:px-8">
-        <div className="grid flex-1 place-items-center py-6">
-          <LoginForm className="w-full max-w-xs" />
-          <PrivacyNote />
-        </div>
-        <PageFooter />
-      </main>
+        {/* Form */}
+        <main className="relative flex flex-col justify-center bg-[#F7F1E9] px-5 py-8 lg:px-10">
+          {/* Brand compact untuk mobile */}
+          <div className="mb-6 lg:hidden">
+            <BrandLogo />
+          </div>
+
+          <div className="mx-auto w-full max-w-[500px]">
+            <LoginForm />
+          </div>
+
+          <footer className="mt-6 flex flex-col items-center gap-0.5 border-t border-[#E8D8C4] pt-4 text-center text-xs text-[#B8A48E]">
+            <small>© {CURRENT_YEAR} Dapur Fiku. Hak cipta dilindungi.</small>
+            <small className="inline-flex items-center gap-1">
+              Dibuat dengan
+              <Heart
+                role="img"
+                aria-label="cinta"
+                className="size-3.5 fill-red-500 text-red-500"
+              />
+              oleh A26-CS073
+            </small>
+          </footer>
+        </main>
+      </div>
     </div>
   );
 }
