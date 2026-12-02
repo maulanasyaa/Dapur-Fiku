@@ -18,7 +18,7 @@ interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   login: (user: User) => void; // dipanggil setelah login sukses
-  logout: () => void; // dipanggil saat logout
+  logout: () => Promise<void>; // hapus sesi (cookie + state)
 }
 
 // 3. Buat context object, default undefined (biar bisa deteksi "di luar provider")
@@ -43,9 +43,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loadSession().finally(() => setIsLoading(false));
   }, []);
 
-  // 6. login & logout — cuma atur state
+  // 6. login & logout
   const login = (loggedInUser: User) => setUser(loggedInUser);
-  const logout = () => setUser(null);
+
+  // Logout: hapus cookie di BE, lalu kosongkan state.
+  // Tetap kosongkan state walau API gagal, agar user tidak terkunci.
+  const logout = async () => {
+    try {
+      await api.post('/auth/logout');
+    } catch {
+      // abaikan — state tetap dibersihkan
+    } finally {
+      setUser(null);
+    }
+  };
 
   // 7. Render Provider dengan nilai context
   return (

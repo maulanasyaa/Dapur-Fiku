@@ -49,3 +49,16 @@ export const loginUser = async (
 export const me = async (req: Request, res: Response) => {
   res.json(req.user);
 };
+
+// logout
+export const logoutUser = (_req: Request, res: Response) => {
+  res.clearCookie('accessToken', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+  });
+
+  return res.status(200).json({
+    message: 'Logout berhasil',
+  });
+};
