@@ -87,6 +87,28 @@ export const deleteIngredient = async (id: string) => {
   return { id };
 };
 
+// Stok dihitung oleh database (atomik), bukan dari nilai yang dibaca sebelumnya,
+// agar perubahan yang berjalan bersamaan tidak saling menimpa.
+const applyStockChange = async (
+  tx: Prisma.TransactionClient,
+  { ingredientId: id, type, quantity }: StockMovementInput
+) => {
+  if (type === 'out') {
+    // Syarat "stok cukup" dicek dalam satu perintah dengan pengurangannya.
+    const { count } = await tx.ingredient.updateMany({
+      where: { id, stock: { gte: quantity } },
+      data: { stock: { decrement: quantity } },
+    });
+    if (count === 0) throw new ApiError(400, 'Stok tidak mencukupi');
+    return;
+  }
+
+  await tx.ingredient.update({
+    where: { id },
+    data: { stock: type === 'in' ? { increment: quantity } : quantity },
+  });
+};
+
 export const createStockMovement = async (input: StockMovementInput) => {
   const ingredient = await db.ingredient.findUnique({
     where: { id: input.ingredientId },
@@ -94,23 +116,7 @@ export const createStockMovement = async (input: StockMovementInput) => {
   if (!ingredient) throw new ApiError(404, 'Bahan baku tidak ditemukan');
 
   const movement = await db.$transaction(async (tx) => {
-    let newStock = ingredient.stock;
-
-    if (input.type === 'in') {
-      newStock = ingredient.stock.add(input.quantity);
-    } else if (input.type === 'out') {
-      if (ingredient.stock.lt(input.quantity)) {
-        throw new ApiError(400, 'Stok tidak mencukupi');
-      }
-      newStock = ingredient.stock.sub(input.quantity);
-    } else {
-      newStock = new Prisma.Decimal(input.quantity);
-    }
-
-    await tx.ingredient.update({
-      where: { id: input.ingredientId },
-      data: { stock: newStock },
-    });
+    await applyStockChange(tx, input);
 
     return tx.stockMovement.create({
       data: {

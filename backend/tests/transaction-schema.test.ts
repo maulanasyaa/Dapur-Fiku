@@ -1,27 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { db } from '../src/config/db.js';
 import * as ingredientServices from '../src/services/ingredient.service.js';
-
-const cleanDatabase = async () => {
-  await db.stockMovement.deleteMany();
-  await db.transaction.deleteMany(); // item ikut terhapus (cascade)
-  await db.ingredient.deleteMany();
-  await db.user.deleteMany();
-};
-
-const createUser = (email = 'tes@example.com') =>
-  db.user.create({ data: { name: 'Tes', email, passwordHash: 'bukan-hash' } });
-
-const createFlour = () =>
-  ingredientServices.createIngredient({
-    code: 'TPG',
-    name: 'Tepung terigu',
-    category: 'Bahan pokok',
-    unit: 'kg',
-    unitPrice: 12000,
-    minimumStock: 1,
-    stock: 10,
-  });
+import { cleanDatabase, createFlour, createUser } from './helpers.js';
 
 const createPurchase = (
   userId: string,
@@ -65,14 +45,7 @@ const createPurchaseMovement = (
     },
   });
 
-beforeEach(async () => {
-  const [{ name }] = await db.$queryRaw<
-    { name: string }[]
-  >`SELECT current_database() AS name`;
-  // Pengaman: jangan pernah menghapus isi database development.
-  if (!name.endsWith('_test')) throw new Error(`Bukan database test: ${name}`);
-  await cleanDatabase();
-});
+beforeEach(cleanDatabase);
 
 afterAll(async () => {
   await cleanDatabase();
@@ -258,10 +231,8 @@ describe('penghapusan bahan baku', () => {
   });
 });
 
-describe('RISIKO yang sudah ada: stok tertimpa', () => {
-  // Test ini membuktikan masalah pada createStockMovement yang lama.
-  // Setelah diperbaiki, hasil yang benar adalah 17.
-  it('kehilangan tambahan pembelian saat penyesuaian berjalan bersamaan', async () => {
+describe('stok tidak tertimpa', () => {
+  it('mempertahankan kedua tambahan saat berjalan bersamaan', async () => {
     const flour = await createFlour(); // stok 10
     let manualMovement: Promise<unknown> = Promise.resolve();
 
@@ -271,7 +242,7 @@ describe('RISIKO yang sudah ada: stok tertimpa', () => {
         where: { id: flour.id },
         data: { stock: { increment: 5 } },
       });
-      // Penyesuaian manual +2 membaca stok lama (10), lalu menunggu.
+      // Penyesuaian manual +2 dimulai saat stok di database masih 10.
       manualMovement = ingredientServices.createStockMovement({
         ingredientId: flour.id,
         type: 'in',
@@ -282,6 +253,6 @@ describe('RISIKO yang sudah ada: stok tertimpa', () => {
     await manualMovement;
 
     const saved = await ingredientServices.getIngredientById(flour.id);
-    expect(saved.stock.toNumber()).toBe(12);
+    expect(saved.stock.toNumber()).toBe(17);
   });
 });

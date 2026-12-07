@@ -1,0 +1,38 @@
+export interface FreeItemInput {
+  itemName: string;
+  unit: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+export interface IngredientItemInput {
+  ingredientId: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+interface TransactionBaseInput {
+  requestId: string;
+  date: string; // YYYY-MM-DD
+  category: string;
+  description?: string;
+}
+
+export interface SaleInput extends TransactionBaseInput {
+  type: 'penjualan';
+  customerName?: string;
+  paymentStatus: 'lunas' | 'menunggu';
+  items: FreeItemInput[];
+}
+
+export interface PurchaseInput extends TransactionBaseInput {
+  type: 'pembelian-bahan';
+  items: IngredientItemInput[];
+}
+
+export interface ExpenseInput extends TransactionBaseInput {
+  type: 'pengeluaran';
+  items: FreeItemInput[];
+}
+
+export type TransactionInput = SaleInput | PurchaseInput | ExpenseInput;

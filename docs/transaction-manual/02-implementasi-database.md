@@ -79,7 +79,10 @@ lama (`onDelete: Cascade`) yang tidak diubah.
 `npm run lint` belum bisa dijalankan: paket `typescript-eslint` yang dipakai
 `eslint.config.js` tidak terpasang (sudah begitu sebelum tahap ini).
 
-## Risiko yang belum diperbaiki: stok tertimpa
+## Risiko stok tertimpa (diperbaiki di Tahap 4)
+
+> Bagian ini mencatat kondisi saat Tahap 3. Perbaikannya ada di
+> [03-implementasi-backend.md](03-implementasi-backend.md).
 
 `createStockMovement` di `ingredient.service.ts` membaca stok **di luar**
 database transaction, lalu menulis angka hasil hitungannya.
