@@ -156,6 +156,42 @@ describe('POST /transactions — menyimpan', () => {
   });
 });
 
+describe('POST /transactions — urutan item', () => {
+  const names = Array.from({ length: 12 }, (_, i) => `Item ${12 - i}`);
+  const body = sale({
+    items: names.map((itemName) => ({
+      itemName,
+      unit: 'pcs',
+      quantity: 1,
+      unitPrice: 1000,
+    })),
+  });
+  const namesOf = (items: { itemName: string }[]) =>
+    items.map((item) => item.itemName);
+
+  it('menyimpan dan mengembalikan item sesuai urutan input', async () => {
+    const res = await post(body);
+
+    expect(namesOf(res.body.items)).toEqual(names);
+    expect(
+      res.body.items.map((i: { sortOrder: number }) => i.sortOrder)
+    ).toEqual(names.map((_, i) => i));
+  });
+
+  it('tetap berurutan setelah baris di database berpindah', async () => {
+    const first = await post(body);
+    // UPDATE memindahkan baris secara fisik; tanpa orderBy urutannya berubah.
+    await db.transactionItem.update({
+      where: { id: first.body.items[0].id },
+      data: { unit: 'pcs' },
+    });
+    const res = await post(body);
+
+    expect(res.status).toBe(200);
+    expect(namesOf(res.body.items)).toEqual(names);
+  });
+});
+
 describe('POST /transactions — ditolak', () => {
   const item = { itemName: 'Kue', unit: 'pcs', quantity: 1, unitPrice: 1000 };
 
@@ -176,15 +212,14 @@ describe('POST /transactions — ditolak', () => {
   ])('%s', async (_name, change) => {
     const res = await post(sale(change));
 
-    // 442 adalah kode validasi yang dipakai middleware validate yang ada.
-    expect(res.status).toBe(442);
+    expect(res.status).toBe(422);
     expect(res.body.details.length).toBeGreaterThan(0);
     expect(await db.transaction.count()).toBe(0);
   });
 
   it('pembelian tanpa ingredientId', async () => {
     const res = await post(purchase('x', { items: [item] }));
-    expect(res.status).toBe(442);
+    expect(res.status).toBe(422);
   });
 
   it('total melebihi batas kolom', async () => {
@@ -257,7 +292,7 @@ describe('POST /transactions — requestId', () => {
     });
   });
 
-  it('urutan item berbeda tetap dianggap sama', async () => {
+  it('urutan item berbeda dianggap isi berbeda: 409', async () => {
     const items = [
       { itemName: 'A', unit: 'pcs', quantity: 1, unitPrice: 10 },
       { itemName: 'B', unit: 'pcs', quantity: 2, unitPrice: 20 },
@@ -265,7 +300,34 @@ describe('POST /transactions — requestId', () => {
     await post(sale({ items }));
     const res = await post(sale({ items: [...items].reverse() }));
 
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(409);
+  });
+
+  it('kirim ulang pembelian banyak item tidak menggandakan stok', async () => {
+    const flour = await createFlour();
+    const butter = await createFlour('MTG', 1);
+    const body = purchase(flour.id, {
+      items: [
+        { ingredientId: butter.id, quantity: 2, unitPrice: 65000 },
+        { ingredientId: flour.id, quantity: 5, unitPrice: 15000 },
+        { ingredientId: flour.id, quantity: 1, unitPrice: 15000 },
+      ],
+    });
+    const first = await post(body);
+    const retries = [await post(body), await post(body)];
+
+    expect(retries.map((r) => r.status)).toEqual([200, 200]);
+    expect(retries.map((r) => r.body.items)).toEqual([
+      first.body.items,
+      first.body.items,
+    ]);
+    expect(await stockOf(flour.id)).toBe(16);
+    expect(await stockOf(butter.id)).toBe(3);
+    expect(await countAll()).toEqual({
+      transactions: 1,
+      items: 3,
+      purchaseMovements: 3,
+    });
   });
 
   it.each([

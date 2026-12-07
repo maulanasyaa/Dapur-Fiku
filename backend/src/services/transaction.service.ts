@@ -6,7 +6,10 @@ import type {
   TransactionInput,
 } from '../types/transaction.js';
 
-const withItems = { items: true } satisfies Prisma.TransactionInclude;
+// Item selalu dikembalikan sesuai urutan input pengguna.
+const withItems = {
+  items: { orderBy: { sortOrder: 'asc' } },
+} satisfies Prisma.TransactionInclude;
 
 type SavedTransaction = Prisma.TransactionGetPayload<{
   include: typeof withItems;
@@ -28,19 +31,16 @@ interface ComparableItem {
   unitPrice: number | Prisma.Decimal;
 }
 
-// Urutan item tidak disimpan di database, jadi daftar diurutkan dulu.
+// Urutan item ikut dibandingkan karena merupakan bagian dari data tersimpan.
 const itemSignature = (items: ComparableItem[], isPurchase: boolean) =>
-  items
-    .map((item) =>
-      JSON.stringify([
-        // Pembelian: nama & satuan berasal dari data bahan, bukan dari request.
-        ...(isPurchase ? [item.ingredientId] : [item.itemName, item.unit]),
-        Number(item.quantity),
-        Number(item.unitPrice),
-      ])
-    )
-    .sort()
-    .join();
+  JSON.stringify(
+    items.map((item) => [
+      // Pembelian: nama & satuan berasal dari data bahan, bukan dari request.
+      ...(isPurchase ? [item.ingredientId] : [item.itemName, item.unit]),
+      Number(item.quantity),
+      Number(item.unitPrice),
+    ])
+  );
 
 const isSameRequest = (saved: SavedTransaction, input: TransactionInput) => {
   const isSale = input.type === 'penjualan';
@@ -151,7 +151,9 @@ const saveTransaction = (userId: string, input: TransactionInput) =>
         customerName: (isSale && input.customerName) || null,
         paymentStatus: isSale ? input.paymentStatus : null,
         totalAmount: calculateTotal(items),
-        items: { create: items },
+        items: {
+          create: items.map((item, sortOrder) => ({ ...item, sortOrder })),
+        },
       },
       include: withItems,
     });
