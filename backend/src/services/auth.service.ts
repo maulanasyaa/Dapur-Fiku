@@ -31,3 +31,12 @@ export const login = async ({
 
   return { accessToken: signAccessToken({ id: user.id, role: user.role }) };
 };
+
+export const me = async (id: string) => {
+  const user = await db.user.findUnique({
+    where: { id },
+    select: { id: true, name: true, email: true, role: true },
+  });
+  if (!user) throw new ApiError(404, 'User tidak ditemukan');
+  return user;
+};

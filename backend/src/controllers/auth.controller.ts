@@ -46,8 +46,13 @@ export const loginUser = async (
 };
 
 // me
-export const me = async (req: Request, res: Response) => {
-  res.json(req.user);
+export const me = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const user = await authServices.me(req.user!.id);
+    return res.json(user);
+  } catch (error) {
+    next(error);
+  }
 };
 
 // logout

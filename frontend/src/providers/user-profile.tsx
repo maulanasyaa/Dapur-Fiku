@@ -1,4 +1,12 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from 'react';
+
+import { useAuth } from '@/providers/AuthContext';
 
 export interface UserProfile {
   displayName: string;
@@ -16,14 +24,30 @@ const UserProfileContext = createContext<UserProfileContextType | undefined>(
   undefined
 );
 
-const DEFAULT_PROFILE: UserProfile = {
-  displayName: 'Bu Ratna',
-  email: 'bu.ratna@example.com',
-  bio: '',
-};
-
 export function UserProfileProvider({ children }: { children: ReactNode }) {
-  const [profile, setProfile] = useState<UserProfile>(DEFAULT_PROFILE);
+  const { user } = useAuth();
+
+  // Profil awal: kosong, menunggu user login.
+  const [profile, setProfile] = useState<UserProfile>({
+    displayName: '',
+    email: '',
+    bio: '',
+  });
+
+  // Sinkronkan profil dengan user yang login (dari /auth/me).
+  // Saat user berubah (login/logout), set ulang dari data asli.
+  useEffect(() => {
+    if (user) {
+      setProfile((current) => ({
+        displayName: user.name,
+        email: user.email,
+        bio: current.bio ?? '',
+        avatar: current.avatar,
+      }));
+    } else {
+      setProfile({ displayName: '', email: '', bio: '' });
+    }
+  }, [user?.id, user?.name, user?.email]);
 
   const updateProfile = (updated: UserProfile) => setProfile(updated);
 
