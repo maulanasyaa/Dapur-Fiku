@@ -4,6 +4,7 @@ import authRouter from './auth.routes.js';
 import ingredientRouter from './ingredient.routes.js';
 import productRouter from './product.routes.js';
 import transactionRouter from './transaction.routes.js';
+import dashboardRouter from './dashboard.routes.js';
 
 const router = Router();
 
@@ -12,5 +13,6 @@ router.use(authenticate);
 router.use('/ingredients', ingredientRouter);
 router.use('/products', productRouter);
 router.use('/transactions', transactionRouter);
+router.use('/dashboard', dashboardRouter);
 
 export default router;
