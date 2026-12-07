@@ -6,8 +6,8 @@ import {
 } from '@/components/ui/chart';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 
-import { TOP_PRODUCTS } from './dashboardData';
 import { ChartCard } from './ChartCard';
+import type { TopProduct } from '@/types/dashboard';
 
 const CHART_CONFIG = {
   units: {
@@ -16,11 +16,15 @@ const CHART_CONFIG = {
   },
 } satisfies ChartConfig;
 
-export function TopProductsChart() {
+interface TopProductsChartProps {
+  data: TopProduct[];
+}
+
+export function TopProductsChart({ data }: TopProductsChartProps) {
   return (
     <ChartCard title="Top 5 Produk Paling Laris" subtitle="berdasarkan unit terjual">
       <ChartContainer config={CHART_CONFIG} className="h-64 w-full">
-        <BarChart data={TOP_PRODUCTS} layout="vertical" margin={{ top: 0, right: 16, left: 8, bottom: 0 }}>
+        <BarChart data={data} layout="vertical" margin={{ top: 0, right: 16, left: 8, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" horizontal={false} />
           <XAxis type="number" tickLine={false} axisLine={false} fontSize={12} />
           <YAxis

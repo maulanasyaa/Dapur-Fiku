@@ -13,8 +13,8 @@ import {
 } from 'recharts';
 
 import { formatCompactRupiah } from './chartUtils';
-import { DAILY_SALES } from './dashboardData';
 import { ChartCard } from './ChartCard';
+import type { DaySalesPoint } from '@/types/dashboard';
 
 const CHART_CONFIG = {
   penjualan: {
@@ -23,11 +23,15 @@ const CHART_CONFIG = {
   },
 } satisfies ChartConfig;
 
-export function SalesTrendChart() {
+interface SalesTrendChartProps {
+  data: DaySalesPoint[];
+}
+
+export function SalesTrendChart({ data }: SalesTrendChartProps) {
   return (
     <ChartCard title="Tren Penjualan" subtitle="7 hari terakhir">
       <ChartContainer config={CHART_CONFIG} className="h-56 w-full">
-        <AreaChart data={DAILY_SALES} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
+        <AreaChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id="saleFill" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.35} />

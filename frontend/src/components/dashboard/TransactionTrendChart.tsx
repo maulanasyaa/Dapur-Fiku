@@ -6,8 +6,8 @@ import {
 } from '@/components/ui/chart';
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 
-import { DAILY_TRANSACTIONS } from './dashboardData';
 import { ChartCard } from './ChartCard';
+import type { DayTransactionPoint } from '@/types/dashboard';
 
 const CHART_CONFIG = {
   jumlah: {
@@ -16,11 +16,15 @@ const CHART_CONFIG = {
   },
 } satisfies ChartConfig;
 
-export function TransactionTrendChart() {
+interface TransactionTrendChartProps {
+  data: DayTransactionPoint[];
+}
+
+export function TransactionTrendChart({ data }: TransactionTrendChartProps) {
   return (
     <ChartCard title="Tren Jumlah Transaksi" subtitle="7 hari terakhir">
       <ChartContainer config={CHART_CONFIG} className="h-56 w-full">
-        <BarChart data={DAILY_TRANSACTIONS} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
+        <BarChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} />
           <XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={12} />
           <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={32} fontSize={12} />

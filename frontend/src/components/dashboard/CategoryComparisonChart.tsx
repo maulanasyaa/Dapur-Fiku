@@ -7,8 +7,8 @@ import {
 import { Bar, BarChart, CartesianGrid, Cell, XAxis, YAxis } from 'recharts';
 
 import { formatCompactRupiah } from './chartUtils';
-import { CATEGORY_SALES } from './dashboardData';
 import { ChartCard } from './ChartCard';
+import type { CategorySale } from '@/types/dashboard';
 
 const COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)'];
 
@@ -19,11 +19,15 @@ const CHART_CONFIG = {
   },
 } satisfies ChartConfig;
 
-export function CategoryComparisonChart() {
+interface CategoryComparisonChartProps {
+  data: CategorySale[];
+}
+
+export function CategoryComparisonChart({ data }: CategoryComparisonChartProps) {
   return (
     <ChartCard title="Perbandingan Penjualan" subtitle="per kategori">
       <ChartContainer config={CHART_CONFIG} className="h-64 w-full">
-        <BarChart data={CATEGORY_SALES} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
+        <BarChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} />
           <XAxis dataKey="category" tickLine={false} axisLine={false} fontSize={12} />
           <YAxis
@@ -41,7 +45,7 @@ export function CategoryComparisonChart() {
             }
           />
           <Bar dataKey="penjualan" radius={[6, 6, 0, 0]}>
-            {CATEGORY_SALES.map((_, i) => (
+            {data.map((_, i) => (
               <Cell key={i} fill={COLORS[i % COLORS.length]} />
             ))}
           </Bar>
