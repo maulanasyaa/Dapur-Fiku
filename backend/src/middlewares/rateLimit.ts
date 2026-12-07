@@ -12,11 +12,11 @@ const base = {
 export const apiLimiter = rateLimit({
   ...base,
   windowMs: 15 * 60 * 1000,
-  limit: 100,
+  limit: 300,
 });
 
 export const authLimiter = rateLimit({
   ...base,
   windowMs: 15 * 60 * 1000,
-  limit: 10,
+  limit: 20,
 });

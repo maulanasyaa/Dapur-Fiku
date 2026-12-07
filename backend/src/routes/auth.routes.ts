@@ -7,14 +7,15 @@ import {
 } from '../validators/auth.validator.js';
 
 import { authenticate } from '../middlewares/auth.js';
+import { authLimiter } from '../middlewares/rateLimit.js';
 
 const router = Router();
 
 // register
-router.post('/register', validate(registerUserSchema), registerUser);
+router.post('/register', authLimiter, validate(registerUserSchema), registerUser);
 
 // login
-router.post('/login', validate(loginUserSchema), loginUser);
+router.post('/login', authLimiter, validate(loginUserSchema), loginUser);
 
 // logout (tidak perlu authenticate — tetap bisa bersihkan cookie walau token kadaluwarsa)
 router.post('/logout', logoutUser);

@@ -18,15 +18,15 @@ createRoot(document.getElementById('root')!).render(
     <ThemeProvider defaultTheme="system">
       <AppPreferencesProvider>
         <IngredientsProvider>
-          <UserProfileProvider>
-            <AuthProvider>
+          <AuthProvider>
+            <UserProfileProvider>
               <SidebarProvider>
                 <BrowserRouter>
                   <App />
                 </BrowserRouter>
               </SidebarProvider>
-            </AuthProvider>
-          </UserProfileProvider>
+            </UserProfileProvider>
+          </AuthProvider>
         </IngredientsProvider>
       </AppPreferencesProvider>
     </ThemeProvider>

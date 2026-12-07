@@ -43,7 +43,7 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
     setSubmitting(true);
     try {
       await api.post('/auth/login', values);
-      const { data } = await api.get<{ id: string; role: string }>('/auth/me');
+      const { data } = await api.get<{ id: string; name: string; email: string; role: string }>('/auth/me');
       login(data);
       navigate('/dashboard');
     } catch (error) {

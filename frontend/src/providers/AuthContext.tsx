@@ -12,6 +12,8 @@ import {
 // 1. Tipe data user (dari GET /auth/me)
 interface User {
   id: string;
+  name: string;
+  email: string;
   role: string;
 }
 
