@@ -17,7 +17,7 @@ export const validate =
         message: issue.message,
       }));
 
-      return next(new ApiError(442, 'Validasi gagal', details));
+      return next(new ApiError(422, 'Validasi gagal', details));
     }
 
     req.validated = result.data;

@@ -7,3 +7,4 @@ logs
 coverage
 generated
 .DS_Store
+docs/
