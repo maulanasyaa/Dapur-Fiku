@@ -44,7 +44,7 @@ export function BackgroundBlobs({ className }: { className?: string }) {
         </g>
       </svg>
 
-      {/* Left bottom blob */}
+      {/* Blob bawah-kiri */}
       <svg
         viewBox="0 0 800 900"
         fill="none"
@@ -69,36 +69,6 @@ export function BackgroundBlobs({ className }: { className?: string }) {
               type="translate"
               values="0 0; 10 -12; 0 0"
               dur="12s"
-              repeatCount="indefinite"
-            />
-          </path>
-        </g>
-      </svg>
-
-      {/* Bottom right blob */}
-      <svg
-        viewBox="0 0 800 900"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="absolute -right-24 -bottom-20 w-[460px] opacity-35"
-      >
-        <defs>
-          <linearGradient id="blobSoft2" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#FCEBDD" />
-            <stop offset="100%" stopColor="#F2D2B5" />
-          </linearGradient>
-        </defs>
-        <g>
-          <path
-            d="M420 850 C520 720 690 700 810 800
-               L850 950 L350 950 Z"
-            fill="url(#blobSoft2)"
-          >
-            <animateTransform
-              attributeName="transform"
-              type="translate"
-              values="0 0; -10 -8; 0 0"
-              dur="11s"
               repeatCount="indefinite"
             />
           </path>

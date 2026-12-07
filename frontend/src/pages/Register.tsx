@@ -6,38 +6,38 @@ import { type JSX } from 'react';
 
 function HeroSection(): JSX.Element {
   return (
-    <section className="relative flex flex-col px-[7%] py-10 lg:py-12">
+    <section className="relative flex flex-col px-[7%] py-6 lg:py-8">
       <BackgroundBlobs />
 
       {/* Brand */}
       <BrandLogo className="relative z-10" />
 
       {/* Headline */}
-      <div className="relative z-10 mt-12 max-w-[600px] lg:mt-16">
-        <h1 className="font-heading text-[44px] font-semibold leading-[1.05] text-[#5C3A21] lg:text-[64px]">
+      <div className="relative z-10 mt-6 max-w-[600px] lg:mt-8">
+        <h1 className="font-heading text-[32px] font-semibold leading-[1.05] text-foreground lg:text-[44px]">
           Kelola dapur Anda
           <br />
           dengan{' '}
-          <span className="italic text-[#C98A4B]">lebih cerdas</span>
+          <span className="italic text-warning">lebih cerdas</span>
         </h1>
-        <p className="mt-5 max-w-[600px] text-[18px] leading-[1.6] text-[#8A6B52]">
+        <p className="mt-3 max-w-[600px] text-[15px] leading-[1.6] text-muted-foreground">
           Pencatatan kas, HPP resep, dan stok — dalam satu aplikasi yang mudah
           digunakan.
         </p>
       </div>
 
       {/* Ilustrasi dapur (SVG asli, antara deskripsi & fitur) */}
-      <div className="relative z-10 mx-auto mt-8 hidden w-full max-w-[760px] sm:block lg:mt-10">
+      <div className="relative z-10 mx-auto mt-4 hidden w-full max-w-[600px] sm:block">
         <img
           src="/kitchen-illustration.svg"
           alt="Ilustrasi dapur Dapur Fiku dengan chef hat, resep, panci, sayuran dan peralatan dapur"
-          className="h-auto w-full object-contain"
+          className="h-auto max-h-[32vh] w-full object-contain"
           loading="lazy"
         />
       </div>
 
       {/* Fitur */}
-      <div className="relative z-10 mt-8">
+      <div className="relative z-10 mt-4">
         <FeatureHighlights />
       </div>
     </section>
@@ -46,17 +46,17 @@ function HeroSection(): JSX.Element {
 
 function Register(): JSX.Element {
   return (
-    <div className="relative min-h-svh bg-[#FAF5EF] text-foreground">
-      <div className="mx-auto grid min-h-svh max-w-[1440px] grid-cols-1 lg:grid-cols-[3fr_2fr]">
+    <div className="relative min-h-svh w-full bg-background text-foreground lg:h-svh lg:overflow-hidden">
+      <div className="mx-auto grid min-h-svh w-full max-w-[1440px] grid-cols-1 lg:h-full lg:min-h-0 lg:grid-cols-[3fr_2fr]">
         {/* Hero — hidden di mobile */}
         <div className="hidden lg:block">
           <HeroSection />
         </div>
 
         {/* Form */}
-        <main className="relative flex flex-col justify-center px-5 py-8 lg:px-10">
+        <main className="relative flex flex-col justify-center bg-muted px-5 py-6 lg:px-10">
           {/* Brand compact untuk mobile */}
-          <div className="mb-6 lg:hidden">
+          <div className="mb-4 lg:hidden">
             <BrandLogo />
           </div>
 
@@ -64,7 +64,7 @@ function Register(): JSX.Element {
             <RegisterForm />
           </div>
 
-          <footer className="mt-6 border-t border-[#E8D8C4] pt-4 text-center text-xs text-[#B8A48E]">
+          <footer className="mt-4 border-t border-border pt-3 text-center text-xs text-muted-foreground">
             © 2026 Dapur Fiku. Hak cipta dilindungi.
           </footer>
         </main>

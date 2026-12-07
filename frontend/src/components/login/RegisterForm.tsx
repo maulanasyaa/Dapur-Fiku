@@ -32,7 +32,7 @@ const registerSchema = z
 type RegisterValues = z.infer<typeof registerSchema>;
 
 const inputClass =
-  'h-[52px] pl-11 pr-12 rounded-[14px] border-[#E8D8C4] bg-white text-foreground placeholder:text-[#B8A48E] focus-visible:ring-ring focus-visible:ring-2 focus-visible:border-transparent transition';
+  'h-10 pl-11 pr-12 rounded-[14px] border-border bg-card text-foreground placeholder:text-muted-foreground focus-visible:ring-ring focus-visible:ring-2 focus-visible:border-transparent transition';
 
 export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
   const form = useForm<RegisterValues>({
@@ -69,38 +69,38 @@ export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
   };
 
   return (
-    <div className={cn('flex flex-col', className)} {...props}>
-      <div className="w-full max-w-[550px] rounded-[28px] border border-[#EFE4D4] bg-white/95 p-8 shadow-[0_12px_40px_-12px_rgba(121,80,47,0.18)] sm:p-[44px]">
+    <div className={cn('flex w-full flex-col', className)} {...props}>
+      <div className="mx-auto w-full max-w-[550px] rounded-[28px] border border-border bg-card/95 p-4 shadow-lg sm:p-5">
         {/* Logo */}
         <div className="flex justify-center">
           <img
             src={LogoImage}
             alt="Dapur Fiku"
-            className="size-[72px] rounded-[22px] object-contain"
+            className="size-12 rounded-[22px] object-contain"
           />
         </div>
 
         {/* Heading */}
-        <div className="mt-5 text-center">
-          <h2 className="font-heading text-[36px] font-semibold leading-tight text-[#5C3A21]">
+        <div className="mt-3 text-center">
+          <h2 className="font-heading text-2xl font-semibold leading-tight text-foreground">
             Buat akun baru
           </h2>
-          <p className="mt-1 text-[16px] text-[#8A6B52]">
+          <p className="mt-0.5 text-sm text-muted-foreground">
             Mulai kelola dapur Anda hari ini
           </p>
         </div>
 
         <form
-          className="mt-7 flex flex-col gap-4 font-sans"
+          className="mt-4 flex flex-col gap-2.5 font-sans"
           onSubmit={form.handleSubmit(handleRegister)}
         >
           {/* Nama */}
           <div className="space-y-1.5">
-            <label htmlFor="name" className="block text-sm font-medium text-[#5C3A21]">
+            <label htmlFor="name" className="block text-sm font-medium text-foreground">
               Nama
             </label>
             <div className="relative">
-              <User className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[#B8A48E]" />
+              <User className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 id="name"
                 placeholder="Nama Anda"
@@ -119,11 +119,11 @@ export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
 
           {/* Email */}
           <div className="space-y-1.5">
-            <label htmlFor="email" className="block text-sm font-medium text-[#5C3A21]">
+            <label htmlFor="email" className="block text-sm font-medium text-foreground">
               Email
             </label>
             <div className="relative">
-              <Mail className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[#B8A48E]" />
+              <Mail className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 id="email"
                 type="email"
@@ -143,11 +143,11 @@ export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
 
           {/* Password */}
           <div className="space-y-1.5">
-            <label htmlFor="password" className="block text-sm font-medium text-[#5C3A21]">
+            <label htmlFor="password" className="block text-sm font-medium text-foreground">
               Password
             </label>
             <div className="relative">
-              <Lock className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[#B8A48E]" />
+              <Lock className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 id="password"
                 type={showPassword ? 'text' : 'password'}
@@ -160,7 +160,7 @@ export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
               <button
                 type="button"
                 onClick={() => setShowPassword((s) => !s)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#8A6B52] hover:text-[#5C3A21]"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted-foreground hover:text-foreground"
                 aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
               >
                 {showPassword ? 'Sembunyi' : 'Lihat'}
@@ -175,11 +175,11 @@ export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
 
           {/* Ulangi Password */}
           <div className="space-y-1.5">
-            <label htmlFor="confirmPassword" className="block text-sm font-medium text-[#5C3A21]">
+            <label htmlFor="confirmPassword" className="block text-sm font-medium text-foreground">
               Ulangi Password
             </label>
             <div className="relative">
-              <Lock className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[#B8A48E]" />
+              <Lock className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 id="confirmPassword"
                 type={showPassword ? 'text' : 'password'}
@@ -201,12 +201,12 @@ export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
           <label className="flex items-start gap-2 text-sm">
             <input
               type="checkbox"
-              className="mt-0.5 size-4 accent-[#79502F]"
+              className="mt-0.5 size-4 accent-primary"
               {...form.register('acceptTerms')}
             />
-            <span className="text-[#8A6B52]">
+            <span className="text-muted-foreground">
               Saya menyetujui{' '}
-              <a href="#" className="font-medium text-[#79502F] underline underline-offset-2">
+              <a href="#" className="font-medium text-primary underline underline-offset-2">
                 Syarat &amp; Ketentuan
               </a>
             </span>
@@ -220,7 +220,7 @@ export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
           {/* Submit */}
           <Button
             type="submit"
-            className="h-[50px] w-full rounded-[13px] text-base font-semibold"
+            className="h-10 w-full rounded-[13px] text-base font-semibold"
             disabled={submitting}
           >
             {submitting ? (
@@ -233,9 +233,9 @@ export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
             )}
           </Button>
 
-          <p className="text-center text-sm text-[#8A6B52]">
+          <p className="text-center text-sm text-muted-foreground">
             Sudah punya akun?{' '}
-            <Link to="/login" className="font-medium text-[#79502F] underline underline-offset-2">
+            <Link to="/login" className="font-medium text-primary underline underline-offset-2">
               Masuk
             </Link>
           </p>
