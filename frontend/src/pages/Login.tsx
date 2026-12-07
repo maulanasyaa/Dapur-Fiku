@@ -38,7 +38,7 @@ function BakeryHeroImage(): JSX.Element {
         height={800}
         fetchPriority="high"
         decoding="async"
-        className="h-[220px] w-full object-cover"
+        className="h-[180px] w-full object-cover lg:h-[210px]"
       />
       <div
         aria-hidden="true"
@@ -54,21 +54,21 @@ function BakeryHeroImage(): JSX.Element {
 
 function TestimonialCard(): JSX.Element {
   return (
-    <figure className="max-w-[850px] rounded-[20px] border border-[#EFE4D4] bg-white/90 p-6 shadow-[0_8px_24px_-12px_rgba(121,80,47,0.14)]">
+    <figure className="max-w-[850px] rounded-[20px] border border-border bg-card p-4 shadow-md">
       <blockquote>
-        <p className="font-heading text-lg italic leading-relaxed text-[#5C3A21]">
+        <p className="font-heading text-base italic leading-relaxed text-foreground">
           “{TESTIMONIAL.quote}”
         </p>
       </blockquote>
-      <figcaption className="mt-4 flex items-center gap-3">
-        <span className="flex size-10 items-center justify-center rounded-full bg-[#F5E7D3] text-[#79502F]">
+      <figcaption className="mt-3 flex items-center gap-3">
+        <span className="flex size-9 items-center justify-center rounded-full bg-accent text-primary">
           <UserRound className="size-5" aria-hidden />
         </span>
         <span>
-          <span className="block text-sm font-semibold text-[#5C3A21]">
+          <span className="block text-sm font-semibold text-foreground">
             {TESTIMONIAL.name}
           </span>
-          <span className="block text-sm text-[#8A6B52]">
+          <span className="block text-sm text-muted-foreground">
             {TESTIMONIAL.role}
           </span>
         </span>
@@ -79,17 +79,17 @@ function TestimonialCard(): JSX.Element {
 
 function FeatureHighlights(): JSX.Element {
   return (
-    <ul className="flex max-w-[850px] flex-col gap-4 sm:flex-row sm:gap-5">
+    <ul className="flex max-w-[850px] flex-col gap-3 sm:flex-row sm:gap-4">
       {FEATURES.map(({ icon: Icon, label }, i) => (
         <li key={label} className="flex flex-1 items-start gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#F8DCA8] text-[#79502F]">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
             <Icon className="size-5" aria-hidden />
           </span>
-          <span className="text-sm font-medium leading-snug text-[#5C3A21]">
+          <span className="text-sm font-medium leading-snug text-foreground">
             {label}
           </span>
           {i < FEATURES.length - 1 && (
-            <span className="hidden w-px self-stretch bg-[#E8D8C4] sm:block" />
+            <span className="hidden w-px self-stretch bg-border sm:block" />
           )}
         </li>
       ))}
@@ -99,22 +99,22 @@ function FeatureHighlights(): JSX.Element {
 
 function HeroSection(): JSX.Element {
   return (
-    <section className="relative flex flex-col px-[6%] py-10 lg:py-12">
+    <section className="relative flex flex-col px-[6%] py-9 lg:py-11">
       <BackgroundBlobs />
 
       {/* Brand */}
       <BrandLogo className="relative z-10" />
 
       {/* Headline */}
-      <div className="relative z-10 mt-10 max-w-[620px]">
-        <h1 className="font-heading text-[44px] font-semibold leading-[1.1] text-[#5C3A21] lg:text-[56px]">
+      <div className="relative z-10 mt-8 max-w-[620px]">
+        <h1 className="font-heading text-[40px] font-semibold leading-[1.1] text-foreground lg:text-[48px]">
           Presisi buku kas,{' '}
-          <span className="italic text-[#C98A4B]">mudah dilakukan</span>
+          <span className="italic text-warning">mudah dilakukan</span>
         </h1>
       </div>
 
       {/* Gambar bakery */}
-      <div className="relative z-10 mt-8">
+      <div className="relative z-10 mt-7">
         <BakeryHeroImage />
       </div>
 
@@ -133,7 +133,7 @@ function HeroSection(): JSX.Element {
 
 function Login(): JSX.Element {
   return (
-    <div className="relative min-h-svh bg-[#FAF5EF] text-foreground">
+    <div className="relative min-h-svh overflow-hidden bg-background text-foreground">
       <div className="mx-auto grid min-h-svh max-w-[1440px] grid-cols-1 lg:grid-cols-[62%_38%]">
         {/* Hero — hidden di mobile */}
         <div className="hidden lg:block">
@@ -141,9 +141,9 @@ function Login(): JSX.Element {
         </div>
 
         {/* Form */}
-        <main className="relative flex flex-col justify-center bg-[#F7F1E9] px-5 py-8 lg:px-10">
+        <main className="relative flex flex-col justify-center bg-muted px-5 py-6 lg:px-10">
           {/* Brand compact untuk mobile */}
-          <div className="mb-6 lg:hidden">
+          <div className="mb-4 lg:hidden">
             <BrandLogo />
           </div>
 
@@ -151,14 +151,14 @@ function Login(): JSX.Element {
             <LoginForm />
           </div>
 
-          <footer className="mt-6 flex flex-col items-center gap-0.5 border-t border-[#E8D8C4] pt-4 text-center text-xs text-[#B8A48E]">
+          <footer className="mt-4 flex flex-col items-center gap-0.5 border-t border-border pt-3 text-center text-xs text-muted-foreground">
             <small>© {CURRENT_YEAR} Dapur Fiku. Hak cipta dilindungi.</small>
             <small className="inline-flex items-center gap-1">
               Dibuat dengan
               <Heart
                 role="img"
                 aria-label="cinta"
-                className="size-3.5 fill-red-500 text-red-500"
+                className="size-3.5 fill-destructive text-destructive"
               />
               oleh A26-CS073
             </small>

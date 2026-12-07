@@ -17,7 +17,7 @@ export function BrandLogo({ className, showWordmark = true }: BrandLogoProps) {
         className="size-11 rounded-full object-contain"
       />
       {showWordmark && (
-        <span className="text-base font-semibold tracking-tight text-[#5C3A21]">
+        <span className="text-base font-semibold tracking-tight text-foreground">
           Dapur Fiku
         </span>
       )}

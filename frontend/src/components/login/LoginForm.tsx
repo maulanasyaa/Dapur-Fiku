@@ -23,7 +23,7 @@ const loginSchema = z.object({
 type LoginValues = z.infer<typeof loginSchema>;
 
 const inputClass =
-  'h-[54px] pl-11 pr-12 rounded-[14px] border-[#E8D8C4] bg-white text-foreground placeholder:text-[#B8A48E] focus-visible:ring-ring focus-visible:ring-2 focus-visible:border-transparent transition';
+  'h-[54px] pl-11 pr-12 rounded-[14px] border-border bg-card text-foreground placeholder:text-muted-foreground focus-visible:ring-ring focus-visible:ring-2 focus-visible:border-transparent transition';
 
 export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
   const form = useForm<LoginValues>({
@@ -56,7 +56,7 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
 
   return (
     <div className={cn('flex flex-col', className)} {...props}>
-      <div className="w-full max-w-[500px] rounded-[28px] border border-[#EFE4D4] bg-white/95 p-8 shadow-[0_12px_40px_-12px_rgba(121,80,47,0.18)] sm:p-10">
+      <div className="w-full max-w-[500px] rounded-[28px] border border-border bg-card/95 p-6 shadow-lg sm:p-8">
         {/* Logo */}
         <div className="flex justify-center">
           <img
@@ -68,10 +68,10 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
 
         {/* Heading */}
         <div className="mt-5 text-center">
-          <h2 className="font-heading text-[38px] font-semibold leading-tight text-[#5C3A21]">
+          <h2 className="font-heading text-[38px] font-semibold leading-tight text-foreground">
             Masuk ke Dapur Fiku
           </h2>
-          <p className="mt-1 text-[16px] text-[#8A6B52]">
+          <p className="mt-1 text-[16px] text-muted-foreground">
             Lanjutkan kelola dapur Anda
           </p>
         </div>
@@ -84,12 +84,12 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
           <div className="space-y-1.5">
             <label
               htmlFor="email"
-              className="block text-sm font-medium text-[#5C3A21]"
+              className="block text-sm font-medium text-foreground"
             >
               Email
             </label>
             <div className="relative">
-              <Mail className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[#B8A48E]" />
+              <Mail className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 id="email"
                 type="email"
@@ -112,19 +112,19 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
             <div className="flex items-center justify-between">
               <label
                 htmlFor="password"
-                className="block text-sm font-medium text-[#5C3A21]"
+                className="block text-sm font-medium text-foreground"
               >
                 Password
               </label>
               <a
                 href="#"
-                className="text-sm font-medium text-[#79502F] underline-offset-2 hover:underline"
+                className="text-sm font-medium text-primary underline-offset-2 hover:underline"
               >
                 Lupa Password?
               </a>
             </div>
             <div className="relative">
-              <LockKeyhole className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[#B8A48E]" />
+              <LockKeyhole className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 id="password"
                 type={showPassword ? 'text' : 'password'}
@@ -137,7 +137,7 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
               <button
                 type="button"
                 onClick={() => setShowPassword((s) => !s)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8A6B52] hover:text-[#5C3A21]"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 aria-label={
                   showPassword ? 'Sembunyikan password' : 'Tampilkan password'
                 }
@@ -172,11 +172,11 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
             )}
           </Button>
 
-          <p className="text-center text-sm text-[#8A6B52]">
+          <p className="text-center text-sm text-muted-foreground">
             Belum punya akun?{' '}
             <Link
               to="/register"
-              className="font-medium text-[#79502F] underline underline-offset-2"
+              className="font-medium text-primary underline underline-offset-2"
             >
               Daftar
             </Link>
