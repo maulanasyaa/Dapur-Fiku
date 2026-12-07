@@ -16,3 +16,36 @@ export const createTransaction = async (
     next(error);
   }
 };
+
+export const listTransactions = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const query = req.validated?.query;
+    const result = await transactionServices.listTransactions(
+      req.user!.id,
+      query
+    );
+    return res.json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getTransaction = async (
+  req: Request<{ id: string }>,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const transaction = await transactionServices.getTransactionById(
+      req.user!.id,
+      req.params.id
+    );
+    return res.json(transaction);
+  } catch (error) {
+    next(error);
+  }
+};

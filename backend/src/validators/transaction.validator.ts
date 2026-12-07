@@ -1,5 +1,11 @@
 import { z } from 'zod';
 
+const TRANSACTION_TYPES = [
+  'penjualan',
+  'pembelian-bahan',
+  'pengeluaran',
+] as const;
+
 const MAX_NUMBER = 9_999_999_999.99; // batas kolom Decimal(12,2)
 
 const decimalNumber = (message: string) =>
@@ -79,4 +85,35 @@ export const createTransactionSchema = z.object({
     ],
     'Jenis transaksi tidak dikenal'
   ),
+});
+
+const positiveInt = (label: string, max: number) =>
+  z.coerce
+    .number(`${label} harus angka`)
+    .int(`${label} harus bilangan bulat`)
+    .positive(`${label} harus lebih dari 0`)
+    .max(max, `${label} maksimal ${max}`);
+
+const filterDate = z.iso.date('Tanggal harus berformat YYYY-MM-DD').optional();
+
+export const listTransactionsSchema = z.object({
+  query: z
+    .object({
+      page: positiveInt('page', 100_000).default(1),
+      limit: positiveInt('limit', 100).default(10),
+      startDate: filterDate,
+      endDate: filterDate,
+      // Boleh diulang (?type=a&type=b) karena filter di UI bisa pilih beberapa.
+      type: z
+        .preprocess(
+          (value) => (value === undefined ? value : [value].flat()),
+          z.array(z.enum(TRANSACTION_TYPES, 'Jenis transaksi tidak dikenal'))
+        )
+        .optional(),
+    })
+    .refine(
+      ({ startDate, endDate }) =>
+        !startDate || !endDate || startDate <= endDate,
+      { message: 'startDate tidak boleh melebihi endDate', path: ['startDate'] }
+    ),
 });

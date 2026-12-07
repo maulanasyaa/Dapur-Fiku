@@ -36,3 +36,11 @@ export interface ExpenseInput extends TransactionBaseInput {
 }
 
 export type TransactionInput = SaleInput | PurchaseInput | ExpenseInput;
+
+export interface ListTransactionsQuery {
+  page: number;
+  limit: number;
+  startDate?: string; // YYYY-MM-DD
+  endDate?: string; // YYYY-MM-DD
+  type?: TransactionInput['type'][];
+}

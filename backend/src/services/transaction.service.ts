@@ -2,6 +2,7 @@ import { Prisma, db } from '../config/db.js';
 import { ApiError } from '../utils/ApiError.js';
 import type {
   IngredientItemInput,
+  ListTransactionsQuery,
   PurchaseInput,
   TransactionInput,
 } from '../types/transaction.js';
@@ -183,4 +184,60 @@ export const createTransaction = async (
     }
     throw error;
   }
+};
+
+// ---------- Membaca riwayat ----------
+
+export const listTransactions = async (
+  userId: string,
+  { page, limit, startDate, endDate, type }: ListTransactionsQuery
+) => {
+  const where: Prisma.TransactionWhereInput = {
+    userId,
+    type: type && { in: type },
+    date: {
+      gte: startDate ? new Date(startDate) : undefined,
+      lte: endDate ? new Date(endDate) : undefined,
+    },
+  };
+
+  const [data, total] = await Promise.all([
+    db.transaction.findMany({
+      where,
+      // id sebagai penentu terakhir agar halaman tidak tumpang tindih.
+      orderBy: [{ date: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }],
+      skip: (page - 1) * limit,
+      take: limit,
+      select: {
+        id: true,
+        type: true,
+        date: true,
+        category: true,
+        description: true,
+        customerName: true,
+        paymentStatus: true,
+        totalAmount: true,
+        createdAt: true,
+        // Nama item dipakai sebagai label jika keterangan kosong.
+        items: { select: { itemName: true }, orderBy: { sortOrder: 'asc' } },
+      },
+    }),
+    db.transaction.count({ where }),
+  ]);
+
+  return {
+    data,
+    pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+  };
+};
+
+export const getTransactionById = async (userId: string, id: string) => {
+  // userId ikut di where: milik orang lain diperlakukan sama dengan tidak ada.
+  const transaction = await db.transaction.findFirst({
+    where: { id, userId },
+    omit: { requestId: true },
+    include: withItems,
+  });
+  if (!transaction) throw new ApiError(404, 'Transaksi tidak ditemukan');
+  return transaction;
 };
