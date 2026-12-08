@@ -1,15 +1,20 @@
+import { format } from 'date-fns';
 import { Plus, Trash2 } from 'lucide-react';
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { useIngredients } from '@/providers/IngredientsContext';
 
 import type { TransactionType } from '@/types/transaction';
 import {
+  createUid,
   newTransactionItem,
   type TransactionDraft,
   type TransactionItemDraft,
@@ -35,17 +40,23 @@ const rupiah = new Intl.NumberFormat('id-ID', {
   maximumFractionDigits: 0,
 });
 
+const MAX_ITEMS = 50; // sama dengan batas backend
+
 /** Validasi satu item — hasil per field. */
-function itemErrors(item: TransactionItemDraft) {
+function itemErrors(item: TransactionItemDraft, isPurchase: boolean) {
   const qty = Number(item.quantity);
   const price = Number(item.unitPrice);
+  // Pembelian: cukup pilih bahan; nama & satuan diisi backend.
+  const nameError = isPurchase
+    ? !item.ingredientId && 'Pilih bahan'
+    : !item.itemName.trim() && 'Nama wajib diisi';
   return {
-    name: item.itemName.trim() ? '' : 'Nama wajib diisi',
+    name: nameError || '',
     quantity:
       item.quantity.trim() !== '' && Number.isFinite(qty) && qty > 0
         ? ''
         : 'Jumlah harus lebih dari 0',
-    unit: item.unit.trim() ? '' : 'Satuan wajib diisi',
+    unit: isPurchase || item.unit.trim() ? '' : 'Satuan wajib diisi',
     unitPrice:
       item.unitPrice.trim() !== '' && Number.isFinite(price) && price >= 0
         ? ''
@@ -57,7 +68,7 @@ type FieldKey = 'name' | 'quantity' | 'unit' | 'unitPrice';
 
 export default function ManualPanel() {
   const [type, setType] = useState<TransactionType>('penjualan');
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => format(new Date(), 'yyyy-MM-dd'));
   const [category, setCategory] = useState('');
   const [description, setDescription] = useState('');
   const [customerName, setCustomerName] = useState('');
@@ -69,7 +80,25 @@ export default function ManualPanel() {
     Record<string, { category?: boolean } & Partial<Record<FieldKey, boolean>>>
   >({});
 
+  // Tetap sama saat dicoba ulang, agar backend tidak menyimpan dua kali.
+  const [requestId, setRequestId] = useState(createUid);
+  const [submitting, setSubmitting] = useState(false);
+
+  const {
+    ingredients,
+    isLoading: loadingIngredients,
+    error: ingredientsError,
+    refresh,
+  } = useIngredients();
+
+  // Muat ulang: daftar bahan bisa masih kosong jika baru saja login.
+  useEffect(() => {
+    refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const isSale = type === 'penjualan';
+  const isPurchase = type === 'pembelian-bahan';
 
   const total = useMemo(
     () =>
@@ -81,12 +110,12 @@ export default function ManualPanel() {
   );
 
   const itemErrorMap = useMemo(
-    () => new Map(items.map((i) => [i.key, itemErrors(i)])),
-    [items]
+    () => new Map(items.map((i) => [i.key, itemErrors(i, isPurchase)])),
+    [items, isPurchase]
   );
 
   const itemsValid = items.every((i) => {
-    const e = itemErrors(i);
+    const e = itemErrors(i, isPurchase);
     return !e.name && !e.quantity && !e.unit && !e.unitPrice;
   });
 
@@ -125,13 +154,14 @@ export default function ManualPanel() {
     return {
       type,
       date,
-      category: isSale ? category : category || type,
+      category: category.trim() || type,
       description: description.trim() || undefined,
       customerName: isSale && customerName.trim() ? customerName.trim() : undefined,
       paymentStatus: isSale ? paymentStatus : undefined,
       source: 'manual',
       items: items.map((i) => ({
         key: i.key,
+        ingredientId: i.ingredientId,
         itemName: i.itemName.trim(),
         quantity: i.quantity,
         unit: i.unit.trim(),
@@ -140,7 +170,7 @@ export default function ManualPanel() {
     };
   }
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const draft = buildDraft();
     if (!draft) {
@@ -148,17 +178,35 @@ export default function ManualPanel() {
       toast.error('Lengkapi data transaksi');
       return;
     }
-    // TODO: kirim `draft` ke API (endpoint /api/v1/transactions)
-    console.log('TransactionDraft:', draft);
-    toast.success('Transaksi disimpan');
-    // reset form, jaga date hari ini
-    setType('penjualan');
-    setCategory('');
-    setDescription('');
-    setCustomerName('');
-    setPaymentStatus('lunas');
-    setItems([newTransactionItem()]);
-    setTouched({});
+    setSubmitting(true);
+    try {
+      await api.post('/transactions', {
+        ...draft,
+        requestId,
+        items: draft.items.map((i) => ({
+          ...i,
+          quantity: Number(i.quantity),
+          unitPrice: Number(i.unitPrice),
+        })),
+      });
+      toast.success('Transaksi disimpan');
+      // reset form, jaga date hari ini
+      setType('penjualan');
+      setCategory('');
+      setDescription('');
+      setCustomerName('');
+      setPaymentStatus('lunas');
+      setItems([newTransactionItem()]);
+      setTouched({});
+      setRequestId(createUid());
+    } catch (error) {
+      // Isian dibiarkan agar bisa langsung dicoba lagi.
+      toast.error(
+        error instanceof Error ? error.message : 'Gagal menyimpan transaksi'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   function renderItemError(key: string, field: FieldKey, errorId: string) {
@@ -232,6 +280,7 @@ export default function ManualPanel() {
               <Input
                 id="tx-category"
                 value={category}
+                maxLength={50}
                 placeholder={isSale ? 'Mis. Kue' : 'Mis. Bahan pokok'}
                 aria-invalid={touched.header?.category && isSale && !category.trim()}
                 aria-describedby={
@@ -261,6 +310,7 @@ export default function ManualPanel() {
                 <Input
                   id="tx-customer"
                   value={customerName}
+                  maxLength={100}
                   placeholder="Opsional"
                   onChange={(e) => setCustomerName(e.target.value)}
                   className="bg-card"
@@ -288,6 +338,7 @@ export default function ManualPanel() {
             <Input
               id="tx-desc"
               value={description}
+              maxLength={500}
               placeholder="Opsional"
               onChange={(e) => setDescription(e.target.value)}
               className="bg-card"
@@ -299,9 +350,21 @@ export default function ManualPanel() {
       {/* Items */}
       <Card className="gap-0 rounded-2xl border-0 py-0 shadow-sm">
         <CardContent className="space-y-4 p-5">
+          {isPurchase && !loadingIngredients && ingredients.length === 0 && (
+            <p role="alert" className="text-sm text-muted-foreground">
+              {ingredientsError ?? 'Belum ada bahan baku.'}{' '}
+              <Link to="/ingredient-stock" className="text-primary underline">
+                Buka Bahan Baku &amp; Stok
+              </Link>
+            </p>
+          )}
+
           {items.map((item, idx) => {
             const errs = itemErrorMap.get(item.key)!;
             const touchedItem = touched[item.key] ?? {};
+            const ingredient = ingredients.find(
+              (i) => i.id === item.ingredientId
+            );
             return (
               <fieldset
                 key={item.key}
@@ -313,18 +376,45 @@ export default function ManualPanel() {
                   <Label htmlFor={`name-${item.key}`}>
                     {TYPE_ITEM_LABEL[type]}
                   </Label>
-                  <Input
-                    id={`name-${item.key}`}
-                    value={item.itemName}
-                    placeholder={isSale ? 'Chiffon Pandan' : 'Tepung terigu'}
-                    aria-invalid={touchedItem.name && !!errs.name}
-                    aria-describedby={
-                      touchedItem.name && errs.name ? `name-err-${item.key}` : undefined
-                    }
-                    onChange={(e) => updateItem(item.key, { itemName: e.target.value })}
-                    onBlur={() => markTouched(item.key, 'name')}
-                    className={cn('bg-card', touchedItem.name && errs.name && 'border-destructive')}
-                  />
+                  {isPurchase ? (
+                    <select
+                      id={`name-${item.key}`}
+                      value={item.ingredientId ?? ''}
+                      aria-invalid={touchedItem.name && !!errs.name}
+                      aria-describedby={
+                        touchedItem.name && errs.name ? `name-err-${item.key}` : undefined
+                      }
+                      onChange={(e) => updateItem(item.key, { ingredientId: e.target.value })}
+                      onBlur={() => markTouched(item.key, 'name')}
+                      className={cn(
+                        'h-10 w-full rounded-md border border-input bg-card px-3 text-sm',
+                        touchedItem.name && errs.name && 'border-destructive'
+                      )}
+                    >
+                      <option value="">
+                        {loadingIngredients ? 'Memuat bahan...' : 'Pilih bahan'}
+                      </option>
+                      {ingredients.map((i) => (
+                        <option key={i.id} value={i.id}>
+                          {i.name}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <Input
+                      id={`name-${item.key}`}
+                      value={item.itemName}
+                      maxLength={100}
+                      placeholder={isSale ? 'Chiffon Pandan' : 'Tepung terigu'}
+                      aria-invalid={touchedItem.name && !!errs.name}
+                      aria-describedby={
+                        touchedItem.name && errs.name ? `name-err-${item.key}` : undefined
+                      }
+                      onChange={(e) => updateItem(item.key, { itemName: e.target.value })}
+                      onBlur={() => markTouched(item.key, 'name')}
+                      className={cn('bg-card', touchedItem.name && errs.name && 'border-destructive')}
+                    />
+                  )}
                   {renderItemError(item.key, 'name', `name-err-${item.key}`)}
                 </div>
 
@@ -333,8 +423,9 @@ export default function ManualPanel() {
                   <Input
                     id={`qty-${item.key}`}
                     type="number"
-                    inputMode="numeric"
-                    min={1}
+                    inputMode="decimal"
+                    min="0.01"
+                    step="0.01"
                     value={item.quantity}
                     aria-invalid={touchedItem.quantity && !!errs.quantity}
                     aria-describedby={
@@ -351,8 +442,10 @@ export default function ManualPanel() {
                   <Label htmlFor={`unit-${item.key}`}>Satuan</Label>
                   <Input
                     id={`unit-${item.key}`}
-                    value={item.unit}
-                    placeholder="mis. pcs, kg"
+                    value={isPurchase ? (ingredient?.unit ?? '') : item.unit}
+                    readOnly={isPurchase}
+                    maxLength={20}
+                    placeholder={isPurchase ? 'Otomatis' : 'mis. pcs, kg'}
                     aria-invalid={touchedItem.unit && !!errs.unit}
                     aria-describedby={
                       touchedItem.unit && errs.unit ? `unit-err-${item.key}` : undefined
@@ -369,8 +462,9 @@ export default function ManualPanel() {
                   <Input
                     id={`price-${item.key}`}
                     type="number"
-                    inputMode="numeric"
+                    inputMode="decimal"
                     min={0}
+                    step="0.01"
                     placeholder="85000"
                     value={item.unitPrice}
                     aria-invalid={touchedItem.unitPrice && !!errs.unitPrice}
@@ -406,6 +500,7 @@ export default function ManualPanel() {
             type="button"
             variant="outline"
             onClick={() => setItems((p) => [...p, newTransactionItem()])}
+            disabled={items.length >= MAX_ITEMS}
             className="w-full rounded-full"
           >
             <Plus />
@@ -426,10 +521,10 @@ export default function ManualPanel() {
       <Button
         type="submit"
         size="lg"
-        disabled={!valid}
+        disabled={!valid || submitting}
         className="h-14 w-full rounded-full text-base font-semibold lg:ml-auto lg:flex lg:w-64"
       >
-        Simpan transaksi
+        {submitting ? 'Menyimpan...' : 'Simpan transaksi'}
       </Button>
     </form>
   );
