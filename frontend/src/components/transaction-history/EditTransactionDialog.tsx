@@ -67,7 +67,7 @@ export function EditTransactionDialog({
           date: transaction.date.slice(0, 10),
           description: transaction.description,
           amount: transaction.amount,
-          status: transaction.status,
+          status: transaction.status ?? 'lunas',
         }
       : undefined,
   });
@@ -80,7 +80,7 @@ export function EditTransactionDialog({
         date: transaction.date.slice(0, 10),
         description: transaction.description,
         amount: transaction.amount,
-        status: transaction.status,
+        status: transaction.status ?? 'lunas',
       });
     }
   }, [open, transaction, reset]);

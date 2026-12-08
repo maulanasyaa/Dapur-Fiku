@@ -1,14 +1,12 @@
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { Calendar as CalendarIcon, LayoutGrid } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { DateRange } from 'react-day-picker';
 import { toast } from 'sonner';
 
 import AppSidebar from '@/components/sidebar/AppSidebar';
 import { useAppPreferences } from '@/providers/app-preferences';
-import { DeleteTransactionDialog } from '@/components/transaction-history/DeleteTransactionDialog';
-import { EditTransactionDialog } from '@/components/transaction-history/EditTransactionDialog';
 import {
   TransactionDetailDialog,
   type TransactionDetailData,
@@ -19,7 +17,11 @@ import {
   PopoverComponent,
 } from '@/components/transaction-history/TransactionFilters';
 import { TransactionHistoryList } from '@/components/transaction-history/TransactionHistoryList';
-import { useTransactionHistory } from '@/hooks/useTransactionHistory';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  fetchTransactionDetail,
+  useTransactionHistory,
+} from '@/hooks/useTransactionHistory';
 import type { Transaction } from '@/types/transaction';
 
 interface TransactionHistoryProps {
@@ -44,17 +46,8 @@ const CATEGORY_LABELS: Record<string, { label: string; className: string }> = {
   },
 };
 
-/** Konversi `TransactionDetailData` kembali ke `Transaction` flat (untuk edit/hapus). */
-function dbToFlat(detail: TransactionDetailData): Transaction {
-  return {
-    id: detail.id,
-    date: detail.date,
-    type: detail.type,
-    description: detail.description ?? '',
-    amount: detail.totalAmount ?? 0,
-    status: detail.paymentStatus,
-  };
-}
+// Backend belum punya endpoint edit/hapus.
+const showUnavailable = () => toast.info('Fitur belum tersedia');
 
 function TransactionHistory() {
   // Subscribe ke preferensi agar format uang/tanggal re-render saat berubah.
@@ -66,8 +59,7 @@ function TransactionHistory() {
   const [selectedTransaction, setSelectedTransaction] =
     useState<TransactionDetailData | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
-  const [editTarget, setEditTarget] = useState<Transaction | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<Transaction | null>(null);
+  const latestDetailId = useRef('');
 
   const dateTriggerName =
     dateRange?.from && dateRange.to
@@ -87,51 +79,21 @@ function TransactionHistory() {
   const historyProps: TransactionHistoryProps = { dateRange, categories };
   const history = useTransactionHistory(historyProps);
 
-  const openTransactionDetail = (transaction: Transaction) => {
-    setSelectedTransaction({
-      id: transaction.id,
-      userId: 'current-user',
-      type: transaction.type,
-      date: transaction.date.slice(0, 10),
-      category: transaction.type,
-      description: transaction.description,
-      customerName: transaction.description.startsWith('Pelanggan: ')
-        ? transaction.description.replace('Pelanggan: ', '')
-        : null,
-      paymentStatus: transaction.status,
-      source: 'manual',
-      createdAt: transaction.date,
-      updatedAt: transaction.date,
-      totalAmount: transaction.amount,
-      items: [],
-    });
+  const openTransactionDetail = async ({ id }: Transaction) => {
+    latestDetailId.current = id;
+    setSelectedTransaction(null); // dialog menampilkan skeleton
     setDetailOpen(true);
-  };
-
-  const handleEdit = (transaction: Transaction) => {
-    setDetailOpen(false);
-    setEditTarget(transaction);
-  };
-
-  const handleDeleteRequest = (transaction: Transaction) => {
-    setDetailOpen(false);
-    setDeleteTarget(transaction);
-  };
-
-  const handleSaveEdit = (updated: Transaction) => {
-    history.updateTransaction(updated);
-    setEditTarget(null);
-    toast.success('Transaksi diperbarui', {
-      description: `Perubahan pada "${updated.description}" sudah disimpan.`,
-    });
-  };
-
-  const handleConfirmDelete = (transaction: Transaction) => {
-    history.deleteTransaction(transaction.id);
-    setDeleteTarget(null);
-    toast.success('Transaksi dihapus', {
-      description: `"${transaction.description}" sudah dihapus.`,
-    });
+    try {
+      const detail = await fetchTransactionDetail(id);
+      // Abaikan jika pengguna sudah membuka transaksi lain.
+      if (latestDetailId.current === id) setSelectedTransaction(detail);
+    } catch (error) {
+      if (latestDetailId.current !== id) return;
+      setDetailOpen(false);
+      toast.error(
+        error instanceof Error ? error.message : 'Gagal memuat detail'
+      );
+    }
   };
 
   return (
@@ -175,34 +137,31 @@ function TransactionHistory() {
           </div>
         </header>
 
-        <TransactionHistoryList
-          {...history}
-          onSelect={openTransactionDetail}
-          onEdit={handleEdit}
-          onDelete={handleDeleteRequest}
-        />
+        {history.isLoading ? (
+          <Skeleton className="h-96 w-full rounded-2xl" />
+        ) : history.error ? (
+          <p
+            role="alert"
+            className="rounded-lg border border-expense/30 bg-expense/10 p-4 text-sm text-expense"
+          >
+            {history.error}
+          </p>
+        ) : (
+          <TransactionHistoryList
+            {...history}
+            onSelect={openTransactionDetail}
+            onEdit={showUnavailable}
+            onDelete={showUnavailable}
+          />
+        )}
       </div>
 
       <TransactionDetailDialog
         open={detailOpen}
         onOpenChange={setDetailOpen}
         transaction={selectedTransaction}
-        onEdit={(detail) => handleEdit(dbToFlat(detail))}
-        onDelete={(detail) => handleDeleteRequest(dbToFlat(detail))}
-      />
-
-      <EditTransactionDialog
-        open={editTarget !== null}
-        onOpenChange={(open) => !open && setEditTarget(null)}
-        transaction={editTarget}
-        onSave={handleSaveEdit}
-      />
-
-      <DeleteTransactionDialog
-        open={deleteTarget !== null}
-        onOpenChange={(open) => !open && setDeleteTarget(null)}
-        transaction={deleteTarget}
-        onConfirm={handleConfirmDelete}
+        onEdit={showUnavailable}
+        onDelete={showUnavailable}
       />
     </AppSidebar>
   );

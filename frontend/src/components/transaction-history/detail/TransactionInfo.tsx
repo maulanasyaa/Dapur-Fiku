@@ -59,7 +59,8 @@ export function TransactionInfo({
 }: {
   transaction: TransactionDetailData;
 }) {
-  const status = STATUS_CONFIG[transaction.paymentStatus];
+  const status =
+    transaction.paymentStatus && STATUS_CONFIG[transaction.paymentStatus];
 
   return (
     <dl className="flex flex-col divide-y-0 border-t pt-3">
@@ -77,9 +78,11 @@ export function TransactionInfo({
           {transaction.source}
         </Pill>
       </DetailRow>
-      <DetailRow icon={SquareCheck} label="Status Pembayaran">
-        <Pill className={status.badge}>{status.label}</Pill>
-      </DetailRow>
+      {status && (
+        <DetailRow icon={SquareCheck} label="Status Pembayaran">
+          <Pill className={status.badge}>{status.label}</Pill>
+        </DetailRow>
+      )}
       <DetailRow icon={Tag} label="Kategori">
         <span className="capitalize">
           {transaction.category.replace(/-/g, ' ')}

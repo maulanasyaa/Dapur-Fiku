@@ -12,17 +12,20 @@ export type PaymentStatus = 'lunas' | 'menunggu';
 export interface Transaction {
   id: string;
   date: string;
+  /** Jam transaksi diambil dari sini; `date` hanya tanggal. */
+  createdAt: string;
   type: TransactionType;
   description: string;
   amount: number;
-  status: PaymentStatus;
+  /** null jika bukan penjualan */
+  status: PaymentStatus | null;
 }
 
 /** Satu item dalam sebuah transaksi. */
 export interface TransactionItem {
   id: string;
   transactionId: string;
-  ingredientId: string;
+  ingredientId: string | null;
   itemName: string;
   quantity: number;
   unit: string;
@@ -39,7 +42,7 @@ export interface TransactionDetailData {
   category: string;
   description: string | null;
   customerName: string | null;
-  paymentStatus: PaymentStatus;
+  paymentStatus: PaymentStatus | null;
   source: string;
   /** TIMESTAMPTZ (ISO 8601). Jam transaksi diambil dari sini. */
   createdAt: string;

@@ -1,3 +1,4 @@
+import { parseISO } from 'date-fns';
 import { Pencil, Trash2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -51,9 +52,9 @@ export function TransactionTable({
           </TableRow>
         ) : (
           transactions.map((trx) => {
-            const date = new Date(trx.date);
+            const date = parseISO(trx.date);
             const type = TYPE_CONFIG[trx.type];
-            const status = STATUS_CONFIG[trx.status];
+            const status = trx.status && STATUS_CONFIG[trx.status];
             const TypeIcon = type.icon;
 
             return (
@@ -74,7 +75,7 @@ export function TransactionTable({
                     {formatListDate(date)}
                   </div>
                   <div className="text-sm leading-tight text-muted-foreground">
-                    {formatListTime(date)}
+                    {formatListTime(new Date(trx.createdAt))}
                   </div>
                 </TableCell>
                 <TableCell>
@@ -100,14 +101,18 @@ export function TransactionTable({
                   {type.sign} {formatRupiah(trx.amount)}
                 </TableCell>
                 <TableCell className="text-center">
-                  <span
-                    className={cn(
-                      'inline-flex items-center rounded-full px-4 py-1.5 text-sm font-medium',
-                      status.badge
-                    )}
-                  >
-                    {status.label}
-                  </span>
+                  {status ? (
+                    <span
+                      className={cn(
+                        'inline-flex items-center rounded-full px-4 py-1.5 text-sm font-medium',
+                        status.badge
+                      )}
+                    >
+                      {status.label}
+                    </span>
+                  ) : (
+                    '—'
+                  )}
                 </TableCell>
                 <TableCell className="pr-6">
                   <div className="flex items-center justify-center gap-2">
