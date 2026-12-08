@@ -96,7 +96,11 @@ export function useTransactionHistory({
   const onPageChange = (nextPage: number) =>
     setPagination({ filterKey, page: nextPage });
 
-  const requestKey = `${filterKey}|${page}`;
+  // Naik setiap kali daftar perlu diambil ulang (mis. setelah edit).
+  const [version, setVersion] = useState(0);
+  const reload = () => setVersion((v) => v + 1);
+
+  const requestKey = `${filterKey}|${page}|${version}`;
   const [result, setResult] = useState({
     requestKey: '',
     transactions: [] as Transaction[],
@@ -151,5 +155,6 @@ export function useTransactionHistory({
     page,
     pageSize: PAGE_SIZE,
     onPageChange,
+    reload,
   };
 }

@@ -12,7 +12,10 @@ import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { useIngredients } from '@/providers/IngredientsContext';
 
-import type { TransactionType } from '@/types/transaction';
+import type {
+  TransactionDetailData,
+  TransactionType,
+} from '@/types/transaction';
 import {
   createUid,
   newTransactionItem,
@@ -66,14 +69,49 @@ function itemErrors(item: TransactionItemDraft, isPurchase: boolean) {
 
 type FieldKey = 'name' | 'quantity' | 'unit' | 'unitPrice';
 
-export default function ManualPanel() {
-  const [type, setType] = useState<TransactionType>('penjualan');
-  const [date, setDate] = useState(() => format(new Date(), 'yyyy-MM-dd'));
-  const [category, setCategory] = useState('');
-  const [description, setDescription] = useState('');
-  const [customerName, setCustomerName] = useState('');
-  const [paymentStatus, setPaymentStatus] = useState<'lunas' | 'menunggu'>('lunas');
-  const [items, setItems] = useState<TransactionItemDraft[]>([newTransactionItem()]);
+/** Isi form dari transaksi tersimpan (mode edit). */
+function toItemDrafts(
+  transaction: TransactionDetailData
+): TransactionItemDraft[] {
+  return transaction.items.map((item) => ({
+    ...newTransactionItem(),
+    ingredientId: item.ingredientId ?? undefined,
+    itemName: item.itemName,
+    quantity: String(item.quantity),
+    unit: item.unit,
+    unitPrice: String(item.unitPrice),
+  }));
+}
+
+interface ManualPanelProps {
+  /** Diisi untuk mengubah transaksi; kosong untuk mencatat baru. */
+  transaction?: TransactionDetailData;
+  onSaved?: () => void;
+}
+
+export default function ManualPanel({
+  transaction,
+  onSaved,
+}: ManualPanelProps) {
+  const [type, setType] = useState<TransactionType>(
+    transaction?.type ?? 'penjualan'
+  );
+  const [date, setDate] = useState(
+    () => transaction?.date ?? format(new Date(), 'yyyy-MM-dd')
+  );
+  const [category, setCategory] = useState(transaction?.category ?? '');
+  const [description, setDescription] = useState(
+    transaction?.description ?? ''
+  );
+  const [customerName, setCustomerName] = useState(
+    transaction?.customerName ?? ''
+  );
+  const [paymentStatus, setPaymentStatus] = useState<'lunas' | 'menunggu'>(
+    transaction?.paymentStatus ?? 'lunas'
+  );
+  const [items, setItems] = useState<TransactionItemDraft[]>(() =>
+    transaction ? toItemDrafts(transaction) : [newTransactionItem()]
+  );
 
   // Field yang sudah disentuh (blur) → baru tampilkan error-nya
   const [touched, setTouched] = useState<
@@ -178,17 +216,26 @@ export default function ManualPanel() {
       toast.error('Lengkapi data transaksi');
       return;
     }
+    const body = {
+      ...draft,
+      items: draft.items.map((i) => ({
+        ...i,
+        quantity: Number(i.quantity),
+        unitPrice: Number(i.unitPrice),
+      })),
+    };
     setSubmitting(true);
     try {
-      await api.post('/transactions', {
-        ...draft,
-        requestId,
-        items: draft.items.map((i) => ({
-          ...i,
-          quantity: Number(i.quantity),
-          unitPrice: Number(i.unitPrice),
-        })),
-      });
+      if (transaction) {
+        await api.put(`/transactions/${transaction.id}`, {
+          ...body,
+          updatedAt: transaction.updatedAt,
+        });
+        toast.success('Perubahan disimpan');
+        onSaved?.();
+        return;
+      }
+      await api.post('/transactions', { ...body, requestId });
       toast.success('Transaksi disimpan');
       // reset form, jaga date hari ini
       setType('penjualan');
@@ -240,12 +287,14 @@ export default function ManualPanel() {
                     key={opt.value}
                     type="button"
                     aria-pressed={active}
+                    // Jenis tidak bisa diubah saat edit.
+                    disabled={!!transaction && !active}
                     onClick={() => setType(opt.value)}
                     className={cn(
                       'rounded-xl border p-3 text-left transition-colors',
                       active
                         ? 'border-primary bg-accent'
-                        : 'hover:bg-accent'
+                        : 'hover:bg-accent disabled:pointer-events-none disabled:opacity-50'
                     )}
                   >
                     <span className="block text-sm font-semibold">
@@ -524,7 +573,11 @@ export default function ManualPanel() {
         disabled={!valid || submitting}
         className="h-14 w-full rounded-full text-base font-semibold lg:ml-auto lg:flex lg:w-64"
       >
-        {submitting ? 'Menyimpan...' : 'Simpan transaksi'}
+        {submitting
+          ? 'Menyimpan...'
+          : transaction
+            ? 'Simpan perubahan'
+            : 'Simpan transaksi'}
       </Button>
     </form>
   );

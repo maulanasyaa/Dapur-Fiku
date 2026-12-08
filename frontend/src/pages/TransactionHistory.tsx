@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 
 import AppSidebar from '@/components/sidebar/AppSidebar';
 import { useAppPreferences } from '@/providers/app-preferences';
+import { EditTransactionDialog } from '@/components/transaction-history/EditTransactionDialog';
 import {
   TransactionDetailDialog,
   type TransactionDetailData,
@@ -46,7 +47,7 @@ const CATEGORY_LABELS: Record<string, { label: string; className: string }> = {
   },
 };
 
-// Backend belum punya endpoint edit/hapus.
+// Backend belum punya endpoint hapus.
 const showUnavailable = () => toast.info('Fitur belum tersedia');
 
 function TransactionHistory() {
@@ -60,6 +61,9 @@ function TransactionHistory() {
     useState<TransactionDetailData | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const latestDetailId = useRef('');
+  const [editTarget, setEditTarget] = useState<TransactionDetailData | null>(
+    null
+  );
 
   const dateTriggerName =
     dateRange?.from && dateRange.to
@@ -94,6 +98,24 @@ function TransactionHistory() {
         error instanceof Error ? error.message : 'Gagal memuat detail'
       );
     }
+  };
+
+  // Selalu ambil data terbaru agar `updatedAt` yang dikirim tidak usang.
+  const openEdit = async ({ id }: { id: string }) => {
+    try {
+      const detail = await fetchTransactionDetail(id);
+      setDetailOpen(false);
+      setEditTarget(detail);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : 'Gagal memuat transaksi'
+      );
+    }
+  };
+
+  const handleEditSaved = () => {
+    setEditTarget(null);
+    history.reload();
   };
 
   return (
@@ -150,7 +172,7 @@ function TransactionHistory() {
           <TransactionHistoryList
             {...history}
             onSelect={openTransactionDetail}
-            onEdit={showUnavailable}
+            onEdit={openEdit}
             onDelete={showUnavailable}
           />
         )}
@@ -160,8 +182,14 @@ function TransactionHistory() {
         open={detailOpen}
         onOpenChange={setDetailOpen}
         transaction={selectedTransaction}
-        onEdit={showUnavailable}
+        onEdit={openEdit}
         onDelete={showUnavailable}
+      />
+
+      <EditTransactionDialog
+        transaction={editTarget}
+        onClose={() => setEditTarget(null)}
+        onSaved={handleEditSaved}
       />
     </AppSidebar>
   );

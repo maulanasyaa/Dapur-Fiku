@@ -17,6 +17,23 @@ export const createTransaction = async (
   }
 };
 
+export const updateTransaction = async (
+  req: Request<{ id: string }>,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const transaction = await transactionServices.updateTransaction(
+      req.user!.id,
+      req.params.id,
+      req.validated?.body
+    );
+    return res.json(transaction);
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const listTransactions = async (
   req: Request,
   res: Response,
