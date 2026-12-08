@@ -34,6 +34,22 @@ export const updateTransaction = async (
   }
 };
 
+export const deleteTransaction = async (
+  req: Request<{ id: string }>,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const deleted = await transactionServices.deleteTransaction(
+      req.user!.id,
+      req.params.id
+    );
+    return res.json(deleted);
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const listTransactions = async (
   req: Request,
   res: Response,

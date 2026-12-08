@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   createTransaction,
+  deleteTransaction,
   getTransaction,
   listTransactions,
   updateTransaction,
@@ -18,5 +19,6 @@ router.get('/', validate(listTransactionsSchema), listTransactions);
 router.get('/:id', getTransaction);
 router.post('/', validate(createTransactionSchema), createTransaction);
 router.put('/:id', validate(updateTransactionSchema), updateTransaction);
+router.delete('/:id', deleteTransaction);
 
 export default router;

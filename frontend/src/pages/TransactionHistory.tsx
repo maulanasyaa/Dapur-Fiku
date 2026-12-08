@@ -7,6 +7,10 @@ import { toast } from 'sonner';
 
 import AppSidebar from '@/components/sidebar/AppSidebar';
 import { useAppPreferences } from '@/providers/app-preferences';
+import {
+  DeleteTransactionDialog,
+  type DeleteTarget,
+} from '@/components/transaction-history/DeleteTransactionDialog';
 import { EditTransactionDialog } from '@/components/transaction-history/EditTransactionDialog';
 import {
   TransactionDetailDialog,
@@ -23,6 +27,7 @@ import {
   fetchTransactionDetail,
   useTransactionHistory,
 } from '@/hooks/useTransactionHistory';
+import { api } from '@/lib/api';
 import type { Transaction } from '@/types/transaction';
 
 interface TransactionHistoryProps {
@@ -47,9 +52,6 @@ const CATEGORY_LABELS: Record<string, { label: string; className: string }> = {
   },
 };
 
-// Backend belum punya endpoint hapus.
-const showUnavailable = () => toast.info('Fitur belum tersedia');
-
 function TransactionHistory() {
   // Subscribe ke preferensi agar format uang/tanggal re-render saat berubah.
   useAppPreferences();
@@ -64,6 +66,7 @@ function TransactionHistory() {
   const [editTarget, setEditTarget] = useState<TransactionDetailData | null>(
     null
   );
+  const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
 
   const dateTriggerName =
     dateRange?.from && dateRange.to
@@ -116,6 +119,24 @@ function TransactionHistory() {
   const handleEditSaved = () => {
     setEditTarget(null);
     history.reload();
+  };
+
+  const openDelete = (target: DeleteTarget) => {
+    setDetailOpen(false);
+    setDeleteTarget(target);
+  };
+
+  // Error sengaja tidak ditangkap: dialog yang menampilkannya.
+  const handleDelete = async (id: string) => {
+    await api.delete(`/transactions/${id}`);
+    setDeleteTarget(null);
+    toast.success('Transaksi dihapus');
+    // Baris terakhir di halaman ini: mundur satu halaman.
+    if (history.transactions.length === 1 && history.page > 1) {
+      history.onPageChange(history.page - 1);
+    } else {
+      history.reload();
+    }
   };
 
   return (
@@ -173,7 +194,7 @@ function TransactionHistory() {
             {...history}
             onSelect={openTransactionDetail}
             onEdit={openEdit}
-            onDelete={showUnavailable}
+            onDelete={openDelete}
           />
         )}
       </div>
@@ -183,8 +204,18 @@ function TransactionHistory() {
         onOpenChange={setDetailOpen}
         transaction={selectedTransaction}
         onEdit={openEdit}
-        onDelete={showUnavailable}
+        onDelete={(detail) =>
+          openDelete({ ...detail, amount: detail.totalAmount ?? 0 })
+        }
       />
+
+      {deleteTarget && (
+        <DeleteTransactionDialog
+          transaction={deleteTarget}
+          onClose={() => setDeleteTarget(null)}
+          onConfirm={handleDelete}
+        />
+      )}
 
       <EditTransactionDialog
         transaction={editTarget}
