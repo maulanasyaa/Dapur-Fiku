@@ -75,14 +75,14 @@ export function TransactionItemList({
                   >
                     <Package className="size-3.5 lg:size-5" />
                   </span>
-                  <div className="min-w-0">
-                    <p className="font-medium break-words">{item.itemName}</p>
+                  <span className="min-w-0 font-medium break-words">
+                    {item.itemName}
                     {item.note ? (
-                      <p className="mt-0.5 text-xs font-normal text-muted-foreground">
+                      <span className="block text-xs font-normal text-muted-foreground">
                         {item.note}
-                      </p>
+                      </span>
                     ) : null}
-                  </div>
+                  </span>
                 </div>
                 <span className="text-center">
                   {formatQuantity(item.quantity)} {item.unit}
