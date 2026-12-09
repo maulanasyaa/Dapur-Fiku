@@ -70,41 +70,10 @@ export interface PaginationState {
 }
 
 /** Aksi yang bisa dipicu dari baris transaksi. */
-export interface TransactionActions {
+export interface TransactionCallbacks {
   onEdit?: (transaction: Transaction) => void;
   onDelete?: (transaction: Transaction) => void;
   onSelect?: (transaction: Transaction) => void;
-}
-
-/* ------------------------------------------------------------------ */
-/* Tipe mentah (raw) dari API/database — snake_case.                  */
-/* Dipakai saat menerima payload dari backend sebelum dikonversi.      */
-/* ------------------------------------------------------------------ */
-
-export interface TransactionItemRow {
-  id: string;
-  transaction_id: string;
-  ingredient_id: string;
-  item_name: string;
-  quantity: number | string; // NUMERIC bisa datang sebagai string
-  unit: string;
-  unit_price: number | string;
-}
-
-export interface TransactionRow {
-  id: string;
-  user_id: string;
-  type: TransactionType;
-  date: string;
-  category: string;
-  description: string | null;
-  customer_name: string | null;
-  payment_status: PaymentStatus;
-  source: string;
-  created_at: string;
-  updated_at: string;
-  total_amount?: number | string | null;
-  transaction_items?: TransactionItemRow[];
 }
 
 /** Props komponen detail transaksi (digunakan lintas komponen detail). */

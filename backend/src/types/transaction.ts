@@ -11,11 +11,15 @@ export interface IngredientItemInput {
   unitPrice: number;
 }
 
+export type TransactionSource = 'manual' | 'voice';
+
 interface TransactionBaseInput {
   requestId: string;
   date: string; // YYYY-MM-DD
   category: string;
   description?: string;
+  /** Asal input; default manual. */
+  source?: TransactionSource;
 }
 
 export interface SaleInput extends TransactionBaseInput {

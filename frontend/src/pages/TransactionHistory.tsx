@@ -28,12 +28,7 @@ import {
   useTransactionHistory,
 } from '@/hooks/useTransactionHistory';
 import { api } from '@/lib/api';
-import type { Transaction } from '@/types/transaction';
-
-interface TransactionHistoryProps {
-  dateRange?: DateRange;
-  categories: string[];
-}
+import type { Transaction, TransactionFilters } from '@/types/transaction';
 
 const CATEGORY_LABELS: Record<string, { label: string; className: string }> = {
   penjualan: {
@@ -83,7 +78,7 @@ function TransactionHistory() {
       ? activeCategory?.label
       : `${categories.length} Kategori`;
 
-  const historyProps: TransactionHistoryProps = { dateRange, categories };
+  const historyProps: TransactionFilters = { dateRange, categories };
   const history = useTransactionHistory(historyProps);
 
   const openTransactionDetail = async ({ id }: Transaction) => {

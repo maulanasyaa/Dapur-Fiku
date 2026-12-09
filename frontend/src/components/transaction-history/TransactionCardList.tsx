@@ -2,7 +2,7 @@ import { parseISO } from 'date-fns';
 import { ChevronRight } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
-import type { Transaction, TransactionActions } from '@/types/transaction';
+import type { Transaction, TransactionCallbacks } from '@/types/transaction';
 
 import { formatListDate, formatListTime, formatRupiah } from './formatters';
 import { TYPE_CONFIG } from './transactionConfig';
@@ -13,7 +13,7 @@ export function TransactionCardList({
   transactions,
   onSelect,
   className,
-}: Pick<TransactionActions, 'onSelect'> & {
+}: Pick<TransactionCallbacks, 'onSelect'> & {
   transactions: Transaction[];
   className?: string;
 }) {

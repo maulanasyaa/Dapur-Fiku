@@ -13,7 +13,6 @@ import type {
   TransactionDetailData,
   TransactionDetailDialogProps,
   TransactionDetailProps,
-  TransactionRow,
 } from '@/types/transaction';
 
 import { TransactionActions } from './detail/TransactionActions';
@@ -24,34 +23,6 @@ import { TransactionDetailSkeleton } from './detail/TransactionDetailSkeleton';
 import { TransactionSummary } from './detail/TransactionSummary';
 
 export type { TransactionDetailData, TransactionDetailProps, TransactionDetailDialogProps };
-
-// This module intentionally exports a data mapper alongside its UI components.
-// eslint-disable-next-line react-refresh/only-export-components
-export function mapTransactionDetail(row: TransactionRow): TransactionDetailData {
-  return {
-    id: row.id,
-    userId: row.user_id,
-    type: row.type,
-    date: row.date,
-    category: row.category,
-    description: row.description,
-    customerName: row.customer_name,
-    paymentStatus: row.payment_status,
-    source: row.source,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
-    totalAmount: row.total_amount == null ? null : Number(row.total_amount),
-    items: (row.transaction_items ?? []).map((item) => ({
-      id: item.id,
-      transactionId: item.transaction_id,
-      ingredientId: item.ingredient_id,
-      itemName: item.item_name,
-      quantity: Number(item.quantity),
-      unit: item.unit,
-      unitPrice: Number(item.unit_price),
-    })),
-  };
-}
 
 // detail: content (bisa dipakai langsung di halaman/route sendiri)
 // Mobile-first: satu kolom. lg: kiri = ringkasan + info, kanan = item.

@@ -54,6 +54,8 @@ const commonFields = {
   date: z.iso.date('Tanggal harus berformat YYYY-MM-DD'),
   category: text('Kategori', 50),
   description: z.string().trim().max(500, 'Maksimal 500 karakter').optional(),
+  // Asal input: manual / voice. Default manual agar klien lama tetap jalan.
+  source: z.enum(['manual', 'voice'], 'Sumber harus manual atau voice').default('manual'),
 };
 
 // Aturan isi transaksi sama untuk simpan baru dan edit; `extra` pembedanya.

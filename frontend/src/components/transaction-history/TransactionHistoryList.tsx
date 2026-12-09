@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import type {
   PaginationState,
   Transaction,
-  TransactionActions,
+  TransactionCallbacks,
 } from '@/types/transaction';
 
 import { TransactionCardList } from './TransactionCardList';
@@ -13,7 +13,7 @@ import { TransactionTable } from './TransactionTable';
 
 export interface TransactionHistoryListProps
   extends PaginationState,
-    TransactionActions {
+    TransactionCallbacks {
   transactions: Transaction[];
   className?: string;
 }

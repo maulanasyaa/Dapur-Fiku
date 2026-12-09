@@ -163,6 +163,7 @@ const saveTransaction = (userId: string, input: TransactionInput) =>
         requestId: input.requestId,
         type: input.type,
         ...toHeader(input),
+        source: input.source ?? 'manual',
         totalAmount: calculateTotal(items),
         items: {
           create: items.map((item, sortOrder) => ({ ...item, sortOrder })),
@@ -252,7 +253,8 @@ const correctStock = async (
   tx: Prisma.TransactionClient,
   saved: SavedTransaction,
   items: { ingredientId: string; itemName: string; quantity: number }[],
-  action: Correction
+  action: Correction,
+  date: string
 ) => {
   const { note, purpose, blocked } = CORRECTIONS[action];
   const diff = new Map<string, { name: string; delta: Prisma.Decimal }>();
@@ -285,7 +287,9 @@ const correctStock = async (
       if (!(error instanceof ApiError)) throw error;
       throw new ApiError(400, `Stok ${name} tidak mencukupi untuk ${purpose}`);
     }
-    await tx.stockMovement.create({ data: { ...movement, note } });
+    await tx.stockMovement.create({
+      data: { ...movement, note, date: new Date(date) },
+    });
   }
 
   // Dicek setelah baris bahan terkunci oleh perubahan di atas. Hitung fisik
@@ -342,7 +346,7 @@ export const updateTransaction = (
     if (input.type === 'pembelian-bahan') {
       await assertCorrectable(tx, saved, 'edit');
       items = await toPurchaseItems(tx, input.items);
-      await correctStock(tx, saved, items, 'edit');
+      await correctStock(tx, saved, items, 'edit', input.date);
     } else {
       items = input.items;
     }
@@ -400,7 +404,8 @@ export const deleteTransaction = (userId: string, id: string) =>
         items: saved.items.filter((item) => item.ingredientId),
       };
       await assertCorrectable(tx, remaining, 'hapus');
-      await correctStock(tx, remaining, [], 'hapus');
+      const date = saved.date.toISOString().slice(0, 10);
+      await correctStock(tx, remaining, [], 'hapus', date);
     }
     return { id };
   });
