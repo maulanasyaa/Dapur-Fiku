@@ -146,14 +146,26 @@ function TransactionHistory() {
     <AppSidebar>
       <div className="mx-auto w-full max-w-md px-4 py-4 sm:max-w-xl lg:max-w-6xl lg:px-8 lg:py-8">
         <header className="mb-4 flex flex-col lg:mb-8">
-          <h1 className="font-heading text-3xl font-semibold lg:text-5xl">
-            Riwayat Transaksi
-          </h1>
-          <p className="mt-1 text-muted-foreground">
-            Lihat semua transaksi Anda di sini
-          </p>
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+            <div>
+              <h1 className="font-heading text-3xl font-semibold lg:text-5xl">
+                Riwayat Transaksi
+              </h1>
+              <p className="mt-1 text-muted-foreground">
+                Lihat semua transaksi Anda di sini
+              </p>
+            </div>
 
-          <div className="flex flex-row gap-2">
+            <Button
+              type="button"
+              onClick={() => setSummaryOpen(true)}
+              className="w-fit bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              Ringkasan
+            </Button>
+          </div>
+
+          <div className="mt-3 flex flex-row gap-2">
             <PopoverComponent
               openPopover={openDate}
               setOpenPopover={setOpenDate}
@@ -180,16 +192,6 @@ function TransactionHistory() {
                 />
               }
             />
-
-            <Button
-              type="button"
-              onClick={() => {
-                setSummaryOpen(true);
-              }}
-              className="bg-primary text-primary-foreground hover:bg-primary/90"
-            >
-              Ringkasan
-            </Button>
           </div>
         </header>
 

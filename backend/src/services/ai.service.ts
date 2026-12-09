@@ -55,6 +55,42 @@ interface SummaryPeriod {
   endDate?: string;
 }
 
+interface SummaryMetrics {
+  sales: { amount: number; count: number };
+  purchases: { amount: number; count: number };
+  expenses: { amount: number; count: number };
+}
+
+const emptyMetrics = (): SummaryMetrics => ({
+  sales: { amount: 0, count: 0 },
+  purchases: { amount: 0, count: 0 },
+  expenses: { amount: 0, count: 0 },
+});
+
+// Angka finansial dihitung di sini (deterministik), bukan diambil dari AI.
+function computeMetrics(
+  transactions: {
+    type: string;
+    totalAmount: { toNumber(): number };
+  }[]
+): SummaryMetrics {
+  const metrics = emptyMetrics();
+  for (const transaction of transactions) {
+    const amount = transaction.totalAmount.toNumber();
+    if (transaction.type === 'penjualan') {
+      metrics.sales.amount += amount;
+      metrics.sales.count += 1;
+    } else if (transaction.type === 'pembelian-bahan') {
+      metrics.purchases.amount += amount;
+      metrics.purchases.count += 1;
+    } else if (transaction.type === 'pengeluaran') {
+      metrics.expenses.amount += amount;
+      metrics.expenses.count += 1;
+    }
+  }
+  return metrics;
+}
+
 // Ubah transaksi DB → entri yang dipahami AI /summary (per transaksi).
 // Item hanya disertakan bila transaksi berisi satu item, agar Jumlah transaksi
 // tidak menggelembung dan produk terlaris tetap akurat.
@@ -111,6 +147,7 @@ export const summarizeTransactions = async (
       model: null,
       fallback_reason: null,
       generated_at: new Date().toISOString(),
+      metrics: emptyMetrics(),
     };
   }
 
@@ -142,7 +179,9 @@ export const summarizeTransactions = async (
     if (!response.ok) {
       throw new ApiError(502, 'Layanan AI sedang bermasalah');
     }
-    return JSON.parse(raw) as Record<string, unknown>;
+    const ai = JSON.parse(raw) as Record<string, unknown>;
+    // Angka selalu dari backend, AI hanya narasi.
+    return { ...ai, metrics: computeMetrics(transactions) };
   } catch (error) {
     if (error instanceof ApiError) throw error;
     if (error instanceof Error && error.name === 'AbortError') {
