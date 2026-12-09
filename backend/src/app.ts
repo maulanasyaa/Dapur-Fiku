@@ -12,9 +12,9 @@ import routes from './routes/index.js';
 
 const app = express();
 
-// Saat production, Express berada di balik proxy (mis. Nginx).
-// Ini memberi tahu Express agar mempercayai header proxy untuk mendapatkan IP asli.
-if (env.NODE_ENV === 'production') app.set('trust proxy', 1);
+// Express berada di balik proxy (Nginx saat production; vite dev + Funnel
+// saat testing). Perlu dipercayai agar IP asli & rate-limit akurat.
+app.set('trust proxy', 1);
 
 // Definisikan token ':id' untuk logging (requestId dari middleware).
 morgan.token('id', (req: Request) => req.id ?? '');
