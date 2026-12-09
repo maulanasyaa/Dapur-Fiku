@@ -246,7 +246,7 @@ export function TanyaDialog({ open, onOpenChange }: TanyaDialogProps) {
 
           {!result && !loading && (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              Coba: "berapa hpp ayam goreng?" atau "resep nastar?"
+              Coba: "berapa hpp ayam goreng?" atau "resep ayam goreng?"
             </p>
           )}
         </div>

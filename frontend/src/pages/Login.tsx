@@ -21,9 +21,9 @@ const FEATURES: ReadonlyArray<{ icon: LucideIcon; label: string }> = [
 
 const TESTIMONIAL = {
   quote:
-    'Sejak menghitung HPP otomatis per gramatur, margin Chiffon Pandan kami naik dari 35% menjadi 58%.',
+    'Sejak menghitung HPP otomatis per porsi, margin menu utama kami naik dari 35% menjadi 58%.',
   name: 'Bu Ratna Hardjono',
-  role: 'Pendiri, Pandan & Co. Artisan Bakery',
+  role: 'Pendiri, Warung Nusantara',
 } as const;
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -33,7 +33,7 @@ function BakeryHeroImage(): JSX.Element {
     <figure className="relative w-full max-w-[850px] overflow-hidden rounded-[22px]">
       <img
         src={loginImage}
-        alt="Ruang kerja bakery artisanal dengan roti sourdough dan peralatan dapur"
+        alt="Dapur usaha kuliner dengan bahan segar dan peralatan masak"
         width={1200}
         height={800}
         fetchPriority="high"
@@ -113,7 +113,7 @@ function HeroSection(): JSX.Element {
         </h1>
       </div>
 
-      {/* Gambar bakery */}
+      {/* Gambar dapur */}
       <div className="relative z-10 mt-7">
         <BakeryHeroImage />
       </div>

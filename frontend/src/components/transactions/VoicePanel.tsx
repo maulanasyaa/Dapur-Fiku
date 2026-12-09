@@ -19,7 +19,7 @@ import type { ExtractResult } from './transactions-form';
 
 const EXAMPLES = [
   'Saya beli ayam 5 kg, harga per kg Rp50.000',
-  'Jual 12 box Nastar, satu boxnya Rp120.000, bayar transfer',
+  'Jual 20 pcs Ayam Goreng, satu pcsnya Rp10.000, bayar transfer',
   'Bayar listrik bulan ini Rp350.000',
 ];
 

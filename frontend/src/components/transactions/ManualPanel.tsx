@@ -25,7 +25,7 @@ import {
 
 /** Label item dinamis mengikuti jenis transaksi. */
 const TYPE_ITEM_LABEL: Record<TransactionType, string> = {
-  penjualan: 'Nama produk / kue',
+  penjualan: 'Nama produk',
   'pembelian-bahan': 'Nama bahan',
   pengeluaran: 'Keterangan pengeluaran',
 };
@@ -376,7 +376,7 @@ export default function ManualPanel({
                 id="tx-category"
                 value={category}
                 maxLength={50}
-                placeholder={isSale ? 'Mis. Kue' : 'Mis. Bahan pokok'}
+                placeholder={isSale ? 'Mis. Makanan' : 'Mis. Bahan baku'}
                 aria-invalid={touched.header?.category && isSale && !category.trim()}
                 aria-describedby={
                   touched.header?.category && isSale && !category.trim()
@@ -500,7 +500,7 @@ export default function ManualPanel({
                       id={`name-${item.key}`}
                       value={item.itemName}
                       maxLength={100}
-                      placeholder={isSale ? 'Chiffon Pandan' : 'Tepung terigu'}
+                      placeholder={isSale ? 'Contoh: Ayam Goreng' : 'Tepung terigu'}
                       aria-invalid={touchedItem.name && !!errs.name}
                       aria-describedby={
                         touchedItem.name && errs.name ? `name-err-${item.key}` : undefined

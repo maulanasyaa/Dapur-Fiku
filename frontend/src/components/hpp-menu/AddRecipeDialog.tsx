@@ -45,7 +45,7 @@ export default function AddRecipeDialog({
   const { ingredients } = useIngredients();
 
   const [productName, setProductName] = useState('');
-  const [category, setCategory] = useState('Kue Loyang');
+  const [category, setCategory] = useState('Makanan');
   const [yieldQuantity, setYieldQuantity] = useState('1');
   const [yieldUnit, setYieldUnit] = useState('potong');
 
@@ -186,7 +186,7 @@ export default function AddRecipeDialog({
   // Mengembalikan seluruh input ke kondisi awal.
   function resetForm() {
     setProductName('');
-    setCategory('Kue Loyang');
+    setCategory('Makanan');
     setYieldQuantity('1');
     setYieldUnit('potong');
 
@@ -227,7 +227,7 @@ export default function AddRecipeDialog({
               <Label htmlFor="category">Kategori Menu</Label>
               <Input
                 id="category"
-                placeholder="Contoh: Kue Loyang, Pastry & Roti"
+                placeholder="Contoh: Makanan, Minuman, Camilan"
                 value={category}
                 onChange={(event) => setCategory(event.target.value)}
               />
