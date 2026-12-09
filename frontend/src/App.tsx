@@ -8,7 +8,7 @@ import { TanyaFab } from '@/components/tanya/TanyaFab';
 import { useAuth } from '@/providers/AuthContext';
 import Login from '@/pages/Login';
 import Register from '@/pages/Register';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Dashboard from './pages/Dashboard';
 import HppMenu from './pages/HppMenu';
 import Settings from './pages/Settings';
@@ -28,6 +28,10 @@ function App(): JSX.Element {
         <Route path="/login" element={<Login />} />
 
         <Route path="/register" element={<Register />} />
+
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
 
         {/* protected routes */}
         <Route
