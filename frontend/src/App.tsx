@@ -8,7 +8,7 @@ import { TanyaFab } from '@/components/tanya/TanyaFab';
 import { useAuth } from '@/providers/AuthContext';
 import Login from '@/pages/Login';
 import Register from '@/pages/Register';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import Dashboard from './pages/Dashboard';
 import HppMenu from './pages/HppMenu';
 import Settings from './pages/Settings';
@@ -19,6 +19,9 @@ import Transactions from './pages/Transactions';
 
 function App(): JSX.Element {
   const { user } = useAuth();
+  const location = useLocation();
+  // Lindungi data: FAB Tanya AI tidak muncul di halaman publik (login/register).
+  const isAuthPage = location.pathname === '/login' || location.pathname === '/register';
   return (
     <>
       <Routes>
@@ -76,7 +79,7 @@ function App(): JSX.Element {
           }
         />
       </Routes>
-      {user && <TanyaFab />}
+      {user && !isAuthPage && <TanyaFab />}
       <FloatingThemeToggle />
       <Toaster position="top-center" />
     </>
