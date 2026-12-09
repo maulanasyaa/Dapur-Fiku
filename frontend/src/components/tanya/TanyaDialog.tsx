@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Bot, Send, Sparkles, X } from 'lucide-react';
+import { Bot, Send, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
@@ -100,30 +100,18 @@ export function TanyaDialog({ open, onOpenChange }: TanyaDialogProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl flex-col gap-0 overflow-hidden p-0 xl:max-w-3xl">
         <DialogHeader className="border-b border-border px-6 py-5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-xl border border-border bg-muted/50">
-                <Sparkles className="size-5 text-foreground" />
-              </div>
-              <div>
-                <DialogTitle className="font-heading text-2xl font-semibold tracking-tight">
-                  Tanya AI
-                </DialogTitle>
-                <DialogDescription className="text-sm">
-                  Tanya HPP &amp; resep dari datamu.
-                </DialogDescription>
-              </div>
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 items-center justify-center rounded-xl border border-border bg-muted/50">
+              <Sparkles className="size-5 text-foreground" />
             </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label="Tutup"
-              onClick={() => onOpenChange(false)}
-              className="size-9 rounded-full"
-            >
-              <X className="size-4" />
-            </Button>
+            <div>
+              <DialogTitle className="font-heading text-2xl font-semibold tracking-tight">
+                Tanya AI
+              </DialogTitle>
+              <DialogDescription className="text-sm">
+                Tanya HPP &amp; resep dari datamu.
+              </DialogDescription>
+            </div>
           </div>
         </DialogHeader>
 
