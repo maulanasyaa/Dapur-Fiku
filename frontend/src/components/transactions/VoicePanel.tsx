@@ -19,9 +19,15 @@ import { cn } from '@/lib/utils';
 import type { ExtractResult } from './transactions-form';
 
 const EXAMPLES = [
-  'Tadi laku 3 loyang Chiffon Pandan seharga 85 ribu per loyang',
-  'Jual 12 box Nastar, satu boxnya 120 ribu, bayar transfer',
-  'Beli tepung terigu 5 kilo 70 ribu dan mentega 2 kilo 130 ribu',
+  'Saya beli ayam 5 kg, harga per kg Rp50.000',
+  'Jual 12 box Nastar, satu boxnya Rp120.000, bayar transfer',
+  'Bayar listrik bulan ini Rp350.000',
+];
+
+const TIPS = [
+  'Satu bahan/produk per ucapan',
+  'Sebutkan jumlah, satuan, dan harga',
+  'Contoh harga: "Rp50.000" atau "lima puluh ribu"',
 ];
 
 // tinggi tiap batang waveform (%) + delay animasi
@@ -107,6 +113,19 @@ export default function VoicePanel({ onResult, side }: VoicePanelProps) {
               </li>
             ))}
           </ul>
+
+          <div className="space-y-1.5 border-t pt-3">
+            <p className="text-xs font-semibold tracking-wider text-muted-foreground">
+              Tips
+            </p>
+            <ul className="space-y-1">
+              {TIPS.map((tip) => (
+                <li key={tip} className="text-xs text-muted-foreground">
+                  • {tip}
+                </li>
+              ))}
+            </ul>
+          </div>
         </CardContent>
       </Card>
       )}
