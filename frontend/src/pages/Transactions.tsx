@@ -94,7 +94,7 @@ function Transactions() {
     try {
       let savedCount = 0;
       for (const [type, items] of groups) {
-        const body = {
+        const body: Record<string, unknown> = {
           type,
           date: new Date().toISOString().slice(0, 10),
           category: type,
@@ -102,11 +102,17 @@ function Transactions() {
           items: items.map((i) => ({
             ...(type === 'pembelian-bahan'
               ? { ingredientId: i.ingredientId }
-              : { itemName: i.itemName.trim(), unit: i.unit.trim() }),
+              : {
+                  itemName: i.itemName.trim(),
+                  unit: i.unit.trim() || 'pcs',
+                }),
             quantity: Number(i.quantity),
             unitPrice: Number(i.unitPrice),
           })),
         };
+        if (type === 'penjualan') {
+          body.paymentStatus = 'lunas';
+        }
         await api.post('/transactions', { ...body, requestId: createUid() });
         savedCount += 1;
       }
