@@ -49,6 +49,60 @@ const CATEGORY_LABELS: Record<string, { label: string; className: string }> = {
   },
 };
 
+function HistoryListSkeleton() {
+  return (
+    <div className="space-y-4">
+      {/* Mobile: kartu transaksi */}
+      <div className="space-y-2 lg:hidden">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div
+            key={i}
+            className="animate-pulse rounded-2xl border bg-card p-4"
+          >
+            <div className="flex items-center gap-3">
+              <Skeleton className="size-10 shrink-0 rounded-full" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-1/3" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
+              <Skeleton className="h-5 w-20" />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop: tabel + pagination */}
+      <div className="hidden overflow-hidden rounded-2xl border bg-card lg:block">
+        <div className="grid grid-cols-[minmax(0,1.6fr)_8rem_7rem_7rem_auto] items-center gap-4 border-b bg-secondary px-6 py-3">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="h-4 w-full" />
+          ))}
+        </div>
+        <div className="divide-y">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div
+              key={i}
+              className="grid grid-cols-[minmax(0,1.6fr)_8rem_7rem_7rem_auto] items-center gap-4 px-6 py-4"
+            >
+              {Array.from({ length: 5 }).map((__, j) => (
+                <Skeleton key={j} className="h-4 w-full" />
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className="flex items-center justify-between border-t px-6 py-4">
+          <Skeleton className="h-4 w-40" />
+          <div className="flex gap-2">
+            {[0, 1, 2].map((k) => (
+              <Skeleton key={k} className="h-9 w-9 rounded-full" />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function TransactionHistory() {
   // Subscribe ke preferensi agar format uang/tanggal re-render saat berubah.
   useAppPreferences();
@@ -191,7 +245,7 @@ function TransactionHistory() {
         </header>
 
         {history.isLoading ? (
-          <Skeleton className="h-96 w-full rounded-2xl" />
+          <HistoryListSkeleton />
         ) : history.error ? (
           <p
             role="alert"
