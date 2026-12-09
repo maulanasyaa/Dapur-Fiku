@@ -35,20 +35,22 @@ export function TransactionItemList({
   const type = TYPE_CONFIG[transaction.type];
 
   return (
-    <section className="flex flex-col gap-4 min-w-0">
+    <section className="flex min-w-0 flex-col gap-4">
       <SectionTitle className="hidden lg:block">
         Detail Item
       </SectionTitle>
 
-      <div className="overflow-hidden rounded-2xl border bg-card">
+      <div className="w-full min-w-0 overflow-hidden rounded-2xl border bg-card">
+        {/* Mobile heading */}
         <div className="bg-secondary px-4 py-3 font-heading text-lg font-medium lg:hidden">
           Detail Item
         </div>
 
+        {/* Table header */}
         <div
           className={cn(
             ITEM_GRID,
-            'hidden min-w-[32rem] bg-secondary px-4 py-3 text-sm font-medium lg:grid'
+            'hidden w-full bg-secondary px-3 py-3 text-xs font-medium sm:text-sm lg:grid'
           )}
         >
           <span>Item</span>
@@ -57,48 +59,53 @@ export function TransactionItemList({
           <span className="text-right">Subtotal</span>
         </div>
 
+        {/* Table body */}
         {items.length === 0 ? (
           <p className="p-6 text-center text-sm text-muted-foreground">
             Transaksi ini tidak memiliki rincian item.
           </p>
         ) : (
-          <ul className="divide-y">
+          <ul className="w-full divide-y">
             {items.map((item) => (
               <li
                 key={item.id}
                 className={cn(
                   ITEM_GRID,
-                  'min-w-[32rem] px-4 py-3 text-xs tabular-nums lg:py-4 lg:text-sm'
+                  'w-full px-3 py-4 text-xs tabular-nums sm:text-sm'
                 )}
               >
-                <div className="flex min-w-0 items-center gap-2 lg:gap-3">
+                {/* Item name */}
+                <div className="flex min-w-0 items-center gap-2">
                   <span
                     aria-hidden
-                    className="flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground lg:size-10"
+                    className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground lg:size-10"
                   >
-                    <Package className="size-3.5 lg:size-5" />
+                    <Package className="size-4 lg:size-5" />
                   </span>
 
-                  <span className="min-w-0 flex-1 break-words font-medium">
+                  <span className="min-w-0 font-medium whitespace-normal break-normal">
                     {item.itemName}
 
                     {item.note ? (
-                      <span className="block text-xs font-normal text-muted-foreground">
+                      <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
                         {item.note}
                       </span>
                     ) : null}
                   </span>
                 </div>
 
-                <span className="text-center">
+                {/* Quantity */}
+                <span className="text-center whitespace-nowrap">
                   {formatQuantity(item.quantity)} {item.unit}
                 </span>
 
-                <span className="text-right">
+                {/* Unit price */}
+                <span className="text-right whitespace-nowrap">
                   {formatRupiah(item.unitPrice)}
                 </span>
 
-                <span className="text-right">
+                {/* Subtotal */}
+                <span className="text-right whitespace-nowrap">
                   {formatRupiah(item.quantity * item.unitPrice)}
                 </span>
               </li>
@@ -106,6 +113,7 @@ export function TransactionItemList({
           </ul>
         )}
 
+        {/* Total */}
         <div className="flex items-center justify-between gap-4 border-t bg-secondary px-4 py-4">
           <span className="font-heading text-lg font-semibold lg:text-xl">
             Total

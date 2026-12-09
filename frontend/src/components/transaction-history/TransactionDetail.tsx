@@ -36,13 +36,13 @@ export function TransactionDetail({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-6">
-        <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-0">
-          <div className="flex flex-col gap-4 lg:border-r lg:pr-6">
+        <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)]">
+          <div className="flex min-w-0 flex-col gap-4 lg:border-r lg:pr-6">
             <TransactionSummary transaction={transaction} />
             <TransactionInfo transaction={transaction} />
             <TransactionRecordedNote transaction={transaction} />
           </div>
-          <div className="lg:pl-6">
+          <div className="min-w-0">
             <TransactionItemList transaction={transaction} />
           </div>
         </div>

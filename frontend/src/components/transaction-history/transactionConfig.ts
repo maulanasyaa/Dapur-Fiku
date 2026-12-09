@@ -49,4 +49,4 @@ export const STATUS_CONFIG: Record<
 
 // Kolom tabel item: sempit di mobile, lebih lega di layar besar.
 export const ITEM_GRID =
-  'grid grid-cols-[minmax(0,1fr)_3.25rem_4rem_4.5rem] items-center gap-x-2 lg:grid-cols-[minmax(0,1fr)_6rem_8rem_8rem] lg:gap-x-4';
+  'grid grid-cols-[minmax(7.5rem,1.4fr)_minmax(4rem,0.65fr)_minmax(6rem,1fr)_minmax(6rem,1fr)] items-center gap-2 lg:gap-3';
