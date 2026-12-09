@@ -37,6 +37,13 @@ export interface ExpenseInput extends TransactionBaseInput {
 
 export type TransactionInput = SaleInput | PurchaseInput | ExpenseInput;
 
+// Omit per anggota union, agar pembeda `type` tidak hilang.
+type WithoutRequestId<T> = T extends unknown ? Omit<T, 'requestId'> : never;
+
+export type TransactionUpdateInput = WithoutRequestId<TransactionInput> & {
+  updatedAt: string;
+};
+
 export interface ListTransactionsQuery {
   page: number;
   limit: number;

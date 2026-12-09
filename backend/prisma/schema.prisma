@@ -114,6 +114,7 @@ model Transaction {
   items         TransactionItem[]
   createdAt     DateTime          @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime          @updatedAt @db.Timestamptz(3)
+  deletedAt     DateTime?         @db.Timestamptz(3) // terisi = sudah dihapus (soft delete)
 
   @@unique([userId, requestId])
   @@index([userId, date])

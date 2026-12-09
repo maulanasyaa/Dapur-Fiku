@@ -10,6 +10,8 @@ export type TransactionSource = 'manual' | 'voice';
 export interface TransactionItemDraft {
   /** key lokal React (bukan domain id) */
   key: string;
+  /** hanya untuk pembelian bahan */
+  ingredientId?: string;
   itemName: string;
   quantity: string;
   unit: string;
@@ -30,10 +32,10 @@ export interface TransactionDraft {
   items: TransactionItemDraft[];
 }
 
-/** Generator key lokal — tidak bergantung `crypto` (acak UUID tidak selalu tersedia di http non-localhost). */
+/** Generator id lokal (key item & requestId) — tidak bergantung `crypto` (acak UUID tidak selalu tersedia di http non-localhost). */
 let uidCounter = 0;
 
-function createUid(): string {
+export function createUid(): string {
   uidCounter += 1;
   return `item-${Date.now().toString(36)}-${uidCounter}`;
 }

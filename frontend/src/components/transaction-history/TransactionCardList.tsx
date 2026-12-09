@@ -1,3 +1,4 @@
+import { parseISO } from 'date-fns';
 import { ChevronRight } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -32,7 +33,7 @@ export function TransactionCardList({
   return (
     <ul className={cn('flex flex-col gap-3', className)}>
       {transactions.map((trx) => {
-        const date = new Date(trx.date);
+        const date = parseISO(trx.date);
         const { label, icon: Icon, badge, amount, sign } = TYPE_CONFIG[trx.type];
 
         return (
@@ -62,7 +63,8 @@ export function TransactionCardList({
                   {label}
                 </span>
                 <span className="mt-2 block text-sm text-muted-foreground">
-                  {formatListDate(date)} • {formatListTime(date)}
+                  {formatListDate(date)} •{' '}
+                  {formatListTime(new Date(trx.createdAt))}
                 </span>
                 <span className="block truncate text-sm text-muted-foreground">
                   {trx.description}

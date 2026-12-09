@@ -10,16 +10,19 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import type { Transaction } from '@/types/transaction';
 
-import { formatRupiah } from './formatters';
+import { formatRupiah, formatShortDate } from './formatters';
 import { TYPE_CONFIG } from './transactionConfig';
 
+export type DeleteTarget = Pick<Transaction, 'id' | 'type' | 'date' | 'amount'>;
+
 interface DeleteTransactionDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  transaction: Transaction | null;
-  onConfirm: (transaction: Transaction) => void;
+  transaction: DeleteTarget;
+  onClose: () => void;
+  /** Melempar error jika gagal; pesannya ditampilkan di dialog. */
+  onConfirm: (id: string) => Promise<void>;
 }
 
 /**
@@ -28,18 +31,30 @@ interface DeleteTransactionDialogProps {
  * tombol aksi destruktif terpisah dari Batal.
  */
 export function DeleteTransactionDialog({
-  open,
-  onOpenChange,
   transaction,
+  onClose,
   onConfirm,
 }: DeleteTransactionDialogProps) {
-  if (!transaction) return null;
-
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState('');
   const type = TYPE_CONFIG[transaction.type];
-  const date = new Date(transaction.date);
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    setError('');
+    try {
+      await onConfirm(transaction.id);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Gagal menghapus transaksi'
+      );
+      setDeleting(false);
+    }
+  };
 
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
+    // Tidak bisa ditutup (Esc) selama proses berjalan.
+    <AlertDialog open onOpenChange={(open) => !open && !deleting && onClose()}>
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
           <AlertDialogMedia>
@@ -53,18 +68,33 @@ export function DeleteTransactionDialog({
             <span className="font-medium text-foreground">
               {formatRupiah(transaction.amount)}
             </span>{' '}
-            pada {date.toLocaleDateString('id-ID')}. Tindakan ini tidak dapat
+            pada {formatShortDate(transaction.date)}. Tindakan ini tidak dapat
             dibatalkan.
           </AlertDialogDescription>
         </AlertDialogHeader>
 
+        {transaction.type === 'pembelian-bahan' && (
+          <p className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm">
+            Stok bahan akan dikurangi sesuai jumlah pembelian terbaru.
+            Penghapusan bisa ditolak jika stok tidak mencukupi atau sudah
+            disesuaikan manual.
+          </p>
+        )}
+
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+
         <AlertDialogFooter>
-          <AlertDialogCancel>Batal</AlertDialogCancel>
+          <AlertDialogCancel disabled={deleting}>Batal</AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
-            onClick={() => onConfirm(transaction)}
+            disabled={deleting}
+            onClick={handleDelete}
           >
-            Hapus
+            {deleting ? 'Menghapus...' : 'Hapus'}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

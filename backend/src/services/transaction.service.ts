@@ -1,10 +1,12 @@
 import { Prisma, db } from '../config/db.js';
 import { ApiError } from '../utils/ApiError.js';
+import { applyStockChange } from './ingredient.service.js';
 import type {
   IngredientItemInput,
   ListTransactionsQuery,
   PurchaseInput,
   TransactionInput,
+  TransactionUpdateInput,
 } from '../types/transaction.js';
 
 // Item selalu dikembalikan sesuai urutan input pengguna.
@@ -60,6 +62,9 @@ const isSameRequest = (saved: SavedTransaction, input: TransactionInput) => {
 };
 
 const replay = (saved: SavedTransaction, input: TransactionInput) => {
+  if (saved.deletedAt) {
+    throw new ApiError(409, 'Transaksi dengan requestId ini sudah dihapus');
+  }
   if (!isSameRequest(saved, input)) {
     throw new ApiError(
       409,
@@ -132,13 +137,24 @@ const addPurchasedStock = async (
   }
 };
 
+// Kolom header yang diisi dari input, dipakai saat simpan dan edit.
+const toHeader = (input: TransactionInput | TransactionUpdateInput) => {
+  const isSale = input.type === 'penjualan';
+  return {
+    date: new Date(input.date),
+    category: input.category,
+    description: input.description || null,
+    customerName: (isSale && input.customerName) || null,
+    paymentStatus: isSale ? input.paymentStatus : null,
+  };
+};
+
 const saveTransaction = (userId: string, input: TransactionInput) =>
   db.$transaction(async (tx) => {
     const items =
       input.type === 'pembelian-bahan'
         ? await toPurchaseItems(tx, input.items)
         : input.items;
-    const isSale = input.type === 'penjualan';
 
     // requestId unik: disimpan lebih dulu, sebelum stok disentuh.
     const saved = await tx.transaction.create({
@@ -146,11 +162,7 @@ const saveTransaction = (userId: string, input: TransactionInput) =>
         userId,
         requestId: input.requestId,
         type: input.type,
-        date: new Date(input.date),
-        category: input.category,
-        description: input.description || null,
-        customerName: (isSale && input.customerName) || null,
-        paymentStatus: isSale ? input.paymentStatus : null,
+        ...toHeader(input),
         totalAmount: calculateTotal(items),
         items: {
           create: items.map((item, sortOrder) => ({ ...item, sortOrder })),
@@ -186,6 +198,213 @@ export const createTransaction = async (
   }
 };
 
+// ---------- Mengubah transaksi ----------
+
+// Catatan stok dan pesan penolakan, berbeda antara edit dan hapus.
+const CORRECTIONS = {
+  edit: {
+    verb: 'diubah',
+    note: 'Koreksi pembelian',
+    purpose: 'koreksi ini',
+    blocked: 'Jumlah dan bahan tidak bisa diubah',
+  },
+  hapus: {
+    verb: 'dihapus',
+    note: 'Pembatalan pembelian',
+    purpose: 'menghapus pembelian ini',
+    blocked: 'Transaksi tidak bisa dihapus',
+  },
+};
+
+type Correction = keyof typeof CORRECTIONS;
+
+// Stok hanya bisa dikoreksi jika bahan lama masih ada dengan satuan yang sama.
+const assertCorrectable = async (
+  tx: Prisma.TransactionClient,
+  saved: SavedTransaction,
+  action: Correction
+) => {
+  const { verb } = CORRECTIONS[action];
+  const ingredients = await tx.ingredient.findMany({
+    where: { id: { in: saved.items.flatMap((i) => i.ingredientId ?? []) } },
+  });
+  const unitById = new Map(ingredients.map((i) => [i.id, i.unit]));
+
+  for (const item of saved.items) {
+    const unit = unitById.get(item.ingredientId ?? '');
+    if (unit === undefined) {
+      throw new ApiError(
+        409,
+        `Bahan ${item.itemName} sudah dihapus, transaksi tidak bisa ${verb}`
+      );
+    }
+    if (unit !== item.unit) {
+      throw new ApiError(
+        409,
+        `Satuan ${item.itemName} sudah berubah, transaksi tidak bisa ${verb}`
+      );
+    }
+  }
+};
+
+// Terapkan selisih (baru - lama) per bahan dan catat sebagai koreksi.
+const correctStock = async (
+  tx: Prisma.TransactionClient,
+  saved: SavedTransaction,
+  items: { ingredientId: string; itemName: string; quantity: number }[],
+  action: Correction
+) => {
+  const { note, purpose, blocked } = CORRECTIONS[action];
+  const diff = new Map<string, { name: string; delta: Prisma.Decimal }>();
+  const add = (id: string, name: string, quantity: Prisma.Decimal) => {
+    const delta = diff.get(id)?.delta.add(quantity) ?? quantity;
+    diff.set(id, { name, delta });
+  };
+  for (const item of saved.items) {
+    add(item.ingredientId!, item.itemName, item.quantity.neg());
+  }
+  for (const item of items) {
+    const quantity = new Prisma.Decimal(item.quantity);
+    add(item.ingredientId, item.itemName, quantity);
+  }
+
+  // Urutan sama dengan addPurchasedStock agar tidak saling kunci.
+  const changes = [...diff]
+    .filter(([, { delta }]) => !delta.isZero())
+    .sort(([a], [b]) => a.localeCompare(b));
+
+  for (const [ingredientId, { name, delta }] of changes) {
+    const movement = {
+      ingredientId,
+      type: delta.isPositive() ? ('in' as const) : ('out' as const),
+      quantity: delta.abs().toNumber(),
+    };
+    try {
+      await applyStockChange(tx, movement);
+    } catch (error) {
+      if (!(error instanceof ApiError)) throw error;
+      throw new ApiError(400, `Stok ${name} tidak mencukupi untuk ${purpose}`);
+    }
+    await tx.stockMovement.create({ data: { ...movement, note } });
+  }
+
+  // Dicek setelah baris bahan terkunci oleh perubahan di atas. Hitung fisik
+  // sesudah pembelian sudah mencakup barangnya, jadi koreksi akan dobel.
+  const adjusted = await tx.stockMovement.findFirst({
+    where: {
+      ingredientId: { in: changes.map(([id]) => id) },
+      type: 'adjustment',
+      createdAt: { gt: saved.createdAt },
+    },
+    include: { ingredient: { select: { name: true } } },
+  });
+  if (adjusted) {
+    throw new ApiError(
+      409,
+      `Stok ${adjusted.ingredient.name} sudah disesuaikan setelah pembelian ini. ${blocked}`
+    );
+  }
+};
+
+export const updateTransaction = (
+  userId: string,
+  id: string,
+  input: TransactionUpdateInput
+) =>
+  db.$transaction(async (tx) => {
+    // Mengunci baris sekaligus memastikan data belum berubah sejak dibaca:
+    // edit bersamaan menunggu di sini, lalu tidak cocok lagi.
+    const { count } = await tx.transaction.updateMany({
+      where: {
+        id,
+        userId,
+        deletedAt: null,
+        updatedAt: new Date(input.updatedAt),
+      },
+      data: { updatedAt: new Date() },
+    });
+    const saved = await tx.transaction.findFirst({
+      where: { id, userId, deletedAt: null },
+      include: withItems,
+    });
+    if (!saved) throw new ApiError(404, 'Transaksi tidak ditemukan');
+    if (count === 0) {
+      throw new ApiError(
+        409,
+        'Transaksi sudah diubah. Muat ulang halaman lalu coba lagi'
+      );
+    }
+    if (saved.type !== input.type) {
+      throw new ApiError(409, 'Jenis transaksi tidak bisa diubah');
+    }
+
+    let items;
+    if (input.type === 'pembelian-bahan') {
+      await assertCorrectable(tx, saved, 'edit');
+      items = await toPurchaseItems(tx, input.items);
+      await correctStock(tx, saved, items, 'edit');
+    } else {
+      items = input.items;
+    }
+
+    // Baris item dipertahankan jika susunan bahannya sama, agar StockMovement
+    // lama tetap terhubung ke itemnya.
+    const keepRows =
+      items.length === saved.items.length &&
+      items.every(
+        (item, i) =>
+          ('ingredientId' in item ? item.ingredientId : null) ===
+          saved.items[i].ingredientId
+      );
+    const rows = items.map((item, sortOrder) => ({ ...item, sortOrder }));
+
+    return tx.transaction.update({
+      where: { id },
+      data: {
+        ...toHeader(input),
+        totalAmount: calculateTotal(items),
+        items: keepRows
+          ? {
+              update: rows.map((data, i) => ({
+                where: { id: saved.items[i].id },
+                data,
+              })),
+            }
+          : { deleteMany: {}, create: rows },
+      },
+      omit: { requestId: true },
+      include: withItems,
+    });
+  });
+
+// ---------- Menghapus transaksi ----------
+
+// Soft delete: baris, item, dan catatan stok tetap ada untuk audit.
+export const deleteTransaction = (userId: string, id: string) =>
+  db.$transaction(async (tx) => {
+    // Menandai sekaligus mengunci baris: hapus/edit bersamaan menunggu di sini.
+    const { count } = await tx.transaction.updateMany({
+      where: { id, userId, deletedAt: null },
+      data: { deletedAt: new Date() },
+    });
+    if (count === 0) throw new ApiError(404, 'Transaksi tidak ditemukan');
+
+    const saved = await tx.transaction.findUniqueOrThrow({
+      where: { id },
+      include: withItems,
+    });
+    if (saved.type === 'pembelian-bahan') {
+      // Bahan yang sudah dihapus tidak punya stok untuk dikembalikan.
+      const remaining = {
+        ...saved,
+        items: saved.items.filter((item) => item.ingredientId),
+      };
+      await assertCorrectable(tx, remaining, 'hapus');
+      await correctStock(tx, remaining, [], 'hapus');
+    }
+    return { id };
+  });
+
 // ---------- Membaca riwayat ----------
 
 export const listTransactions = async (
@@ -194,6 +413,7 @@ export const listTransactions = async (
 ) => {
   const where: Prisma.TransactionWhereInput = {
     userId,
+    deletedAt: null,
     type: type && { in: type },
     date: {
       gte: startDate ? new Date(startDate) : undefined,
@@ -234,7 +454,7 @@ export const listTransactions = async (
 export const getTransactionById = async (userId: string, id: string) => {
   // userId ikut di where: milik orang lain diperlakukan sama dengan tidak ada.
   const transaction = await db.transaction.findFirst({
-    where: { id, userId },
+    where: { id, userId, deletedAt: null },
     omit: { requestId: true },
     include: withItems,
   });

@@ -1,107 +1,160 @@
-import { endOfDay, isWithinInterval, startOfDay } from 'date-fns';
-import { useMemo, useState } from 'react';
+import { format } from 'date-fns';
+import { useEffect, useState } from 'react';
 
+import { api } from '@/lib/api';
 import type {
-  PaginationState,
+  PaymentStatus,
   Transaction,
+  TransactionDetailData,
   TransactionFilters,
+  TransactionType,
 } from '@/types/transaction';
 
 export const PAGE_SIZE = 10;
 
-const MOCK_TRANSACTIONS: Transaction[] = [
-  { id: '1', date: '2026-11-12T14:32:00', type: 'penjualan', description: 'Pelanggan: Budi Santoso', amount: 245000, status: 'lunas' },
-  { id: '2', date: '2026-11-11T10:15:00', type: 'pembelian-bahan', description: 'Beras 5kg, Ayam 1kg', amount: 120000, status: 'menunggu' },
-  { id: '3', date: '2026-11-10T16:20:00', type: 'pengeluaran', description: 'Gas & Listrik', amount: 50000, status: 'lunas' },
-  { id: '4', date: '2026-11-09T13:10:00', type: 'penjualan', description: 'Pelanggan: Sari Dewi', amount: 180000, status: 'lunas' },
-  { id: '5', date: '2026-11-08T09:05:00', type: 'penjualan', description: 'Pelanggan: Andi Wijaya', amount: 95000, status: 'lunas' },
-  { id: '6', date: '2026-11-07T11:40:00', type: 'pembelian-bahan', description: 'Minyak goreng 5L, Telur 2kg', amount: 165000, status: 'lunas' },
-  { id: '7', date: '2026-11-06T15:25:00', type: 'penjualan', description: 'Pelanggan: Rina Lestari', amount: 310000, status: 'menunggu' },
-  { id: '8', date: '2026-11-05T08:50:00', type: 'pengeluaran', description: 'Air & Kebersihan', amount: 35000, status: 'lunas' },
-  { id: '9', date: '2026-11-04T17:10:00', type: 'penjualan', description: 'Pelanggan: Dedi Kurniawan', amount: 142000, status: 'lunas' },
-  { id: '10', date: '2026-11-03T10:30:00', type: 'pembelian-bahan', description: 'Sayur & Bumbu', amount: 88000, status: 'lunas' },
-  { id: '11', date: '2026-11-02T14:00:00', type: 'penjualan', description: 'Pelanggan: Maya Putri', amount: 205000, status: 'lunas' },
-  { id: '12', date: '2026-11-01T12:15:00', type: 'pengeluaran', description: 'Sewa tempat', amount: 500000, status: 'lunas' },
-];
-
-function filterTransactions(
-  transactions: Transaction[],
-  { dateRange, categories }: TransactionFilters
-) {
-  const allCategories = categories.includes('all');
-  const from = dateRange?.from;
-  const to = dateRange?.to ?? dateRange?.from;
-
-  return transactions.filter((transaction) => {
-    if (!allCategories && !categories.includes(transaction.type)) return false;
-    if (from && to) {
-      return isWithinInterval(new Date(transaction.date), {
-        start: startOfDay(from),
-        end: endOfDay(to),
-      });
-    }
-    return true;
-  });
+// Bentuk asli dari BE: Decimal dikembalikan sebagai string.
+interface ApiTransaction {
+  id: string;
+  type: TransactionType;
+  date: string;
+  description: string | null;
+  customerName: string | null;
+  paymentStatus: PaymentStatus | null;
+  totalAmount: string;
+  createdAt: string;
+  items: { itemName: string }[];
 }
 
-export interface TransactionMutations {
-  updateTransaction: (updated: Transaction) => void;
-  deleteTransaction: (id: string) => void;
+interface ApiTransactionList {
+  data: ApiTransaction[];
+  pagination: { total: number };
 }
 
-/**
- * State transaksi + filter/pagination.
- * `source` bersifat hidup (state) sehingga edit/hapus langsung tercermin.
- */
+interface ApiTransactionDetail extends Omit<
+  TransactionDetailData,
+  'totalAmount' | 'items'
+> {
+  totalAmount: string;
+  items: {
+    id: string;
+    transactionId: string;
+    ingredientId: string | null;
+    itemName: string;
+    quantity: string;
+    unit: string;
+    unitPrice: string;
+  }[];
+}
+
+function toTransaction(data: ApiTransaction): Transaction {
+  return {
+    id: data.id,
+    type: data.type,
+    date: data.date.slice(0, 10),
+    createdAt: data.createdAt,
+    // Keterangan kosong: nama pelanggan, lalu nama item.
+    description:
+      data.description ||
+      (data.customerName
+        ? `Pelanggan: ${data.customerName}`
+        : data.items.map((item) => item.itemName).join(', ')),
+    amount: Number(data.totalAmount),
+    status: data.paymentStatus,
+  };
+}
+
+export async function fetchTransactionDetail(
+  id: string
+): Promise<TransactionDetailData> {
+  const { data } = await api.get<ApiTransactionDetail>(`/transactions/${id}`);
+  return {
+    ...data,
+    date: data.date.slice(0, 10),
+    totalAmount: Number(data.totalAmount),
+    items: data.items.map((item) => ({
+      ...item,
+      quantity: Number(item.quantity),
+      unitPrice: Number(item.unitPrice),
+    })),
+  };
+}
+
+/** Daftar transaksi dari API; filter & pagination dikerjakan backend. */
 export function useTransactionHistory({
   dateRange,
   categories,
-  source = MOCK_TRANSACTIONS,
-  pageSize = PAGE_SIZE,
-}: TransactionFilters & { source?: Transaction[]; pageSize?: number }) {
-  const [transactions, setTransactions] = useState<Transaction[]>(source);
+}: TransactionFilters) {
+  const startDate = dateRange?.from && format(dateRange.from, 'yyyy-MM-dd');
+  const endDate =
+    dateRange?.from && format(dateRange.to ?? dateRange.from, 'yyyy-MM-dd');
+  const types = categories.includes('all') ? '' : categories.join(',');
 
-  const updateTransaction = (updated: Transaction) =>
-    setTransactions((prev) =>
-      prev.map((t) => (t.id === updated.id ? updated : t))
-    );
-
-  const deleteTransaction = (id: string) =>
-    setTransactions((prev) => prev.filter((t) => t.id !== id));
-
-  const filterKey = `${dateRange?.from?.getTime()}|${dateRange?.to?.getTime()}|${categories.join(',')}`;
-  const [pagination, setPagination] = useState({
-    filterKey,
-    page: 1,
-  });
+  // Ganti filter → kembali ke halaman 1.
+  const filterKey = `${startDate}|${endDate}|${types}`;
+  const [pagination, setPagination] = useState({ filterKey, page: 1 });
   const page = pagination.filterKey === filterKey ? pagination.page : 1;
   const onPageChange = (nextPage: number) =>
     setPagination({ filterKey, page: nextPage });
 
-  const filtered = useMemo(
-    () =>
-      [...filterTransactions(transactions, { dateRange, categories })].sort(
-        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-      ),
-    [transactions, dateRange, categories]
-  );
+  // Naik setiap kali daftar perlu diambil ulang (mis. setelah edit).
+  const [version, setVersion] = useState(0);
+  const reload = () => setVersion((v) => v + 1);
 
-  const total = filtered.length;
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  const currentPage = Math.min(page, totalPages);
+  const requestKey = `${filterKey}|${page}|${version}`;
+  const [result, setResult] = useState({
+    requestKey: '',
+    transactions: [] as Transaction[],
+    total: 0,
+    error: '',
+  });
+
+  useEffect(() => {
+    // Balasan dari filter lama diabaikan.
+    let active = true;
+    api
+      .get<ApiTransactionList>('/transactions', {
+        params: {
+          page,
+          limit: PAGE_SIZE,
+          startDate,
+          endDate,
+          type: types ? types.split(',') : undefined,
+        },
+        // BE membaca ?type=a&type=b, bukan type[]=a (default axios).
+        paramsSerializer: { indexes: null },
+      })
+      .then(({ data }) => {
+        if (!active) return;
+        setResult({
+          requestKey,
+          transactions: data.data.map(toTransaction),
+          total: data.pagination.total,
+          error: '',
+        });
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        setResult({
+          requestKey,
+          transactions: [],
+          total: 0,
+          error: err instanceof Error ? err.message : 'Gagal memuat riwayat',
+        });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [requestKey, page, startDate, endDate, types]);
 
   return {
-    transactions: filtered.slice(
-      (currentPage - 1) * pageSize,
-      currentPage * pageSize
-    ),
-    page: currentPage,
-    pageSize,
-    total,
+    transactions: result.transactions,
+    total: result.total,
+    error: result.error,
+    isLoading: result.requestKey !== requestKey,
+    page,
+    pageSize: PAGE_SIZE,
     onPageChange,
-    updateTransaction,
-    deleteTransaction,
-  } satisfies PaginationState &
-    { transactions: Transaction[] } &
-    TransactionMutations;
+    reload,
+  };
 }

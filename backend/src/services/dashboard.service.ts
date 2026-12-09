@@ -70,6 +70,7 @@ export const getDashboardSummary = async (userId?: string): Promise<DashboardSum
   const transactions = await db.transaction.findMany({
     where: {
       ...(userId ? { userId } : {}),
+      deletedAt: null,
       date: { gte: start, lte: today },
     },
     select: {

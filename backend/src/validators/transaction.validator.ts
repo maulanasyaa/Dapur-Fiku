@@ -51,19 +51,20 @@ const ingredientItemSchema = z.object({
 });
 
 const commonFields = {
-  requestId: text('requestId', 100),
   date: z.iso.date('Tanggal harus berformat YYYY-MM-DD'),
   category: text('Kategori', 50),
   description: z.string().trim().max(500, 'Maksimal 500 karakter').optional(),
 };
 
+// Aturan isi transaksi sama untuk simpan baru dan edit; `extra` pembedanya.
 // Field yang tidak terdaftar pada suatu jenis otomatis dibuang oleh Zod.
-export const createTransactionSchema = z.object({
-  body: z.discriminatedUnion(
+const transactionBody = <T extends z.ZodRawShape>(extra: T) =>
+  z.discriminatedUnion(
     'type',
     [
       z.object({
         ...commonFields,
+        ...extra,
         type: z.literal('penjualan'),
         customerName: z.string().trim().max(100).optional(),
         paymentStatus: z.enum(
@@ -74,17 +75,27 @@ export const createTransactionSchema = z.object({
       }),
       z.object({
         ...commonFields,
+        ...extra,
         type: z.literal('pembelian-bahan'),
         items: itemList(ingredientItemSchema),
       }),
       z.object({
         ...commonFields,
+        ...extra,
         type: z.literal('pengeluaran'),
         items: itemList(freeItemSchema),
       }),
     ],
     'Jenis transaksi tidak dikenal'
-  ),
+  );
+
+export const createTransactionSchema = z.object({
+  body: transactionBody({ requestId: text('requestId', 100) }),
+});
+
+export const updateTransactionSchema = z.object({
+  // updatedAt yang dibaca client, untuk menolak edit dari data usang.
+  body: transactionBody({ updatedAt: z.iso.datetime('updatedAt wajib diisi') }),
 });
 
 const positiveInt = (label: string, max: number) =>

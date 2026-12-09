@@ -89,7 +89,7 @@ export const deleteIngredient = async (id: string) => {
 
 // Stok dihitung oleh database (atomik), bukan dari nilai yang dibaca sebelumnya,
 // agar perubahan yang berjalan bersamaan tidak saling menimpa.
-const applyStockChange = async (
+export const applyStockChange = async (
   tx: Prisma.TransactionClient,
   { ingredientId: id, type, quantity }: StockMovementInput
 ) => {
