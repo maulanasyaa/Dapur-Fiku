@@ -49,6 +49,42 @@ export const extractTransaction = async ({ text }: ExtractRequest) => {
   }
 };
 
+/**
+ * Minta jawaban asisten tanya ke AI service (FastAPI) via POST /predict.
+ */
+export const askAssistant = async ({ text }: ExtractRequest) => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
+  try {
+    const response = await fetch(`${AI_SERVICE_URL}/predict`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+      signal: controller.signal,
+    });
+
+    if (response.status === 503) {
+      throw new ApiError(503, 'Model AI belum tersedia');
+    }
+    if (response.status === 422) {
+      throw new ApiError(422, 'Pertanyaan tidak valid');
+    }
+    if (!response.ok) {
+      throw new ApiError(502, 'Layanan AI sedang bermasalah');
+    }
+    return (await response.json()) as Record<string, unknown>;
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw new ApiError(504, 'Layanan AI tidak merespons');
+    }
+    throw new ApiError(502, 'Tidak dapat terhubung ke layanan AI');
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
 interface SummaryPeriod {
   periodLabel?: string;
   startDate?: string;

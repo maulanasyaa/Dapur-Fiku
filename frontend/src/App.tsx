@@ -14,6 +14,7 @@ import Settings from './pages/Settings';
 import IngredientStock from './pages/IngredientStock';
 import TransactionHistory from './pages/TransactionHistory';
 import Transactions from './pages/Transactions';
+import Tanya from './pages/Tanya';
 
 function App(): JSX.Element {
   return (
@@ -53,6 +54,14 @@ function App(): JSX.Element {
           element={
             <ProtectedRoute>
               <TransactionHistory />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/tanya"
+          element={
+            <ProtectedRoute>
+              <Tanya />
             </ProtectedRoute>
           }
         />

@@ -1,8 +1,12 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
-import { extract, summary } from '../controllers/ai.controller.js';
+import { extract, predict, summary } from '../controllers/ai.controller.js';
 import { validate } from '../middlewares/validate.js';
-import { extractSchema, summarySchema } from '../validators/ai.validator.js';
+import {
+  extractSchema,
+  predictSchema,
+  summarySchema,
+} from '../validators/ai.validator.js';
 
 const router = Router();
 
@@ -21,6 +25,7 @@ router.use(
 );
 
 router.post('/extract', validate(extractSchema), extract);
+router.post('/predict', validate(predictSchema), predict);
 router.post('/summary', validate(summarySchema), summary);
 
 export default router;

@@ -10,6 +10,17 @@ export const extractSchema = z.object({
   }),
 });
 
+// Pertanyaan ke Asisten Tanya — bentuk input sama dengan extract.
+export const predictSchema = z.object({
+  body: z.object({
+    text: z
+      .string('Teks wajib diisi')
+      .trim()
+      .min(1, 'Teks wajib diisi')
+      .max(500, 'Teks maksimal 500 karakter'),
+  }),
+});
+
 export const summarySchema = z.object({
   body: z
     .object({
