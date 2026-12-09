@@ -2,6 +2,22 @@ import type { NextFunction, Request, Response } from 'express';
 import * as authServices from '../services/auth.service.js';
 import { LoginInput, RegisterInput } from '../types/auth.js';
 
+const cookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'strict' as const,
+};
+
+const setAuthCookies = (res: Response, accessToken: string, refreshToken: string) => {
+  res.cookie('accessToken', accessToken, cookieOptions);
+  res.cookie('refreshToken', refreshToken, cookieOptions);
+};
+
+const clearAuthCookies = (res: Response) => {
+  res.clearCookie('accessToken', cookieOptions);
+  res.clearCookie('refreshToken', cookieOptions);
+};
+
 // register
 export const registerUser = async (
   req: Request<{}, {}, RegisterInput>,
@@ -30,17 +46,31 @@ export const loginUser = async (
 ) => {
   try {
     const { email, password } = req.body;
-    const user = await authServices.login({ email, password });
-    res.cookie('accessToken', user.accessToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-    });
+    const session = await authServices.login({ email, password });
+    setAuthCookies(res, session.accessToken, session.refreshToken);
 
     return res.status(200).json({
       message: 'Login berhasil',
     });
   } catch (error) {
+    next(error);
+  }
+};
+
+// refresh — perpanjang sesi tanpa login ulang
+export const refreshUser = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const session = await authServices.refreshSession(
+      req.cookies?.refreshToken as string | undefined
+    );
+    setAuthCookies(res, session.accessToken, session.refreshToken);
+    return res.status(200).json({ message: 'Sesi diperbarui' });
+  } catch (error) {
+    clearAuthCookies(res);
     next(error);
   }
 };
@@ -56,12 +86,11 @@ export const me = async (req: Request, res: Response, next: NextFunction) => {
 };
 
 // logout
-export const logoutUser = (_req: Request, res: Response) => {
-  res.clearCookie('accessToken', {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
-  });
+export const logoutUser = async (req: Request, res: Response) => {
+  await authServices.revokeRefreshToken(
+    req.cookies?.refreshToken as string | undefined
+  );
+  clearAuthCookies(res);
 
   return res.status(200).json({
     message: 'Logout berhasil',
