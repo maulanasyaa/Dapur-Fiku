@@ -22,9 +22,7 @@ const TYPE_META: { value: TransactionType; label: string }[] = [
 interface VoiceCartProps {
   items: VoiceCartItem[];
   submitting: boolean;
-  customerName: string;
-  onCustomerNameChange: (value: string) => void;
-  onPatchItem: (key: string, patch: Partial<TransactionItemDraft>) => void;
+  onPatchItem: (key: string, patch: Partial<VoiceCartItem>) => void;
   onRemoveItem: (key: string) => void;
   onClear: () => void;
   onSubmit: () => void;
@@ -33,8 +31,6 @@ interface VoiceCartProps {
 export function VoiceCart({
   items,
   submitting,
-  customerName,
-  onCustomerNameChange,
   onPatchItem,
   onRemoveItem,
   onClear,
@@ -109,8 +105,6 @@ export function VoiceCart({
   );
 
   const isPositive = net >= 0;
-
-  const hasSale = items.some((item) => item.type === 'penjualan');
 
   const rupiah = new Intl.NumberFormat('id-ID', {
     style: 'currency',
@@ -299,6 +293,20 @@ export function VoiceCart({
                             </Button>
                           </div>
 
+                          {isSale && (
+                            <Input
+                              value={item.customerName ?? ''}
+                              placeholder="Nama pelanggan (opsional)"
+                              maxLength={100}
+                              onChange={(e) =>
+                                onPatchItem(item.key, {
+                                  customerName: e.target.value,
+                                })
+                              }
+                              className="h-8 bg-card text-xs"
+                            />
+                          )}
+
                           <Input
                             value={item.note}
                             placeholder="Keterangan (opsional)"
@@ -316,19 +324,6 @@ export function VoiceCart({
               </li>
             ))}
           </ul>
-        )}
-
-        {hasSale && (
-          <div className="space-y-1">
-            <Label className="text-xs">Nama pelanggan</Label>
-            <Input
-              value={customerName}
-              placeholder="Opsional, contoh: Bu Sari"
-              maxLength={100}
-              onChange={(e) => onCustomerNameChange(e.target.value)}
-              className="h-9 bg-card"
-            />
-          </div>
         )}
 
         <div className="flex items-center justify-between border-t pt-3">

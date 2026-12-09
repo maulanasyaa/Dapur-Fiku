@@ -56,6 +56,8 @@ export function newTransactionItem(): TransactionItemDraft {
 /** Item dalam sesi suara: membawa jenis transaksinya sendiri. */
 export interface VoiceCartItem extends TransactionItemDraft {
   type: TransactionType;
+  /** nama pelanggan, khusus penjualan */
+  customerName?: string;
 }
 
 /* ------------------------------------------------------------------ */

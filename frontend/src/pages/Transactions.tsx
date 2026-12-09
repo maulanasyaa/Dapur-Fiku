@@ -37,7 +37,6 @@ function Transactions() {
   useAppPreferences();
   const [mode, setMode] = useState<Mode>('voice');
   const [voiceItems, setVoiceItems] = useState<VoiceCartItem[]>([]);
-  const [voiceCustomerName, setVoiceCustomerName] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const handleVoiceResult = (result: ExtractResult) => {
@@ -62,21 +61,37 @@ function Transactions() {
 
   const clearVoice = () => {
     setVoiceItems([]);
-    setVoiceCustomerName('');
   };
 
   const handleVoiceSubmit = async () => {
     if (voiceItems.length === 0) return;
 
     // Kelompokkan item berdasarkan jenis; tiap jenis jadi satu transaksi.
-    const groups = new Map<TransactionType, VoiceCartItem[]>();
+    // Penjualan juga dipecah per nama pelanggan (customerName di header).
+    const groups = new Map<
+      string,
+      { type: TransactionType; customerName?: string; items: VoiceCartItem[] }
+    >();
     for (const item of voiceItems) {
-      const list = groups.get(item.type) ?? [];
-      list.push(item);
-      groups.set(item.type, list);
+      const key =
+        item.type === 'penjualan'
+          ? `${item.type}|${(item.customerName ?? '').trim()}`
+          : item.type;
+      const group =
+        groups.get(key) ??
+        {
+          type: item.type,
+          customerName:
+            item.type === 'penjualan'
+              ? item.customerName?.trim() || undefined
+              : undefined,
+          items: [],
+        };
+      group.items.push(item);
+      groups.set(key, group);
     }
 
-    for (const [type, items] of groups) {
+    for (const { type, customerName, items } of groups.values()) {
       const itemsValid = items.every((i) => {
         const qty = Number(i.quantity);
         const price = Number(i.unitPrice);
@@ -95,7 +110,7 @@ function Transactions() {
     setSubmitting(true);
     try {
       let savedCount = 0;
-      for (const [type, items] of groups) {
+      for (const { type, customerName, items } of groups.values()) {
         const body: Record<string, unknown> = {
           type,
           date: new Date().toISOString().slice(0, 10),
@@ -115,7 +130,7 @@ function Transactions() {
         };
         if (type === 'penjualan') {
           body.paymentStatus = 'lunas';
-          body.customerName = voiceCustomerName.trim() || undefined;
+          body.customerName = customerName;
         }
         await api.post('/transactions', { ...body, requestId: createUid() });
         savedCount += 1;
@@ -172,8 +187,6 @@ function Transactions() {
                 <VoiceCart
                   items={voiceItems}
                   submitting={submitting}
-                  customerName={voiceCustomerName}
-                  onCustomerNameChange={setVoiceCustomerName}
                   onPatchItem={patchVoiceItem}
                   onRemoveItem={removeVoiceItem}
                   onClear={clearVoice}
