@@ -9,3 +9,17 @@ export const extractSchema = z.object({
       .max(500, 'Teks maksimal 500 karakter'),
   }),
 });
+
+export const summarySchema = z.object({
+  body: z
+    .object({
+      periodLabel: z.string().trim().max(100).optional(),
+      startDate: z.iso.date('Tanggal harus berformat YYYY-MM-DD').optional(),
+      endDate: z.iso.date('Tanggal harus berformat YYYY-MM-DD').optional(),
+    })
+    .refine(
+      ({ startDate, endDate }) =>
+        !startDate || !endDate || startDate <= endDate,
+      { message: 'startDate tidak boleh melebihi endDate', path: ['startDate'] }
+    ),
+});

@@ -1,4 +1,5 @@
 import { ApiError } from '../utils/ApiError.js';
+import { db } from '../config/db.js';
 
 const AI_SERVICE_URL =
   process.env.AI_SERVICE_URL ?? 'http://127.0.0.1:8000';
@@ -37,6 +38,111 @@ export const extractTransaction = async ({ text }: ExtractRequest) => {
       throw new ApiError(502, 'Layanan AI sedang bermasalah');
     }
     return (await response.json()) as Record<string, unknown>;
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw new ApiError(504, 'Layanan AI tidak merespons');
+    }
+    throw new ApiError(502, 'Tidak dapat terhubung ke layanan AI');
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
+interface SummaryPeriod {
+  periodLabel?: string;
+  startDate?: string;
+  endDate?: string;
+}
+
+// Ubah transaksi DB → entri yang dipahami AI /summary (per transaksi).
+// Item hanya disertakan bila transaksi berisi satu item, agar Jumlah transaksi
+// tidak menggelembung dan produk terlaris tetap akurat.
+function toAiTransaction(transaction: {
+  type: string;
+  date: Date;
+  totalAmount: { toNumber(): number };
+  items: { itemName: string; quantity: { toNumber(): number }; unit: string }[];
+}) {
+  const entry: Record<string, unknown> = {
+    transaction_type:
+      transaction.type === 'pembelian-bahan' ? 'pembelian' : transaction.type,
+    date: transaction.date.toISOString().slice(0, 10),
+    price_idr: transaction.totalAmount.toNumber(),
+  };
+  if (transaction.items.length === 1) {
+    const item = transaction.items[0];
+    entry.item_name = item.itemName;
+    entry.quantity = item.quantity.toNumber();
+    entry.unit = item.unit;
+  }
+  return entry;
+}
+
+export const summarizeTransactions = async (
+  userId: string,
+  { periodLabel, startDate, endDate }: SummaryPeriod
+) => {
+  const transactions = await db.transaction.findMany({
+    where: {
+      userId,
+      deletedAt: null,
+      date: {
+        gte: startDate ? new Date(startDate) : undefined,
+        lte: endDate ? new Date(endDate) : undefined,
+      },
+    },
+    select: {
+      type: true,
+      date: true,
+      totalAmount: true,
+      items: {
+        select: { itemName: true, quantity: true, unit: true },
+        orderBy: { sortOrder: 'asc' },
+      },
+    },
+    orderBy: { date: 'asc' },
+  });
+
+  if (transactions.length === 0) {
+    return {
+      summary: 'Belum ada transaksi pada periode ini.',
+      source: 'empty',
+      model: null,
+      fallback_reason: null,
+      generated_at: new Date().toISOString(),
+    };
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
+  try {
+    const response = await fetch(`${AI_SERVICE_URL}/summary`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        period_label: periodLabel,
+        transactions: transactions.map(toAiTransaction),
+      }),
+      signal: controller.signal,
+    });
+
+    const raw = await response.text();
+    let detail = '';
+    try {
+      const parsed = JSON.parse(raw) as { detail?: unknown };
+      detail = typeof parsed.detail === 'string' ? parsed.detail : JSON.stringify(parsed.detail ?? '');
+    } catch {
+      detail = raw.slice(0, 300);
+    }
+    if (response.status === 422) {
+      throw new ApiError(422, `Data transaksi tidak valid untuk AI: ${detail}`);
+    }
+    if (!response.ok) {
+      throw new ApiError(502, 'Layanan AI sedang bermasalah');
+    }
+    return JSON.parse(raw) as Record<string, unknown>;
   } catch (error) {
     if (error instanceof ApiError) throw error;
     if (error instanceof Error && error.name === 'AbortError') {
