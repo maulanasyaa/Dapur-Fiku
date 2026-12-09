@@ -75,7 +75,7 @@ export function TransactionItemList({
                   >
                     <Package className="size-3.5 lg:size-5" />
                   </span>
-                  <span className="min-w-0 font-medium break-words">
+                  <span className="min-w-[8rem] font-medium break-words lg:min-w-0">
                     {item.itemName}
                     {item.note ? (
                       <span className="block text-xs font-normal text-muted-foreground">
