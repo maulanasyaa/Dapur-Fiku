@@ -57,6 +57,28 @@ export function VoiceCart({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, ingredients]);
 
+  // Auto-fill harga jual & satuan dari produk menu (hasil AI / pilihan).
+  useEffect(() => {
+    items.forEach((item) => {
+      if (item.type !== 'penjualan') return;
+      const name = item.itemName.trim().toLowerCase();
+      if (!name) return;
+      const product =
+        products.find((p) => p.name.toLowerCase() === name) ??
+        products.find(
+          (p) =>
+            p.name.toLowerCase().includes(name) ||
+            name.includes(p.name.toLowerCase())
+        );
+      if (!product) return;
+      const patch: Partial<TransactionItemDraft> = {};
+      if (item.unitPrice === '') patch.unitPrice = String(product.price);
+      if (item.unit === '') patch.unit = product.recipe?.yieldUnit ?? '';
+      if (Object.keys(patch).length > 0) onPatchItem(item.key, patch);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, products]);
+
   const groups = useMemo(
     () =>
       TYPE_META.map((meta) => ({
