@@ -22,6 +22,8 @@ const TYPE_META: { value: TransactionType; label: string }[] = [
 interface VoiceCartProps {
   items: VoiceCartItem[];
   submitting: boolean;
+  customerName: string;
+  onCustomerNameChange: (value: string) => void;
   onPatchItem: (key: string, patch: Partial<TransactionItemDraft>) => void;
   onRemoveItem: (key: string) => void;
   onClear: () => void;
@@ -31,6 +33,8 @@ interface VoiceCartProps {
 export function VoiceCart({
   items,
   submitting,
+  customerName,
+  onCustomerNameChange,
   onPatchItem,
   onRemoveItem,
   onClear,
@@ -105,6 +109,8 @@ export function VoiceCart({
   );
 
   const isPositive = net >= 0;
+
+  const hasSale = items.some((item) => item.type === 'penjualan');
 
   const rupiah = new Intl.NumberFormat('id-ID', {
     style: 'currency',
@@ -310,6 +316,19 @@ export function VoiceCart({
               </li>
             ))}
           </ul>
+        )}
+
+        {hasSale && (
+          <div className="space-y-1">
+            <Label className="text-xs">Nama pelanggan</Label>
+            <Input
+              value={customerName}
+              placeholder="Opsional, contoh: Bu Sari"
+              maxLength={100}
+              onChange={(e) => onCustomerNameChange(e.target.value)}
+              className="h-9 bg-card"
+            />
+          </div>
         )}
 
         <div className="flex items-center justify-between border-t pt-3">

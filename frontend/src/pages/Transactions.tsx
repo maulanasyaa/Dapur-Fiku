@@ -37,6 +37,7 @@ function Transactions() {
   useAppPreferences();
   const [mode, setMode] = useState<Mode>('voice');
   const [voiceItems, setVoiceItems] = useState<VoiceCartItem[]>([]);
+  const [voiceCustomerName, setVoiceCustomerName] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const handleVoiceResult = (result: ExtractResult) => {
@@ -61,6 +62,7 @@ function Transactions() {
 
   const clearVoice = () => {
     setVoiceItems([]);
+    setVoiceCustomerName('');
   };
 
   const handleVoiceSubmit = async () => {
@@ -113,6 +115,7 @@ function Transactions() {
         };
         if (type === 'penjualan') {
           body.paymentStatus = 'lunas';
+          body.customerName = voiceCustomerName.trim() || undefined;
         }
         await api.post('/transactions', { ...body, requestId: createUid() });
         savedCount += 1;
@@ -169,6 +172,8 @@ function Transactions() {
                 <VoiceCart
                   items={voiceItems}
                   submitting={submitting}
+                  customerName={voiceCustomerName}
+                  onCustomerNameChange={setVoiceCustomerName}
                   onPatchItem={patchVoiceItem}
                   onRemoveItem={removeVoiceItem}
                   onClear={clearVoice}
