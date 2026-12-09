@@ -86,31 +86,41 @@ function toItemDrafts(
 interface ManualPanelProps {
   /** Diisi untuk mengubah transaksi; kosong untuk mencatat baru. */
   transaction?: TransactionDetailData;
+  /** Draf dari AI (suara) untuk mengisi form transaksi baru. */
+  initialDraft?: TransactionDraft;
   onSaved?: () => void;
 }
 
 export default function ManualPanel({
   transaction,
+  initialDraft,
   onSaved,
 }: ManualPanelProps) {
   const [type, setType] = useState<TransactionType>(
-    transaction?.type ?? 'penjualan'
+    transaction?.type ?? initialDraft?.type ?? 'penjualan'
   );
   const [date, setDate] = useState(
-    () => transaction?.date ?? format(new Date(), 'yyyy-MM-dd')
+    () => transaction?.date ?? initialDraft?.date ?? format(new Date(), 'yyyy-MM-dd')
   );
-  const [category, setCategory] = useState(transaction?.category ?? '');
+  const [category, setCategory] = useState(
+    transaction?.category ?? initialDraft?.category ?? ''
+  );
   const [description, setDescription] = useState(
-    transaction?.description ?? ''
+    transaction?.description ?? initialDraft?.description ?? ''
   );
   const [customerName, setCustomerName] = useState(
-    transaction?.customerName ?? ''
+    transaction?.customerName ??
+      (initialDraft?.type === 'penjualan' ? (initialDraft.customerName ?? '') : '')
   );
   const [paymentStatus, setPaymentStatus] = useState<'lunas' | 'menunggu'>(
-    transaction?.paymentStatus ?? 'lunas'
+    transaction?.paymentStatus ?? initialDraft?.paymentStatus ?? 'lunas'
   );
   const [items, setItems] = useState<TransactionItemDraft[]>(() =>
-    transaction ? toItemDrafts(transaction) : [newTransactionItem()]
+    transaction
+      ? toItemDrafts(transaction)
+      : initialDraft
+        ? initialDraft.items.map((item) => ({ ...newTransactionItem(), ...item }))
+        : [newTransactionItem()]
   );
 
   // Field yang sudah disentuh (blur) → baru tampilkan error-nya
@@ -157,6 +167,26 @@ export default function ManualPanel({
     return !e.name && !e.quantity && !e.unit && !e.unitPrice;
   });
 
+  // Dari suara/AI: cocokkan nama bahan ke daftar bahan yang ada.
+  useEffect(() => {
+    if (!initialDraft || type !== 'pembelian-bahan' || loadingIngredients) return;
+    setItems((prev) =>
+      prev.map((item) => {
+        if (item.ingredientId || !item.itemName.trim()) return item;
+        const name = item.itemName.trim().toLowerCase();
+        const exact = ingredients.find((i) => i.name.toLowerCase() === name);
+        const partial = ingredients.find(
+          (i) =>
+            i.name.toLowerCase().includes(name) || name.includes(i.name.toLowerCase())
+        );
+        const match = exact ?? partial;
+        return match ? { ...item, ingredientId: match.id } : item;
+      })
+    );
+    // Hanya untuk draf awal; setelah user memilih, effect tidak mengubah lagi.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialDraft, type, ingredients, loadingIngredients]);
+
   const headerValid = !!date && (!isSale || category.trim().length > 0);
   const valid = headerValid && itemsValid;
 
@@ -196,7 +226,7 @@ export default function ManualPanel({
       description: description.trim() || undefined,
       customerName: isSale && customerName.trim() ? customerName.trim() : undefined,
       paymentStatus: isSale ? paymentStatus : undefined,
-      source: 'manual',
+      source: initialDraft?.source ?? 'manual',
       items: items.map((i) => ({
         key: i.key,
         ingredientId: i.ingredientId,
