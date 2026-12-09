@@ -7,13 +7,16 @@ import {
   Sparkles,
   Square,
 } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
+import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import type { ExtractResult } from './transactions-form';
 
 const EXAMPLES = [
   'Tadi laku 3 loyang Chiffon Pandan seharga 85 ribu per loyang',
@@ -24,7 +27,14 @@ const EXAMPLES = [
 // tinggi tiap batang waveform (%) + delay animasi
 const BARS = [32, 52, 92, 100, 60, 82, 36];
 
-export default function VoicePanel() {
+interface VoicePanelProps {
+  /** Hasil parse AI mentah; parent yang menampung item. */
+  onResult?: (result: ExtractResult) => void;
+  /** Konten pengganti kartu info kanan (mis. kartu penampung). */
+  side?: ReactNode;
+}
+
+export default function VoicePanel({ onResult, side }: VoicePanelProps) {
   const {
     status,
     transcript,
@@ -39,15 +49,34 @@ export default function VoicePanel() {
   const listening = status === 'listening';
   const hasTranscript = transcript.length > 0;
 
-  const handleProcess = () => {
-    // TODO: kirim `transcript` ke endpoint AI, lalu arahkan ke halaman konfirmasi
-    toast.success('Transkrip dikirim untuk diproses');
+  const [processing, setProcessing] = useState(false);
+
+  const handleProcess = async () => {
+    setProcessing(true);
+    try {
+      const { data } = await api.post<ExtractResult>('/ai/extract', {
+        text: transcript,
+      });
+      onResult?.(data);
+      // Bersihkan transkrip setelah berhasil masuk penampung.
+      reset();
+      toast.success('Item ditambahkan ke draf transaksi');
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : 'Gagal memproses suara'
+      );
+    } finally {
+      setProcessing(false);
+    }
   };
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-6">
-      {/* Info — di mobile tampil di atas, di desktop pindah ke kanan */}
-      <Card className="gap-0 rounded-2xl border-0 py-0 shadow-sm lg:order-2">
+      {/* Info / Penampung — di mobile di atas, di desktop di kanan */}
+      {side ? (
+        <div className="lg:order-2">{side}</div>
+      ) : (
+        <Card className="gap-0 rounded-2xl border-0 py-0 shadow-sm lg:order-2">
         <CardContent className="space-y-4 p-5">
           <div className="flex items-start gap-4">
             <span className="grid size-12 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground">
@@ -80,6 +109,7 @@ export default function VoicePanel() {
           </ul>
         </CardContent>
       </Card>
+      )}
 
       <div className="space-y-4 lg:order-1">
         {/* Mic */}
@@ -196,12 +226,12 @@ export default function VoicePanel() {
           <Button
             type="button"
             size="lg"
-            disabled={!hasTranscript || listening}
+            disabled={!hasTranscript || listening || processing}
             onClick={handleProcess}
             className="h-14 w-full rounded-full text-base font-semibold lg:w-auto lg:flex-1"
           >
-            Proses &amp; Konfirmasi
-            <ArrowRight />
+            {processing ? 'Memproses...' : 'Proses & Konfirmasi'}
+            {!processing && <ArrowRight />}
           </Button>
           {hasTranscript && (
             <Button

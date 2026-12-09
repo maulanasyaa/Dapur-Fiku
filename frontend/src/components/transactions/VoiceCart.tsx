@@ -1,0 +1,242 @@
+import { useEffect, useMemo } from 'react';
+import { Trash2 } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useIngredients } from '@/providers/IngredientsContext';
+import type { TransactionType } from '@/types/transaction';
+import type { TransactionItemDraft } from './transactions-form';
+
+const TYPE_OPTIONS: { value: TransactionType; label: string }[] = [
+  { value: 'penjualan', label: 'Penjualan' },
+  { value: 'pembelian-bahan', label: 'Beli Bahan' },
+  { value: 'pengeluaran', label: 'Pengeluaran' },
+];
+
+interface VoiceCartProps {
+  type: TransactionType | null;
+  items: TransactionItemDraft[];
+  submitting: boolean;
+  onSelectType: (type: TransactionType) => void;
+  onPatchItem: (key: string, patch: Partial<TransactionItemDraft>) => void;
+  onRemoveItem: (key: string) => void;
+  onClear: () => void;
+  onSubmit: () => void;
+}
+
+export function VoiceCart({
+  type,
+  items,
+  submitting,
+  onSelectType,
+  onPatchItem,
+  onRemoveItem,
+  onClear,
+  onSubmit,
+}: VoiceCartProps) {
+  const { ingredients, isLoading: loadingIngredients } = useIngredients();
+  const isPurchase = type === 'pembelian-bahan';
+
+  // Auto-match nama bahan ke daftar bahan (hasil AI).
+  useEffect(() => {
+    if (!isPurchase) return;
+    items.forEach((item) => {
+      if (item.ingredientId || !item.itemName.trim()) return;
+      const name = item.itemName.trim().toLowerCase();
+      const match =
+        ingredients.find((i) => i.name.toLowerCase() === name) ??
+        ingredients.find(
+          (i) =>
+            i.name.toLowerCase().includes(name) ||
+            name.includes(i.name.toLowerCase())
+        );
+      if (match) onPatchItem(item.key, { ingredientId: match.id });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPurchase, items, ingredients]);
+
+  const total = useMemo(
+    () =>
+      items.reduce(
+        (sum, i) => sum + (Number(i.quantity) || 0) * (Number(i.unitPrice) || 0),
+        0
+      ),
+    [items]
+  );
+
+  const rupiah = new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  });
+
+  return (
+    <Card className="gap-0 rounded-2xl border-0 py-0 shadow-sm">
+      <CardContent className="space-y-4 p-5">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-heading text-xl font-semibold">
+            Draf Transaksi
+          </h2>
+          {items.length > 0 && (
+            <Button type="button" variant="ghost" size="sm" onClick={onClear}>
+              Bersihkan
+            </Button>
+          )}
+        </div>
+
+        {/* Jenis transaksi */}
+        <fieldset>
+          <legend className="mb-2 text-sm font-medium">Jenis transaksi</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {TYPE_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                aria-pressed={type === opt.value}
+                disabled={type !== null && type !== opt.value}
+                onClick={() => onSelectType(opt.value)}
+                className="rounded-xl border p-2 text-xs font-semibold transition-colors data-[pressed=true]:border-primary data-[pressed=true]:bg-accent data-[pressed=true]:text-foreground disabled:opacity-40"
+                data-pressed={type === opt.value}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+          {type && items.length === 0 && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Rekam bahan/produk — masing-masing ucapan menjadi satu baris.
+            </p>
+          )}
+        </fieldset>
+
+        {items.length === 0 ? (
+          <p className="rounded-xl bg-muted p-4 text-sm text-muted-foreground">
+            Belum ada item. Rekam lewat mikrofon, item akan masuk ke sini.
+          </p>
+        ) : (
+          <ul className="space-y-3">
+            {items.map((item) => {
+              const ingredient = isPurchase
+                ? ingredients.find((i) => i.id === item.ingredientId)
+                : undefined;
+              return (
+                <li key={item.key} className="rounded-xl bg-muted p-3">
+                  <div className="space-y-2">
+                    {isPurchase ? (
+                      <div className="space-y-1">
+                        <Label className="text-xs">Bahan</Label>
+                        <select
+                          value={item.ingredientId}
+                          onChange={(e) =>
+                            onPatchItem(item.key, {
+                              ingredientId: e.target.value,
+                            })
+                          }
+                          className="h-9 w-full rounded-md border border-input bg-card px-2 text-sm"
+                        >
+                          <option value="">
+                            {loadingIngredients ? 'Memuat...' : 'Pilih bahan'}
+                          </option>
+                          {ingredients.map((i) => (
+                            <option key={i.id} value={i.id}>
+                              {i.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    ) : (
+                      <Input
+                        value={item.itemName}
+                        placeholder="Nama item"
+                        onChange={(e) =>
+                          onPatchItem(item.key, { itemName: e.target.value })
+                        }
+                        className="h-9 bg-card"
+                      />
+                    )}
+
+                    <div className="grid grid-cols-[4rem_1fr_1fr_auto] items-end gap-2">
+                      <div className="space-y-1">
+                        <Label className="text-xs">Jumlah</Label>
+                        <Input
+                          type="number"
+                          inputMode="decimal"
+                          min="0.01"
+                          step="0.01"
+                          value={item.quantity}
+                          onChange={(e) =>
+                            onPatchItem(item.key, { quantity: e.target.value })
+                          }
+                          className="h-9 bg-card"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-xs">Satuan</Label>
+                        <Input
+                          value={
+                            isPurchase ? (ingredient?.unit ?? '') : item.unit
+                          }
+                          readOnly={isPurchase}
+                          placeholder={isPurchase ? 'Otomatis' : 'pcs'}
+                          onChange={(e) =>
+                            onPatchItem(item.key, { unit: e.target.value })
+                          }
+                          className="h-9 bg-card"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-xs">Harga satuan</Label>
+                        <Input
+                          type="number"
+                          inputMode="decimal"
+                          min={0}
+                          step="0.01"
+                          value={item.unitPrice}
+                          onChange={(e) =>
+                            onPatchItem(item.key, {
+                              unitPrice: e.target.value,
+                            })
+                          }
+                          className="h-9 bg-card"
+                        />
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Hapus item"
+                        onClick={() => onRemoveItem(item.key)}
+                        className="size-9 text-destructive hover:text-destructive"
+                      >
+                        <Trash2 className="size-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        <div className="flex items-center justify-between border-t pt-3">
+          <span className="text-sm text-muted-foreground">Total</span>
+          <span className="font-heading text-2xl font-semibold tabular-nums">
+            {rupiah.format(total)}
+          </span>
+        </div>
+
+        <Button
+          type="button"
+          size="lg"
+          disabled={items.length === 0 || submitting}
+          onClick={onSubmit}
+          className="h-12 w-full rounded-full text-base font-semibold"
+        >
+          {submitting ? 'Menyimpan...' : 'Simpan Transaksi'}
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}

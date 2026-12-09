@@ -5,8 +5,19 @@ import AppSidebar from '@/components/sidebar/AppSidebar';
 import { useAppPreferences } from '@/providers/app-preferences';
 import ManualPanel from '@/components/transactions/ManualPanel';
 import VoicePanel from '@/components/transactions/VoicePanel';
+import { VoiceCart } from '@/components/transactions/VoiceCart';
+import {
+  createUid,
+  draftFromExtract,
+  newTransactionItem,
+  type ExtractResult,
+  type TransactionItemDraft,
+} from '@/components/transactions/transactions-form';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
+import { api } from '@/lib/api';
+import { toast } from 'sonner';
+import type { TransactionType } from '@/types/transaction';
 
 type Mode = 'voice' | 'manual';
 
@@ -24,6 +35,82 @@ function Transactions() {
   // Subscribe ke preferensi agar format uang re-render saat berubah.
   useAppPreferences();
   const [mode, setMode] = useState<Mode>('voice');
+  const [voiceType, setVoiceType] = useState<TransactionType | null>(null);
+  const [voiceItems, setVoiceItems] = useState<TransactionItemDraft[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleVoiceResult = (result: ExtractResult) => {
+    const draft = draftFromExtract(result);
+    const item = draft.items[0];
+    // Key unik per item — wajib, karena draft AI memakai key sama ('voice-item').
+    const cartItem: TransactionItemDraft = {
+      ...newTransactionItem(),
+      ...item,
+      key: createUid(),
+    };
+    if (!voiceType) {
+      setVoiceType(draft.type);
+      setVoiceItems((prev) => [...prev, cartItem]);
+      return;
+    }
+    if (draft.type !== voiceType) {
+      toast.error(
+        'Jenis transaksi harus sama dalam satu sesi. Selesaikan atau bersihkan dulu.'
+      );
+      return;
+    }
+    setVoiceItems((prev) => [...prev, cartItem]);
+  };
+
+  const patchVoiceItem = (key: string, patch: Partial<TransactionItemDraft>) =>
+    setVoiceItems((prev) =>
+      prev.map((i) => (i.key === key ? { ...i, ...patch } : i))
+    );
+
+  const removeVoiceItem = (key: string) =>
+    setVoiceItems((prev) => prev.filter((i) => i.key !== key));
+
+  const clearVoice = () => {
+    setVoiceItems([]);
+    setVoiceType(null);
+  };
+
+  const handleVoiceSubmit = async () => {
+    if (voiceItems.length === 0 || !voiceType) return;
+    const itemsValid = voiceItems.every((i) => {
+      const qty = Number(i.quantity);
+      const price = Number(i.unitPrice);
+      const hasName = voiceType === 'pembelian-bahan' ? !!i.ingredientId : !!i.itemName.trim();
+      return hasName && Number.isFinite(qty) && qty > 0 && Number.isFinite(price) && price >= 0;
+    });
+    if (!itemsValid) {
+      toast.error('Lengkapi semua item (nama/bahan, jumlah, harga)');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const body = {
+        type: voiceType,
+        date: new Date().toISOString().slice(0, 10),
+        category: voiceType,
+        source: 'voice',
+        items: voiceItems.map((i) => ({
+          ...(voiceType === 'pembelian-bahan'
+            ? { ingredientId: i.ingredientId }
+            : { itemName: i.itemName.trim(), unit: i.unit.trim() }),
+          quantity: Number(i.quantity),
+          unitPrice: Number(i.unitPrice),
+        })),
+      };
+      await api.post('/transactions', { ...body, requestId: createUid() });
+      toast.success(`Transaksi disimpan (${voiceItems.length} item)`);
+      clearVoice();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Gagal menyimpan transaksi');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <AppSidebar>
@@ -62,7 +149,21 @@ function Transactions() {
           </TabsList>
 
           <TabsContent value="voice">
-            <VoicePanel />
+            <VoicePanel
+              onResult={handleVoiceResult}
+              side={
+                <VoiceCart
+                  type={voiceType}
+                  items={voiceItems}
+                  submitting={submitting}
+                  onSelectType={setVoiceType}
+                  onPatchItem={patchVoiceItem}
+                  onRemoveItem={removeVoiceItem}
+                  onClear={clearVoice}
+                  onSubmit={handleVoiceSubmit}
+                />
+              }
+            />
           </TabsContent>
           <TabsContent value="manual">
             <ManualPanel />

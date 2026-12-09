@@ -49,3 +49,44 @@ export function newTransactionItem(): TransactionItemDraft {
     unitPrice: '',
   };
 }
+
+/* ------------------------------------------------------------------ */
+/* Pemetaan hasil AI (suara) → draf transaksi.                        */
+/* ------------------------------------------------------------------ */
+
+export interface ExtractResult {
+  transaction_type?: 'pembelian' | 'penjualan' | 'pengeluaran' | null;
+  item_name?: string | null;
+  quantity?: number | null;
+  unit?: string | null;
+  price_idr?: number | null;
+}
+
+const TYPE_MAP = {
+  pembelian: 'pembelian-bahan',
+  penjualan: 'penjualan',
+  pengeluaran: 'pengeluaran',
+} as const;
+
+export function draftFromExtract(result: ExtractResult): TransactionDraft {
+  const type = TYPE_MAP[result.transaction_type ?? 'penjualan'] ?? 'penjualan';
+  const draft: TransactionDraft = {
+    type,
+    date: new Date().toISOString().slice(0, 10),
+    category: '',
+    source: 'voice',
+    items: [
+      {
+        key: 'voice-item',
+        itemName: result.item_name ?? '',
+        quantity: result.quantity != null ? String(result.quantity) : '',
+        unit: result.unit ?? '',
+        unitPrice: result.price_idr != null ? String(result.price_idr) : '',
+      },
+    ],
+  };
+  if (type === 'penjualan') {
+    draft.paymentStatus = 'lunas';
+  }
+  return draft;
+}

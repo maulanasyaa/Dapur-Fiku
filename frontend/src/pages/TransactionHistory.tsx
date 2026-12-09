@@ -4,6 +4,7 @@ import { Calendar as CalendarIcon, LayoutGrid } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { DateRange } from 'react-day-picker';
 import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
 
 import AppSidebar from '@/components/sidebar/AppSidebar';
 import { useAppPreferences } from '@/providers/app-preferences';
@@ -22,6 +23,7 @@ import {
   PopoverComponent,
 } from '@/components/transaction-history/TransactionFilters';
 import { TransactionHistoryList } from '@/components/transaction-history/TransactionHistoryList';
+import { SummaryDialog } from '@/components/transaction-history/SummaryDialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   fetchTransactionDetail,
@@ -62,6 +64,7 @@ function TransactionHistory() {
     null
   );
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
+  const [summaryOpen, setSummaryOpen] = useState(false);
 
   const dateTriggerName =
     dateRange?.from && dateRange.to
@@ -138,14 +141,26 @@ function TransactionHistory() {
     <AppSidebar>
       <div className="mx-auto w-full max-w-md px-4 py-4 sm:max-w-xl lg:max-w-6xl lg:px-8 lg:py-8">
         <header className="mb-4 flex flex-col lg:mb-8">
-          <h1 className="font-heading text-3xl font-semibold lg:text-5xl">
-            Riwayat Transaksi
-          </h1>
-          <p className="mt-1 text-muted-foreground">
-            Lihat semua transaksi Anda di sini
-          </p>
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+            <div>
+              <h1 className="font-heading text-3xl font-semibold lg:text-5xl">
+                Riwayat Transaksi
+              </h1>
+              <p className="mt-1 text-muted-foreground">
+                Lihat semua transaksi Anda di sini
+              </p>
+            </div>
 
-          <div className="flex flex-row gap-2">
+            <Button
+              type="button"
+              onClick={() => setSummaryOpen(true)}
+              className="w-fit bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              Ringkasan
+            </Button>
+          </div>
+
+          <div className="mt-3 flex flex-row gap-2">
             <PopoverComponent
               openPopover={openDate}
               setOpenPopover={setOpenDate}
@@ -216,6 +231,13 @@ function TransactionHistory() {
         transaction={editTarget}
         onClose={() => setEditTarget(null)}
         onSaved={handleEditSaved}
+      />
+
+      <SummaryDialog
+        open={summaryOpen}
+        onOpenChange={setSummaryOpen}
+        startDate={dateRange?.from ? format(dateRange.from, 'yyyy-MM-dd') : undefined}
+        endDate={dateRange?.to ? format(dateRange.to, 'yyyy-MM-dd') : undefined}
       />
     </AppSidebar>
   );
