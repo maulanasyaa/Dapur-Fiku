@@ -4,7 +4,6 @@ import {
   Mic,
   Quote,
   RotateCcw,
-  Sparkles,
   Square,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
