@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import {
-  askAssistant,
+  answerQuestion,
   extractTransaction,
   summarizeTransactions,
 } from '../services/ai.service.js';
@@ -24,7 +24,7 @@ export const predict = async (
   next: NextFunction
 ) => {
   try {
-    const result = await askAssistant(req.validated?.body);
+    const result = await answerQuestion(req.validated?.body);
     return res.json(result);
   } catch (error) {
     next(error);
