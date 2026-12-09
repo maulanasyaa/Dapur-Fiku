@@ -28,7 +28,7 @@ const TESTIMONIAL = {
 
 const CURRENT_YEAR = new Date().getFullYear();
 
-function BakeryHeroImage(): JSX.Element {
+function KitchenHeroImage(): JSX.Element {
   return (
     <figure className="relative w-full max-w-[850px] overflow-hidden rounded-[22px]">
       <img
@@ -115,7 +115,7 @@ function HeroSection(): JSX.Element {
 
       {/* Gambar dapur */}
       <div className="relative z-10 mt-7">
-        <BakeryHeroImage />
+        <KitchenHeroImage />
       </div>
 
       {/* Testimoni */}
