@@ -11,7 +11,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
-import type { Transaction, TransactionActions } from '@/types/transaction';
+import type { Transaction, TransactionCallbacks } from '@/types/transaction';
 
 import { formatListDate, formatListTime, formatRupiah } from './formatters';
 import { STATUS_CONFIG, TYPE_CONFIG } from './transactionConfig';
@@ -24,7 +24,7 @@ export function TransactionTable({
   onSelect,
   onEdit,
   onDelete,
-}: Pick<TransactionActions, 'onSelect' | 'onEdit' | 'onDelete'> & {
+}: Pick<TransactionCallbacks, 'onSelect' | 'onEdit' | 'onDelete'> & {
   transactions: Transaction[];
 }) {
   return (
