@@ -42,7 +42,6 @@ import {
   Mic,
   ScrollText,
   Settings,
-  Sparkles,
   UtensilsCrossed,
 } from 'lucide-react';
 
@@ -68,11 +67,6 @@ const data = {
           title: 'Riwayat Transaksi',
           url: '/transaction-history',
           icon: ScrollText,
-        },
-        {
-          title: 'Tanya AI',
-          url: '/tanya',
-          icon: Sparkles,
         },
         {
           title: 'HPP & Menu',

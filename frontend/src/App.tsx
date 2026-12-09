@@ -4,6 +4,8 @@ import { type JSX } from 'react';
 import { FloatingThemeToggle } from '@/components/FloatingThemeToggle';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { Toaster } from '@/components/ui/sonner';
+import { TanyaFab } from '@/components/tanya/TanyaFab';
+import { useAuth } from '@/providers/AuthContext';
 import Login from '@/pages/Login';
 import Register from '@/pages/Register';
 import { Route, Routes } from 'react-router-dom';
@@ -14,9 +16,9 @@ import Settings from './pages/Settings';
 import IngredientStock from './pages/IngredientStock';
 import TransactionHistory from './pages/TransactionHistory';
 import Transactions from './pages/Transactions';
-import Tanya from './pages/Tanya';
 
 function App(): JSX.Element {
+  const { user } = useAuth();
   return (
     <>
       <Routes>
@@ -58,14 +60,6 @@ function App(): JSX.Element {
           }
         />
         <Route
-          path="/tanya"
-          element={
-            <ProtectedRoute>
-              <Tanya />
-            </ProtectedRoute>
-          }
-        />
-        <Route
           path="/hpp-menu"
           element={
             <ProtectedRoute>
@@ -82,6 +76,7 @@ function App(): JSX.Element {
           }
         />
       </Routes>
+      {user && <TanyaFab />}
       <FloatingThemeToggle />
       <Toaster position="top-center" />
     </>
