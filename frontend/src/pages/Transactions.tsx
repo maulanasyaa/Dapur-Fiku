@@ -12,6 +12,7 @@ import {
   newTransactionItem,
   type ExtractResult,
   type TransactionItemDraft,
+  type VoiceCartItem,
 } from '@/components/transactions/transactions-form';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
@@ -35,30 +36,18 @@ function Transactions() {
   // Subscribe ke preferensi agar format uang re-render saat berubah.
   useAppPreferences();
   const [mode, setMode] = useState<Mode>('voice');
-  const [voiceType, setVoiceType] = useState<TransactionType | null>(null);
-  const [voiceItems, setVoiceItems] = useState<TransactionItemDraft[]>([]);
+  const [voiceItems, setVoiceItems] = useState<VoiceCartItem[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
   const handleVoiceResult = (result: ExtractResult) => {
     const draft = draftFromExtract(result);
     const item = draft.items[0];
-    // Key unik per item — wajib, karena draft AI memakai key sama ('voice-item').
-    const cartItem: TransactionItemDraft = {
+    const cartItem: VoiceCartItem = {
       ...newTransactionItem(),
       ...item,
+      type: draft.type,
       key: createUid(),
     };
-    if (!voiceType) {
-      setVoiceType(draft.type);
-      setVoiceItems((prev) => [...prev, cartItem]);
-      return;
-    }
-    if (draft.type !== voiceType) {
-      toast.error(
-        'Jenis transaksi harus sama dalam satu sesi. Selesaikan atau bersihkan dulu.'
-      );
-      return;
-    }
     setVoiceItems((prev) => [...prev, cartItem]);
   };
 
@@ -72,38 +61,56 @@ function Transactions() {
 
   const clearVoice = () => {
     setVoiceItems([]);
-    setVoiceType(null);
   };
 
   const handleVoiceSubmit = async () => {
-    if (voiceItems.length === 0 || !voiceType) return;
-    const itemsValid = voiceItems.every((i) => {
-      const qty = Number(i.quantity);
-      const price = Number(i.unitPrice);
-      const hasName = voiceType === 'pembelian-bahan' ? !!i.ingredientId : !!i.itemName.trim();
-      return hasName && Number.isFinite(qty) && qty > 0 && Number.isFinite(price) && price >= 0;
-    });
-    if (!itemsValid) {
-      toast.error('Lengkapi semua item (nama/bahan, jumlah, harga)');
-      return;
+    if (voiceItems.length === 0) return;
+
+    // Kelompokkan item berdasarkan jenis; tiap jenis jadi satu transaksi.
+    const groups = new Map<TransactionType, VoiceCartItem[]>();
+    for (const item of voiceItems) {
+      const list = groups.get(item.type) ?? [];
+      list.push(item);
+      groups.set(item.type, list);
     }
+
+    for (const [type, items] of groups) {
+      const itemsValid = items.every((i) => {
+        const qty = Number(i.quantity);
+        const price = Number(i.unitPrice);
+        const hasName =
+          type === 'pembelian-bahan' ? !!i.ingredientId : !!i.itemName.trim();
+        return (
+          hasName && Number.isFinite(qty) && qty > 0 && Number.isFinite(price) && price >= 0
+        );
+      });
+      if (!itemsValid) {
+        toast.error(`Lengkapi semua item ${type} (nama/bahan, jumlah, harga)`);
+        return;
+      }
+    }
+
     setSubmitting(true);
     try {
-      const body = {
-        type: voiceType,
-        date: new Date().toISOString().slice(0, 10),
-        category: voiceType,
-        source: 'voice',
-        items: voiceItems.map((i) => ({
-          ...(voiceType === 'pembelian-bahan'
-            ? { ingredientId: i.ingredientId }
-            : { itemName: i.itemName.trim(), unit: i.unit.trim() }),
-          quantity: Number(i.quantity),
-          unitPrice: Number(i.unitPrice),
-        })),
-      };
-      await api.post('/transactions', { ...body, requestId: createUid() });
-      toast.success(`Transaksi disimpan (${voiceItems.length} item)`);
+      let savedCount = 0;
+      for (const [type, items] of groups) {
+        const body = {
+          type,
+          date: new Date().toISOString().slice(0, 10),
+          category: type,
+          source: 'voice',
+          items: items.map((i) => ({
+            ...(type === 'pembelian-bahan'
+              ? { ingredientId: i.ingredientId }
+              : { itemName: i.itemName.trim(), unit: i.unit.trim() }),
+            quantity: Number(i.quantity),
+            unitPrice: Number(i.unitPrice),
+          })),
+        };
+        await api.post('/transactions', { ...body, requestId: createUid() });
+        savedCount += 1;
+      }
+      toast.success(`${savedCount} transaksi disimpan`);
       clearVoice();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Gagal menyimpan transaksi');
@@ -153,10 +160,8 @@ function Transactions() {
               onResult={handleVoiceResult}
               side={
                 <VoiceCart
-                  type={voiceType}
                   items={voiceItems}
                   submitting={submitting}
-                  onSelectType={setVoiceType}
                   onPatchItem={patchVoiceItem}
                   onRemoveItem={removeVoiceItem}
                   onClear={clearVoice}

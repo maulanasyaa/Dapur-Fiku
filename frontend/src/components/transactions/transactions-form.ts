@@ -50,6 +50,11 @@ export function newTransactionItem(): TransactionItemDraft {
   };
 }
 
+/** Item dalam sesi suara: membawa jenis transaksinya sendiri. */
+export interface VoiceCartItem extends TransactionItemDraft {
+  type: TransactionType;
+}
+
 /* ------------------------------------------------------------------ */
 /* Pemetaan hasil AI (suara) → draf transaksi.                        */
 /* ------------------------------------------------------------------ */
