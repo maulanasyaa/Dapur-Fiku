@@ -30,6 +30,12 @@ const TYPE_ITEM_LABEL: Record<TransactionType, string> = {
   pengeluaran: 'Keterangan pengeluaran',
 };
 
+const DEFAULT_CATEGORY: Record<TransactionType, string> = {
+  penjualan: 'Penjualan',
+  'pembelian-bahan': 'Bahan Baku',
+  pengeluaran: 'Pengeluaran',
+};
+
 const TYPE_OPTIONS: { value: TransactionType; label: string; hint: string }[] =
   [
     { value: 'penjualan', label: 'Penjualan', hint: 'Jual produk' },
@@ -103,7 +109,7 @@ export default function ManualPanel({
     () => transaction?.date ?? initialDraft?.date ?? format(new Date(), 'yyyy-MM-dd')
   );
   const [category, setCategory] = useState(
-    transaction?.category ?? initialDraft?.category ?? ''
+    transaction?.category ?? initialDraft?.category ?? DEFAULT_CATEGORY.penjualan
   );
   const [description, setDescription] = useState(
     transaction?.description ?? initialDraft?.description ?? ''
@@ -217,6 +223,16 @@ export default function ManualPanel({
       prev.map((i) => (i.key === key ? { ...i, ...patch } : i))
     );
 
+  const handleTypeChange = (next: TransactionType) => {
+    setType(next);
+    // Kategori ikut ganti hanya jika masih default/kosong (bukan editan user).
+    setCategory((prev) =>
+      prev === '' || Object.values(DEFAULT_CATEGORY).includes(prev)
+        ? DEFAULT_CATEGORY[next]
+        : prev
+    );
+  };
+
   function buildDraft(): TransactionDraft | null {
     if (!valid) return null;
     return {
@@ -319,7 +335,7 @@ export default function ManualPanel({
                     aria-pressed={active}
                     // Jenis tidak bisa diubah saat edit.
                     disabled={!!transaction && !active}
-                    onClick={() => setType(opt.value)}
+                    onClick={() => handleTypeChange(opt.value)}
                     className={cn(
                       'rounded-xl border p-3 text-left transition-colors',
                       active
