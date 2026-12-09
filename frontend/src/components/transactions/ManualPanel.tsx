@@ -32,7 +32,7 @@ const TYPE_ITEM_LABEL: Record<TransactionType, string> = {
 
 const TYPE_OPTIONS: { value: TransactionType; label: string; hint: string }[] =
   [
-    { value: 'penjualan', label: 'Penjualan', hint: 'Jual produk/kue' },
+    { value: 'penjualan', label: 'Penjualan', hint: 'Jual produk' },
     { value: 'pembelian-bahan', label: 'Beli Bahan', hint: 'Beli stok' },
     { value: 'pengeluaran', label: 'Pengeluaran', hint: 'Biaya lain' },
   ];
