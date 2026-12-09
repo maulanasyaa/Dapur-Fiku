@@ -47,10 +47,38 @@ function buildKpiEntries(kpi: DashboardKpi): KpiEntry[] {
 
 function DashboardSkeleton() {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-      {Array.from({ length: 5 }).map((_, i) => (
-        <div key={i} className="h-[120px] animate-pulse rounded-2xl bg-muted" />
-      ))}
+    <div className="flex flex-col gap-6">
+      {/* KPI */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div
+            key={i}
+            className="flex h-[120px] animate-pulse flex-col justify-between rounded-2xl border bg-card p-4"
+          >
+            <div className="size-10 rounded-full bg-muted" />
+            <div className="space-y-2">
+              <div className="h-3.5 w-24 rounded bg-muted" />
+              <div className="h-6 w-32 rounded bg-muted" />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Grafik */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div
+            key={i}
+            className="animate-pulse rounded-2xl border bg-card p-5"
+          >
+            <div className="flex items-center justify-between gap-4">
+              <div className="h-5 w-36 rounded bg-muted" />
+              <div className="size-9 rounded-xl bg-muted" />
+            </div>
+            <div className="mt-6 h-44 w-full rounded-xl bg-muted" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
