@@ -18,6 +18,62 @@ import { api } from '@/lib/api';
 import type { Ingredient } from '@/types/ingredient-stock';
 import type { Product } from '@/types/hpp-menu';
 
+function IngredientStockSkeleton() {
+  return (
+    <div className="space-y-6">
+      {/* Ringkasan persediaan */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div
+            key={i}
+            className="animate-pulse space-y-3 rounded-2xl border bg-card p-5"
+          >
+            <div className="h-4 w-24 rounded bg-muted" />
+            <div className="h-8 w-32 rounded bg-muted" />
+          </div>
+        ))}
+      </div>
+
+      {/* Peringatan stok */}
+      <div className="animate-pulse rounded-2xl border bg-card p-4">
+        <div className="h-4 w-2/3 rounded bg-muted" />
+      </div>
+
+      {/* Daftar bahan baku */}
+      <div className="rounded-2xl border bg-card">
+        <div className="flex items-center justify-between border-b px-5 py-4">
+          <div className="h-5 w-40 animate-pulse rounded bg-muted" />
+          <div className="h-9 w-32 animate-pulse rounded-full bg-muted" />
+        </div>
+        <div className="divide-y">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="flex items-center gap-4 px-5 py-4">
+              <div className="size-10 animate-pulse rounded-full bg-muted" />
+              <div className="flex-1 space-y-2">
+                <div className="h-4 w-1/3 animate-pulse rounded bg-muted" />
+                <div className="h-3 w-1/2 animate-pulse rounded bg-muted" />
+              </div>
+              <div className="h-4 w-20 animate-pulse rounded bg-muted" />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Riwayat pergerakan stok */}
+      <div className="animate-pulse rounded-2xl border bg-card">
+        <div className="border-b px-5 py-4">
+          <div className="h-5 w-44 rounded bg-muted" />
+        </div>
+        <div className="space-y-3 p-5">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="h-4 w-full rounded bg-muted" />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function IngredientStock() {
   // Mengambil data dan fungsi pengelolaan bahan baku dari Context.
   const {
@@ -125,25 +181,31 @@ export default function IngredientStock() {
           </div>
         )}
 
-        {/* Menampilkan ringkasan persediaan bahan baku. */}
-        <InventorySummary
-          ingredients={ingredients}
-          movements={movements}
-          products={products}
-        />
+        {isLoading ? (
+          <IngredientStockSkeleton />
+        ) : (
+          <>
+            {/* Menampilkan ringkasan persediaan bahan baku. */}
+            <InventorySummary
+              ingredients={ingredients}
+              movements={movements}
+              products={products}
+            />
 
-        {/* Menampilkan peringatan kondisi stok bahan baku. */}
-        <StockAlert ingredients={ingredients} />
+            {/* Menampilkan peringatan kondisi stok bahan baku. */}
+            <StockAlert ingredients={ingredients} />
 
-        {/* Menampilkan daftar bahan baku dan menyediakan fitur edit. */}
-        <IngredientList
-          ingredients={ingredients}
-          isLoading={isLoading}
-          onEdit={handleEditIngredient}
-          onDelete={deleteIngredient}
-        />
+            {/* Menampilkan daftar bahan baku dan menyediakan fitur edit. */}
+            <IngredientList
+              ingredients={ingredients}
+              isLoading={isLoading}
+              onEdit={handleEditIngredient}
+              onDelete={deleteIngredient}
+            />
 
-        <MovementHistory movements={movements} isLoading={isLoading} />
+            <MovementHistory movements={movements} isLoading={isLoading} />
+          </>
+        )}
 
         {/* Dialog tambah dan edit bahan baku. */}
         <IngredientDialog

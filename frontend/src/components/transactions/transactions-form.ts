@@ -80,6 +80,10 @@ const TYPE_MAP = {
 
 export function draftFromExtract(result: ExtractResult): TransactionDraft {
   const type = TYPE_MAP[result.transaction_type ?? 'penjualan'] ?? 'penjualan';
+  // Jika AI tidak menyebut jumlah (mis. pengeluaran), default 1.
+  // Khusus pembelian: biarkan kosong agar pengguna mengisi (butuh satuan).
+  const defaultQuantity =
+    result.transaction_type === 'pembelian' ? '' : '1';
   const draft: TransactionDraft = {
     type,
     date: new Date().toISOString().slice(0, 10),
@@ -89,7 +93,7 @@ export function draftFromExtract(result: ExtractResult): TransactionDraft {
       {
         key: 'voice-item',
         itemName: result.item_name ?? '',
-        quantity: result.quantity != null ? String(result.quantity) : '',
+        quantity: result.quantity != null ? String(result.quantity) : defaultQuantity,
         unit: result.unit ?? '',
         unitPrice: result.price_idr != null ? String(result.price_idr) : '',
         note: '',

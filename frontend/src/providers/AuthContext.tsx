@@ -15,6 +15,8 @@ interface User {
   name: string;
   email: string;
   role: string;
+  bio?: string | null;
+  avatar?: string | null;
 }
 
 // 2. Bentuk nilai yang disediakan context (yang dikonsumsi komponen lain)
@@ -23,6 +25,7 @@ interface AuthContextType {
   isLoading: boolean;
   login: (user: User) => void; // dipanggil setelah login sukses
   logout: () => Promise<void>; // hapus sesi (cookie + state)
+  refreshMe: () => Promise<void>; // ambil ulang user dari /auth/me
 }
 
 // 3. Buat context object, default undefined (biar bisa deteksi "di luar provider")
@@ -75,6 +78,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // 6. login & logout
   const login = (loggedInUser: User) => setUser(loggedInUser);
 
+  // Ambil ulang profil user dari server (mis. setelah update profil).
+  const refreshMe = async () => {
+    try {
+      const { data } = await api.get<User>('/auth/me');
+      setUser(data);
+    } catch {
+      // biarkan state lama; belum tentu sesi bermasalah
+    }
+  };
+
   // Logout: hapus cookie di BE, lalu kosongkan state.
   // Tetap kosongkan state walau API gagal, agar user tidak terkunci.
   const logout = async () => {
@@ -89,7 +102,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // 7. Render Provider dengan nilai context
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, login, logout, refreshMe }}>
       {children}
     </AuthContext.Provider>
   );

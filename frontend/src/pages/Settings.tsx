@@ -31,10 +31,16 @@ export default function Settings() {
   const [autoStock, setAutoStock] = useState(false);
   const [lowStockWarning, setLowStockWarning] = useState(true);
 
-  function handleSaveProfile(updated: UserProfile) {
-    updateProfile(updated);
-    setProfileOpen(false);
-    toast.success('Profil diperbarui');
+  async function handleSaveProfile(updated: UserProfile) {
+    try {
+      await updateProfile(updated);
+      setProfileOpen(false);
+      toast.success('Profil diperbarui');
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : 'Gagal menyimpan profil'
+      );
+    }
   }
 
   const themes = [

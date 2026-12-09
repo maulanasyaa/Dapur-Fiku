@@ -8,3 +8,9 @@ export interface LoginInput {
   email: string;
   password: string;
 }
+
+export interface UpdateProfileInput {
+  name?: string;
+  bio?: string | null;
+  avatar?: string | null;
+}

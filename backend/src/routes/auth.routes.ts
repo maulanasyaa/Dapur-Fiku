@@ -5,11 +5,13 @@ import {
   me,
   refreshUser,
   registerUser,
+  updateMe,
 } from '../controllers/auth.controller.js';
 import { validate } from '../middlewares/validate.js';
 import {
   loginUserSchema,
   registerUserSchema,
+  updateUserProfileSchema,
 } from '../validators/auth.validator.js';
 
 import { authenticate } from '../middlewares/auth.js';
@@ -31,5 +33,6 @@ router.post('/logout', logoutUser);
 
 // me
 router.get('/me', authenticate, me);
+router.patch('/me', authenticate, validate(updateUserProfileSchema), updateMe);
 
 export default router;

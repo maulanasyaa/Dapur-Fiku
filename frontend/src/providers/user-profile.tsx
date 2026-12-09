@@ -7,6 +7,7 @@ import {
 } from 'react';
 
 import { useAuth } from '@/providers/AuthContext';
+import { api } from '@/lib/api';
 
 export interface UserProfile {
   displayName: string;
@@ -17,7 +18,7 @@ export interface UserProfile {
 
 interface UserProfileContextType {
   profile: UserProfile;
-  updateProfile: (updated: UserProfile) => void;
+  updateProfile: (updated: UserProfile) => Promise<void>;
 }
 
 const UserProfileContext = createContext<UserProfileContextType | undefined>(
@@ -25,7 +26,7 @@ const UserProfileContext = createContext<UserProfileContextType | undefined>(
 );
 
 export function UserProfileProvider({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  const { user, refreshMe } = useAuth();
 
   // Profil awal: kosong, menunggu user login.
   const [profile, setProfile] = useState<UserProfile>({
@@ -49,7 +50,23 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
     }
   }, [user?.id, user?.name, user?.email]);
 
-  const updateProfile = (updated: UserProfile) => setProfile(updated);
+  // Simpan perubahan profil ke server, lalu sinkronkan user di AuthContext.
+  // Optimistic UI: tampilkan dulu, kembali ke nilai lama jika API gagal.
+  const updateProfile = async (updated: UserProfile) => {
+    const previous = profile;
+    setProfile(updated);
+    try {
+      await api.patch('/auth/me', {
+        name: updated.displayName,
+        bio: updated.bio ?? null,
+        avatar: updated.avatar ?? null,
+      });
+      await refreshMe();
+    } catch (error) {
+      setProfile(previous);
+      throw error;
+    }
+  };
 
   return (
     <UserProfileContext.Provider value={{ profile, updateProfile }}>
