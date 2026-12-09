@@ -18,3 +18,31 @@ export const loginUserSchema = z.object({
     password: z.string('Password wajib diisi'),
   }),
 });
+
+export const updateUserProfileSchema = z.object({
+  body: z
+    .object({
+      name: z
+        .string('Nama tidak valid')
+        .trim()
+        .min(1, 'Nama tidak boleh kosong')
+        .max(50, 'Maksimal 50 karakter')
+        .optional(),
+      bio: z
+        .string()
+        .trim()
+        .max(500, 'Maksimal 500 karakter')
+        .nullable()
+        .optional(),
+      avatar: z
+        .string()
+        .trim()
+        .max(2000, 'Maksimal 2000 karakter')
+        .nullable()
+        .optional(),
+    })
+    .refine(
+      (d) => d.name !== undefined || d.bio !== undefined || d.avatar !== undefined,
+      { message: 'Tidak ada data yang diubah' }
+    ),
+});

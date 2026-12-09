@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import * as authServices from '../services/auth.service.js';
-import { LoginInput, RegisterInput } from '../types/auth.js';
+import { LoginInput, RegisterInput, UpdateProfileInput } from '../types/auth.js';
 
 const cookieOptions = {
   httpOnly: true,
@@ -79,6 +79,20 @@ export const refreshUser = async (
 export const me = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const user = await authServices.me(req.user!.id);
+    return res.json(user);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// update profile (nama, bio, avatar)
+export const updateMe = async (
+  req: Request<{}, {}, UpdateProfileInput>,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const user = await authServices.updateMe(req.user!.id, req.body);
     return res.json(user);
   } catch (error) {
     next(error);

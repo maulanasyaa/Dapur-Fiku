@@ -1,7 +1,7 @@
 import argon2 from 'argon2';
 import { db } from '../config/db.js';
 import { env } from '../config/env.js';
-import { LoginInput, RegisterInput } from '../types/auth.js';
+import { LoginInput, RegisterInput, UpdateProfileInput } from '../types/auth.js';
 import { ApiError } from '../utils/ApiError.js';
 import {
   generateRefreshToken,
@@ -93,8 +93,35 @@ export const revokeRefreshToken = async (raw?: string) => {
 export const me = async (id: string) => {
   const user = await db.user.findUnique({
     where: { id },
-    select: { id: true, name: true, email: true, role: true },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      bio: true,
+      avatar: true,
+    },
   });
   if (!user) throw new ApiError(404, 'User tidak ditemukan');
+  return user;
+};
+
+export const updateMe = async (id: string, input: UpdateProfileInput) => {
+  const user = await db.user.update({
+    where: { id },
+    data: {
+      ...(input.name !== undefined && { name: input.name }),
+      bio: input.bio === undefined ? undefined : input.bio,
+      avatar: input.avatar === undefined ? undefined : input.avatar,
+    },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      bio: true,
+      avatar: true,
+    },
+  });
   return user;
 };
