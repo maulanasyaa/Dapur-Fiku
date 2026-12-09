@@ -86,6 +86,7 @@ function toItemDrafts(
     quantity: String(item.quantity),
     unit: item.unit,
     unitPrice: String(item.unitPrice),
+    note: item.note ?? '',
   }));
 }
 
@@ -247,9 +248,10 @@ export default function ManualPanel({
         key: i.key,
         ingredientId: i.ingredientId,
         itemName: i.itemName.trim(),
-        quantity: i.quantity,
+        quantity: i.quantity.trim(),
         unit: i.unit.trim(),
-        unitPrice: i.unitPrice,
+        unitPrice: i.unitPrice.trim(),
+        note: i.note ?? '',
       })),
     };
   }

@@ -42,6 +42,7 @@ interface ApiTransactionDetail extends Omit<
     itemName: string;
     quantity: string;
     unit: string;
+    note?: string | null;
     unitPrice: string;
   }[];
 }

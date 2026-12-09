@@ -292,6 +292,16 @@ export function VoiceCart({
                               <Trash2 className="size-4" />
                             </Button>
                           </div>
+
+                          <Input
+                            value={item.note}
+                            placeholder="Keterangan (opsional)"
+                            maxLength={500}
+                            onChange={(e) =>
+                              onPatchItem(item.key, { note: e.target.value })
+                            }
+                            className="h-8 bg-card text-xs"
+                          />
                         </div>
                       </li>
                     );

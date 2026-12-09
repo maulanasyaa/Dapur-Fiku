@@ -29,6 +29,7 @@ export interface TransactionItem {
   itemName: string;
   quantity: number;
   unit: string;
+  note?: string | null;
   unitPrice: number;
 }
 

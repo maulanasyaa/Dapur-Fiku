@@ -41,6 +41,7 @@ const freeItemSchema = z.object({
   unit: text('Satuan', 20),
   quantity,
   unitPrice,
+  note: z.string().trim().max(500, 'Maksimal 500 karakter').optional(),
 });
 
 // Item pembelian bahan: nama dan satuan diambil dari data bahan.
@@ -48,6 +49,7 @@ const ingredientItemSchema = z.object({
   ingredientId: text('Bahan baku', 100),
   quantity,
   unitPrice,
+  note: z.string().trim().max(500, 'Maksimal 500 karakter').optional(),
 });
 
 const commonFields = {

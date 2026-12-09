@@ -3,12 +3,14 @@ export interface FreeItemInput {
   unit: string;
   quantity: number;
   unitPrice: number;
+  note?: string;
 }
 
 export interface IngredientItemInput {
   ingredientId: string;
   quantity: number;
   unitPrice: number;
+  note?: string;
 }
 
 export type TransactionSource = 'manual' | 'voice';

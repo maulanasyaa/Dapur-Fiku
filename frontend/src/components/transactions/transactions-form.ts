@@ -16,6 +16,8 @@ export interface TransactionItemDraft {
   quantity: string;
   unit: string;
   unitPrice: string;
+  /** keterangan opsional */
+  note: string;
 }
 
 /** Header + items transaksi, sesuai bentuk yang akan dikirim ke API */
@@ -47,6 +49,7 @@ export function newTransactionItem(): TransactionItemDraft {
     quantity: '1',
     unit: '',
     unitPrice: '',
+    note: '',
   };
 }
 
@@ -87,6 +90,7 @@ export function draftFromExtract(result: ExtractResult): TransactionDraft {
         quantity: result.quantity != null ? String(result.quantity) : '',
         unit: result.unit ?? '',
         unitPrice: result.price_idr != null ? String(result.price_idr) : '',
+        note: '',
       },
     ],
   };

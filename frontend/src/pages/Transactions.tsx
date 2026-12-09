@@ -108,6 +108,7 @@ function Transactions() {
                 }),
             quantity: Number(i.quantity),
             unitPrice: Number(i.unitPrice),
+            note: i.note.trim() || undefined,
           })),
         };
         if (type === 'penjualan') {
