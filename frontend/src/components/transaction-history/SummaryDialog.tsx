@@ -135,7 +135,7 @@ function MetricCard({
 function SummarySkeleton() {
   return (
     <div className="space-y-5 animate-pulse">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
           <div
             key={index}
@@ -239,7 +239,7 @@ export function SummaryDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl gap-0 overflow-y-auto p-0">
+      <DialogContent className="max-h-[90vh] w-[calc(100%-2rem)] max-w-3xl gap-0 overflow-y-auto p-0 xl:max-w-4xl">
         {/* Header */}
         <DialogHeader className="border-b border-border px-5 py-5 text-left sm:px-6">
           <div className="mb-3 flex items-center justify-between">
@@ -312,7 +312,7 @@ export function SummaryDialog({
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                   <MetricCard
                     label="Penjualan"
                     amount={metrics.sales.amount}
