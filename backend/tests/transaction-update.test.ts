@@ -51,7 +51,7 @@ const move = (id: string, type: string, quantity: number) =>
 const corrections = () =>
   db.stockMovement.findMany({
     where: { note: 'Koreksi pembelian' },
-    select: { ingredientId: true, type: true, quantity: true },
+    select: { ingredientId: true, type: true, quantity: true, date: true },
   });
 
 beforeEach(async () => {
@@ -96,6 +96,19 @@ describe('PUT /transactions/:id — penjualan', () => {
     expect(res.body.updatedAt).not.toBe(saved.updatedAt);
     expect(await db.transactionItem.count()).toBe(2);
     expect(await stockOf(flour.id)).toBe(10);
+  });
+
+  it('mengubah transaksi tidak mengubah source', async () => {
+    const saved = await create({
+      type: 'penjualan',
+      paymentStatus: 'menunggu',
+      source: 'voice',
+      items: [item],
+    });
+    const res = await put(saved, { paymentStatus: 'lunas', items: [item] });
+
+    expect(res.status).toBe(200);
+    expect(res.body.source).toBe('voice');
   });
 
   it('menolak data usang (409) tanpa mengubah apa pun', async () => {
@@ -144,6 +157,12 @@ describe('PUT /transactions/:id — stok pembelian', () => {
       ['in', 3],
       ['out', 6],
     ]);
+    // Koreksi memakai tanggal transaksi, sama seperti pembelian asli.
+    expect(
+      (await corrections()).every(
+        (c) => c.date.toISOString().slice(0, 10) === '2026-12-07'
+      )
+    ).toBe(true);
     // Catatan pembelian asli tetap terhubung ke itemnya.
     expect(
       await db.stockMovement.count({

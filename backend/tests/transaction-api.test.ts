@@ -73,6 +73,19 @@ describe('POST /transactions — menyimpan', () => {
     expect(await stockOf(flour.id)).toBe(10);
   });
 
+  it('menyimpan source voice saat dikirim', async () => {
+    const res = await post(sale({ source: 'voice' }));
+
+    expect(res.status).toBe(201);
+    expect(res.body.source).toBe('voice');
+  });
+
+  it('menolak source yang tidak dikenal', async () => {
+    const res = await post(sale({ source: 'suara' }));
+
+    expect(res.status).toBe(422);
+  });
+
   it('menyimpan pembelian: nama & satuan dari bahan, stok bertambah', async () => {
     const flour = await createFlour();
     const res = await post(
