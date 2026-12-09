@@ -84,18 +84,27 @@ export function VoiceCart({
       TYPE_META.map((meta) => ({
         ...meta,
         rows: items.filter((item) => item.type === meta.value),
+        subtotal: items
+          .filter((item) => item.type === meta.value)
+          .reduce(
+            (sum, i) =>
+              sum + (Number(i.quantity) || 0) * (Number(i.unitPrice) || 0),
+            0
+          ),
       })).filter((group) => group.rows.length > 0),
     [items]
   );
 
-  const total = useMemo(
+  const net = useMemo(
     () =>
-      items.reduce(
-        (sum, i) => sum + (Number(i.quantity) || 0) * (Number(i.unitPrice) || 0),
-        0
-      ),
+      items.reduce((sum, i) => {
+        const amount = (Number(i.quantity) || 0) * (Number(i.unitPrice) || 0);
+        return i.type === 'penjualan' ? sum + amount : sum - amount;
+      }, 0),
     [items]
   );
+
+  const isPositive = net >= 0;
 
   const rupiah = new Intl.NumberFormat('id-ID', {
     style: 'currency',
@@ -129,6 +138,16 @@ export function VoiceCart({
                   </span>
                   <span className="text-xs text-muted-foreground">
                     {group.rows.length} item
+                  </span>
+                  <span
+                    className={`ml-auto text-sm font-semibold tabular-nums ${
+                      group.value === 'penjualan'
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : 'text-rose-700 dark:text-rose-400'
+                    }`}
+                  >
+                    {group.value === 'penjualan' ? '+' : '−'}
+                    {rupiah.format(group.subtotal)}
                   </span>
                 </div>
 
@@ -284,9 +303,18 @@ export function VoiceCart({
         )}
 
         <div className="flex items-center justify-between border-t pt-3">
-          <span className="text-sm text-muted-foreground">Total</span>
-          <span className="font-heading text-2xl font-semibold tabular-nums">
-            {rupiah.format(total)}
+          <span className="text-sm text-muted-foreground">
+            {groups.length > 1 ? 'Selisih (pemasukan − biaya)' : 'Selisih'}
+          </span>
+          <span
+            className={`font-heading text-2xl font-semibold tabular-nums ${
+              isPositive
+                ? 'text-emerald-700 dark:text-emerald-400'
+                : 'text-rose-700 dark:text-rose-400'
+            }`}
+          >
+            {isPositive ? '+' : '−'}
+            {rupiah.format(Math.abs(net))}
           </span>
         </div>
 
