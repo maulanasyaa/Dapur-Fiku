@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useIngredients } from '@/providers/IngredientsContext';
+import { useHppMenu } from '@/hooks/useHppMenu';
 import type { TransactionType } from '@/types/transaction';
 import {
   type TransactionItemDraft,
@@ -36,6 +37,7 @@ export function VoiceCart({
   onSubmit,
 }: VoiceCartProps) {
   const { ingredients, isLoading: loadingIngredients } = useIngredients();
+  const { products, isLoading: loadingProducts } = useHppMenu();
 
   // Auto-match nama bahan ke daftar bahan (hasil AI).
   useEffect(() => {
@@ -111,8 +113,12 @@ export function VoiceCart({
                 <ul className="space-y-3">
                   {group.rows.map((item) => {
                     const isPurchase = item.type === 'pembelian-bahan';
+                    const isSale = item.type === 'penjualan';
                     const ingredient = isPurchase
                       ? ingredients.find((i) => i.id === item.ingredientId)
+                      : undefined;
+                    const product = isSale
+                      ? products.find((p) => p.name === item.itemName)
                       : undefined;
                     return (
                       <li key={item.key} className="rounded-xl bg-muted p-3">
@@ -135,6 +141,35 @@ export function VoiceCart({
                                 {ingredients.map((i) => (
                                   <option key={i.id} value={i.id}>
                                     {i.name}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          ) : isSale ? (
+                            <div className="space-y-1">
+                              <Label className="text-xs">Produk</Label>
+                              <select
+                                value={product?.name ?? ''}
+                                onChange={(e) => {
+                                  const chosen = products.find(
+                                    (p) => p.name === e.target.value
+                                  );
+                                  if (chosen) {
+                                    onPatchItem(item.key, {
+                                      itemName: chosen.name,
+                                      unitPrice: String(chosen.price),
+                                      unit: chosen.recipe?.yieldUnit ?? '',
+                                    });
+                                  }
+                                }}
+                                className="h-9 w-full rounded-md border border-input bg-card px-2 text-sm"
+                              >
+                                <option value="">
+                                  {loadingProducts ? 'Memuat...' : 'Pilih produk'}
+                                </option>
+                                {products.map((p) => (
+                                  <option key={p.id} value={p.name}>
+                                    {p.name}
                                   </option>
                                 ))}
                               </select>
@@ -175,7 +210,9 @@ export function VoiceCart({
                                 value={
                                   isPurchase
                                     ? (ingredient?.unit ?? '')
-                                    : item.unit
+                                    : isSale
+                                      ? (product?.recipe?.yieldUnit ?? item.unit)
+                                      : item.unit
                                 }
                                 readOnly={isPurchase}
                                 placeholder={isPurchase ? 'Otomatis' : 'pcs'}
