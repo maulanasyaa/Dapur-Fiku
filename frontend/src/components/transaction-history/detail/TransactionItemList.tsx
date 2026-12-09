@@ -35,17 +35,20 @@ export function TransactionItemList({
   const type = TYPE_CONFIG[transaction.type];
 
   return (
-    <section className="flex flex-col gap-4">
-      <SectionTitle className="hidden lg:block">Detail Item</SectionTitle>
+    <section className="flex flex-col gap-4 min-w-0">
+      <SectionTitle className="hidden lg:block">
+        Detail Item
+      </SectionTitle>
 
       <div className="overflow-hidden rounded-2xl border bg-card">
         <div className="bg-secondary px-4 py-3 font-heading text-lg font-medium lg:hidden">
           Detail Item
         </div>
+
         <div
           className={cn(
             ITEM_GRID,
-            'hidden bg-secondary px-4 py-3 text-sm font-medium lg:grid'
+            'hidden min-w-[32rem] bg-secondary px-4 py-3 text-sm font-medium lg:grid'
           )}
         >
           <span>Item</span>
@@ -65,7 +68,7 @@ export function TransactionItemList({
                 key={item.id}
                 className={cn(
                   ITEM_GRID,
-                  'px-4 py-3 text-xs tabular-nums lg:py-4 lg:text-sm'
+                  'min-w-[32rem] px-4 py-3 text-xs tabular-nums lg:py-4 lg:text-sm'
                 )}
               >
                 <div className="flex min-w-0 items-center gap-2 lg:gap-3">
@@ -75,8 +78,10 @@ export function TransactionItemList({
                   >
                     <Package className="size-3.5 lg:size-5" />
                   </span>
-                  <span className="min-w-[8rem] font-medium break-words lg:min-w-0">
+
+                  <span className="min-w-0 flex-1 break-words font-medium">
                     {item.itemName}
+
                     {item.note ? (
                       <span className="block text-xs font-normal text-muted-foreground">
                         {item.note}
@@ -84,12 +89,15 @@ export function TransactionItemList({
                     ) : null}
                   </span>
                 </div>
+
                 <span className="text-center">
                   {formatQuantity(item.quantity)} {item.unit}
                 </span>
+
                 <span className="text-right">
                   {formatRupiah(item.unitPrice)}
                 </span>
+
                 <span className="text-right">
                   {formatRupiah(item.quantity * item.unitPrice)}
                 </span>
@@ -102,6 +110,7 @@ export function TransactionItemList({
           <span className="font-heading text-lg font-semibold lg:text-xl">
             Total
           </span>
+
           <span
             className={cn(
               'font-heading text-lg font-semibold tabular-nums lg:text-xl',
