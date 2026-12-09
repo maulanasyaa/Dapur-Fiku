@@ -1,4 +1,4 @@
-import axios, { AxiosError, type AxiosInstance } from 'axios';
+import axios, { AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
 
 interface ApiErrorResponse {
   message?: string;
@@ -26,18 +26,47 @@ function isAuthPath(url: string | undefined): boolean {
   return (
     url.startsWith('/auth/login') ||
     url.startsWith('/auth/register') ||
-    url.startsWith('/auth/me')
+    url.startsWith('/auth/me') ||
+    url.startsWith('/auth/refresh')
   );
+}
+
+// Refresh token (satu diproses untuk semua request bersamaan).
+let refreshPromise: Promise<boolean> | null = null;
+function refreshAccessToken(): Promise<boolean> {
+  if (!refreshPromise) {
+    refreshPromise = api
+      .post('/auth/refresh')
+      .then(() => true)
+      .catch(() => false)
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
 }
 
 api.interceptors.response.use(
   (res) => res,
-  (error: AxiosError<ApiErrorResponse>) => {
+  async (error: AxiosError<ApiErrorResponse>) => {
     const status = error.response?.status;
     const url = error.config?.url;
 
     if (status === 401 && !isAuthPath(url)) {
-      // Token kedaluwarsa — biarkan AuthProvider yang menangani (logout).
+      const config = error.config as
+        | (InternalAxiosRequestConfig & { _retry?: boolean })
+        | undefined;
+
+      // Coba perpanjang sesi sekali, lalu ulangi request asli.
+      if (config && !config._retry) {
+        config._retry = true;
+        const refreshed = await refreshAccessToken();
+        if (refreshed) {
+          return api(config);
+        }
+      }
+
+      // Refresh gagal — token kedaluwarsa; biarkan AuthProvider yang menangani.
       unauthorizedHandler?.();
     }
 
