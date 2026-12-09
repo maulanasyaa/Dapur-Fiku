@@ -11,6 +11,8 @@ export default defineConfig({
     },
   },
   server: {
+    host: true,
+    allowedHosts: ['hermes-vps.taildc04d6.ts.net'],
     proxy: {
       '/api': {
         target: 'http://localhost:3000',
