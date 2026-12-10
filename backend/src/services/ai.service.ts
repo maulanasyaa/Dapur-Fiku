@@ -1,6 +1,7 @@
 import { ApiError } from '../utils/ApiError.js';
-import { db } from '../config/db.js';
+import { db, Prisma } from '../config/db.js';
 import { env } from '../config/env.js';
+import { logger } from '../config/logger.js';
 
 const AI_SERVICE_URL = env.AI_SERVICE_URL;
 const TIMEOUT_MS = 10_000;
@@ -283,7 +284,7 @@ function toAiTransaction(transaction: {
   totalAmount: { toNumber(): number };
   items: { itemName: string; quantity: { toNumber(): number }; unit: string }[];
 }) {
-  const entry: Record<string, unknown> = {
+  const entry: Record<string, string | number> = {
     transaction_type:
       transaction.type === 'pembelian-bahan' ? 'pembelian' : transaction.type,
     date: transaction.date.toISOString().slice(0, 10),
@@ -334,6 +335,56 @@ export const summarizeTransactions = async (
     };
   }
 
+  const payload = {
+    period_label: periodLabel,
+    transactions: transactions.map(toAiTransaction),
+  };
+  const history = {
+    userId,
+    feature: 'summary',
+    request: { periodLabel, startDate, endDate, ...payload },
+  };
+
+  let ai: Record<string, unknown>;
+  try {
+    ai = await requestSummary(payload);
+  } catch (error) {
+    await saveGenAiHistory({
+      ...history,
+      status: 'error',
+      errorMessage: error instanceof Error ? error.message : String(error),
+    });
+    throw error;
+  }
+
+  await saveGenAiHistory({
+    ...history,
+    status: 'success',
+    prompt: optionalString(ai.prompt),
+    response: optionalString(ai.summary),
+    llmOutput: optionalString(ai.llm_output),
+    source: optionalString(ai.source),
+    model: optionalString(ai.model),
+    fallbackReason: optionalString(ai.fallback_reason),
+  });
+
+  // Angka selalu dari backend, AI hanya narasi.
+  return { ...ai, metrics: computeMetrics(transactions) };
+};
+
+const optionalString = (value: unknown) =>
+  typeof value === 'string' ? value : null;
+
+// Gagal menyimpan riwayat tidak boleh menggagalkan ringkasan yang sudah jadi.
+async function saveGenAiHistory(data: Prisma.GenAiHistoryUncheckedCreateInput) {
+  try {
+    await db.genAiHistory.create({ data });
+  } catch (error) {
+    logger.error({ err: error }, 'Gagal menyimpan riwayat Gen AI');
+  }
+}
+
+async function requestSummary(payload: unknown) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
@@ -341,10 +392,7 @@ export const summarizeTransactions = async (
     const response = await fetch(`${AI_SERVICE_URL}/summary`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        period_label: periodLabel,
-        transactions: transactions.map(toAiTransaction),
-      }),
+      body: JSON.stringify(payload),
       signal: controller.signal,
     });
 
@@ -362,9 +410,7 @@ export const summarizeTransactions = async (
     if (!response.ok) {
       throw new ApiError(502, 'Layanan AI sedang bermasalah');
     }
-    const ai = JSON.parse(raw) as Record<string, unknown>;
-    // Angka selalu dari backend, AI hanya narasi.
-    return { ...ai, metrics: computeMetrics(transactions) };
+    return JSON.parse(raw) as Record<string, unknown>;
   } catch (error) {
     if (error instanceof ApiError) throw error;
     if (error instanceof Error && error.name === 'AbortError') {
@@ -374,4 +420,11 @@ export const summarizeTransactions = async (
   } finally {
     clearTimeout(timer);
   }
-};
+}
+
+export const listGenAiHistory = (userId: string, { limit }: { limit: number }) =>
+  db.genAiHistory.findMany({
+    where: { userId },
+    orderBy: { createdAt: 'desc' },
+    take: limit,
+  });
