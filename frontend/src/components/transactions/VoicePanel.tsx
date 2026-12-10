@@ -6,7 +6,7 @@ import {
   RotateCcw,
   Square,
 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useState, useRef, type ReactNode } from 'react';
 import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
@@ -55,8 +55,12 @@ export default function VoicePanel({ onResult, side }: VoicePanelProps) {
   const hasTranscript = transcript.length > 0;
 
   const [processing, setProcessing] = useState(false);
+  // Guard sinkron anti double-submit (klik ganda sebelum state render).
+  const processingRef = useRef(false);
 
   const handleProcess = async () => {
+    if (processingRef.current) return;
+    processingRef.current = true;
     setProcessing(true);
     try {
       const { data } = await api.post<ExtractResult>('/ai/extract', {
@@ -71,6 +75,7 @@ export default function VoicePanel({ onResult, side }: VoicePanelProps) {
         err instanceof Error ? err.message : 'Gagal memproses suara'
       );
     } finally {
+      processingRef.current = false;
       setProcessing(false);
     }
   };
