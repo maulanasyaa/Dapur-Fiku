@@ -14,6 +14,20 @@ export const listIngredients = async () => {
   return items;
 };
 
+/** Kode otomatis berikutnya: BB-001, BB-002, … */
+export async function nextIngredientCode(): Promise<string> {
+  const rows = await db.ingredient.findMany({
+    where: { code: { startsWith: 'BB-' } },
+    select: { code: true },
+  });
+  let max = 0;
+  for (const { code } of rows) {
+    const m = /^BB-(\d+)$/.exec(code);
+    if (m) max = Math.max(max, Number(m[1]));
+  }
+  return `BB-${String(max + 1).padStart(3, '0')}`;
+}
+
 export const getIngredientById = async (id: string) => {
   const item = await db.ingredient.findUnique({
     where: { id },
@@ -26,8 +40,10 @@ export const getIngredientById = async (id: string) => {
 };
 
 export const createIngredient = async (input: IngredientInput) => {
+  // Kode otomatis bila tidak diberikan: BB-001, BB-002, …
+  const code = input.code ?? (await nextIngredientCode());
   const exists = await db.ingredient.findUnique({
-    where: { code: input.code },
+    where: { code },
   });
   if (exists) throw new ApiError(409, 'Kode bahan baku sudah terpakai');
 
@@ -37,7 +53,7 @@ export const createIngredient = async (input: IngredientInput) => {
   return db.$transaction(async (tx) => {
     const created = await tx.ingredient.create({
       data: {
-        code: input.code,
+        code,
         name: input.name,
         category: input.category,
         unit: input.unit,

@@ -80,7 +80,6 @@ export default function IngredientDialog({
     const minimumStock = Number(form.minimumStock);
 
     if (
-      !form.code.trim() ||
       !form.name.trim() ||
       !form.category.trim() ||
       !Number.isFinite(unitPrice) ||
@@ -94,7 +93,9 @@ export default function IngredientDialog({
     }
 
     onSave({
-      code: form.code.trim(),
+      // Saat tambah, kode dihilangkan agar backend membuat otomatis.
+      // Saat edit, kode ikut dikirim (identitas tetap).
+      ...(ingredient ? { code: form.code.trim() } : {}),
       name: form.name.trim(),
       category: form.category.trim(),
       unit: form.unit,
@@ -117,17 +118,25 @@ export default function IngredientDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="code">Kode Bahan</Label>
-            <Input
-              id="code"
-              name="code"
-              placeholder="Contoh: BB-009"
-              value={form.code}
-              onChange={handleChange}
-              required
-            />
-          </div>
+          {ingredient ? (
+            <div className="space-y-2">
+              <Label htmlFor="code">Kode Bahan</Label>
+              <Input
+                id="code"
+                name="code"
+                value={form.code}
+                readOnly
+                className="bg-muted text-muted-foreground"
+              />
+              <p className="text-xs text-muted-foreground">
+                Kode tidak dapat diubah setelah bahan dibuat.
+              </p>
+            </div>
+          ) : (
+            <div className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
+              Kode bahan akan dibuat otomatis oleh sistem.
+            </div>
+          )}
 
           <div className="space-y-2">
             <Label htmlFor="name">Nama Bahan</Label>
