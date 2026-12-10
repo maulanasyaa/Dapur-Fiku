@@ -18,6 +18,7 @@ model User {
   autoStockEnabled Boolean  @default(false)
   transactions     Transaction[]
   refreshTokens    RefreshToken[]
+  genAiHistories   GenAiHistory[]
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 }
@@ -150,4 +151,24 @@ model TransactionItem {
 
   @@index([transactionId, sortOrder])
   @@index([ingredientId])
+}
+
+// Riwayat setiap permintaan & respons Gen AI (ringkasan transaksi), termasuk yang gagal.
+model GenAiHistory {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  feature        String // summary
+  request        Json // payload yang dikirim ke AI service
+  prompt         String? // prompt final ke model Gen AI (null jika tidak sampai ke model)
+  response       String? // narasi yang dikembalikan ke pengguna
+  llmOutput      String? // keluaran mentah model sebelum verifikasi angka
+  source         String? // gemini | template
+  model          String?
+  fallbackReason String?
+  status         String // success | error
+  errorMessage   String?
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, createdAt])
 }

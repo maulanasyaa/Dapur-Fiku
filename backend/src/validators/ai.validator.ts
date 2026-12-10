@@ -21,6 +21,17 @@ export const predictSchema = z.object({
   }),
 });
 
+export const summaryHistorySchema = z.object({
+  query: z.object({
+    limit: z.coerce
+      .number('limit harus berupa angka')
+      .int('limit harus bilangan bulat')
+      .min(1, 'limit minimal 1')
+      .max(100, 'limit maksimal 100')
+      .default(20),
+  }),
+});
+
 export const summarySchema = z.object({
   body: z
     .object({
