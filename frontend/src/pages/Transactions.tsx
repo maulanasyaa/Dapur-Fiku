@@ -35,33 +35,13 @@ const triggerClass = [
   'focus-visible:border-transparent focus-visible:ring-ring/40',
 ].join(' ');
 
-function TransactionsSkeleton() {
+function PanelSkeleton() {
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.4fr_1fr] lg:gap-6">
-      {/* Panel kiri (mode suara/manual) */}
-      <div className="space-y-4">
-        <div className="flex gap-2">
-          {Array.from({ length: 2 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-12 flex-1 animate-pulse rounded-full bg-muted"
-            />
-          ))}
-        </div>
-        <div className="animate-pulse space-y-4 rounded-2xl border bg-card p-5">
-          <div className="h-24 rounded-xl bg-muted" />
-          <div className="h-10 w-44 rounded-full bg-muted" />
-          <div className="h-32 rounded-xl bg-muted" />
-          <div className="h-12 w-full rounded-full bg-muted" />
-        </div>
-      </div>
-
-      {/* Kartu draf transaksi (kanan) */}
-      <div className="animate-pulse space-y-4 self-start rounded-2xl border bg-card p-5">
-        <div className="h-6 w-44 rounded bg-muted" />
-        <div className="h-28 rounded-xl bg-muted" />
-        <div className="h-12 w-full rounded-full bg-muted" />
-      </div>
+    <div className="animate-pulse space-y-4 rounded-2xl border bg-card p-5">
+      <div className="h-24 rounded-xl bg-muted" />
+      <div className="h-10 w-44 rounded-full bg-muted" />
+      <div className="h-32 rounded-xl bg-muted" />
+      <div className="h-12 w-full rounded-full bg-muted" />
     </div>
   );
 }
@@ -71,7 +51,6 @@ function Transactions() {
   useAppPreferences();
   const { isLoading: ingredientsLoading } = useIngredients();
   const { isLoading: productsLoading } = useHppMenu();
-  const baseLoading = ingredientsLoading || productsLoading;
   const [mode, setMode] = useState<Mode>('voice');
   const [voiceItems, setVoiceItems] = useState<VoiceCartItem[]>([]);
   const [submitting, setSubmitting] = useState(false);
@@ -195,14 +174,11 @@ function Transactions() {
           </p>
         </header>
 
-        {baseLoading ? (
-          <TransactionsSkeleton />
-        ) : (
-          <Tabs
-            value={mode}
-            onValueChange={(v) => setMode(v as Mode)}
-            className="gap-4 lg:gap-6"
-          >
+        <Tabs
+          value={mode}
+          onValueChange={(v) => setMode(v as Mode)}
+          className="gap-4 lg:gap-6"
+        >
           <TabsList className="relative grid h-auto! w-full grid-cols-2 gap-0 rounded-full bg-secondary p-1.5 group-data-horizontal/tabs:h-auto! lg:w-96">
             <span
               aria-hidden
@@ -223,25 +199,28 @@ function Transactions() {
           </TabsList>
 
           <TabsContent value="voice">
-            <VoicePanel
-              onResult={handleVoiceResult}
-              side={
-                <VoiceCart
-                  items={voiceItems}
-                  submitting={submitting}
-                  onPatchItem={patchVoiceItem}
-                  onRemoveItem={removeVoiceItem}
-                  onClear={clearVoice}
-                  onSubmit={handleVoiceSubmit}
-                />
-              }
-            />
+            {ingredientsLoading || productsLoading ? (
+              <PanelSkeleton />
+            ) : (
+              <VoicePanel
+                onResult={handleVoiceResult}
+                side={
+                  <VoiceCart
+                    items={voiceItems}
+                    submitting={submitting}
+                    onPatchItem={patchVoiceItem}
+                    onRemoveItem={removeVoiceItem}
+                    onClear={clearVoice}
+                    onSubmit={handleVoiceSubmit}
+                  />
+                }
+              />
+            )}
           </TabsContent>
           <TabsContent value="manual">
-            <ManualPanel />
+            {ingredientsLoading ? <PanelSkeleton /> : <ManualPanel />}
           </TabsContent>
-          </Tabs>
-        )}
+        </Tabs>
       </div>
     </AppSidebar>
   );
