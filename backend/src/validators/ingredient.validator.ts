@@ -4,7 +4,11 @@ const movementTypeEnum = z.enum(['in', 'out', 'adjustment']);
 
 export const createIngredientSchema = z.object({
   body: z.object({
-    code: z.string('Kode wajib diisi').trim().min(1, 'Kode wajib diisi'),
+    code: z
+      .string('Kode tidak valid')
+      .trim()
+      .max(20, 'Kode maksimal 20 karakter')
+      .optional(),
     name: z.string('Nama wajib diisi').trim().min(1, 'Nama wajib diisi'),
     category: z.string('Kategori wajib diisi').trim().min(1),
     unit: z.string('Satuan wajib diisi').trim().min(1),

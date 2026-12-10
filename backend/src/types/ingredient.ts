@@ -1,7 +1,8 @@
 import type { MovementType } from '../../generated/prisma/client.js';
 
 export interface IngredientInput {
-  code: string;
+  /** Opsional; bila kosong, backend membuat otomatis (BB-001, …). */
+  code?: string;
   name: string;
   category: string;
   unit: string;
