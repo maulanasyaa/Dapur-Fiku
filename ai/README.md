@@ -1,12 +1,12 @@
 # AI Service (Dapur Fiku)
 
-Modul AI terpisah untuk capstone Dapur Fiku. Ini adalah **rumah AI engineer**: model intent, rule engine HPP deterministik, dan FastAPI serving.
+Modul AI terpisah untuk capstone Dapur Fiku. Ini adalah **rumah AI engineer**: model ekstraksi transaksi (model utama), model intent, ringkasan Gen AI (Gemini), rule engine HPP deterministik, dan FastAPI serving.
 
 > Training utama saat ini dikerjakan di workspace personal (`model-sample/model-fiku-ai`), lalu artefak/kode yang stabil dipindahkan ke sini. Folder ini **siap deploy/test**; tidak perlu retrain untuk sekadar tes deploy.
 
 ## Prinsip
 
-- **Model intent dilatih sendiri** (bukan API proprietary/AutoML/TF Hub sebagai model utama).
+- **Model ekstraksi dan model intent dilatih sendiri** (bukan API proprietary/AutoML/TF Hub sebagai model utama). Gemini hanya dipakai untuk fitur tambahan ringkasan.
 - **AI tidak mengarang angka keuangan.** HPP dihitung deterministik dari data resep/bahan/biaya dan mengembalikan `trace`.
 - Data yang dipakai saat ini **synthetic/dummy** (`data_origin` dicantumkan).
 
@@ -14,16 +14,20 @@ Modul AI terpisah untuk capstone Dapur Fiku. Ini adalah **rumah AI engineer**: m
 
 ```text
 ai/
-  artifacts/              # model joblib + training summary
-  data/                   # dataset sintetis intent
-  reports/                # model comparison
+  artifacts/              # model joblib + training summary (ekstraksi & intent)
+  data/                   # dataset DS (zip, Pengeluaran.csv) + dataset sintetis ekstraksi & intent
+  reports/                # extraction_comparison.md, model_comparison.md (intent)
   src/
+    extraction/           # model utama: dataset sintetis, fitur, CRF/LogReg, train, evaluate, parse
+    genai/                # gemini.py (klien REST) + summary.py (fakta, prompt, cek angka, template)
+    training/dataset.py   # pembuat dataset intent
     serving/api.py        # FastAPI
-    serving/predictor.py
+    serving/predictor.py  # model intent + draf /predict
     hpp/engine.py         # kalkulasi HPP deterministik
+    data_loader.py        # baca dataset DS dari zip
     menu_resolver.py
     preprocess.py
-  tests/
+  tests/                  # pytest: ekstraksi, HPP, predict, summary
   requirements.txt        # standar pip
   requirements-dev.txt
   Dockerfile              # untuk Cloud Run
@@ -57,7 +61,11 @@ uvicorn src.serving.api:app --reload --port 8000
 - `GET /menus`
 - `GET /hpp/{menu_id}`
 - `GET /recipe/{menu_id}`
-- `POST /predict` body: `{"text":"berapa hpp klappertart"}`
+- `POST /predict` body: `{"text":"berapa hpp klappertart"}` (model intent)
+- `POST /extract` body: `{"text":"beli gula pasir 2 kg harga Rp30.000"}` (model utama, lihat di bawah)
+- `POST /summary` (ringkasan Gen AI, lihat di bawah)
+
+**Dokumentasi API interaktif:** buka `/docs` (Swagger UI) atau `/redoc` setelah service jalan, mis. `http://localhost:8000/docs`. Skema OpenAPI mentah ada di `/openapi.json`. Semua endpoint bisa dicoba langsung dari `/docs`.
 
 ## Model Ekstraksi Transaksi (model utama)
 
@@ -194,6 +202,46 @@ uvicorn src.serving.api:app --reload --port 8000 --env-file .env
 ```
 
 Uji dengan data DS bulan Oktober 2026 (725 transaksi, pengeluaran dari `data/Pengeluaran.csv` terbaru): total penjualan Rp27.383.000, pembelian Rp13.632.700, pengeluaran Rp8.696.000, dan selisih Rp5.054.300. Semua angka ini sama dengan hitungan pandas langsung dari tabel.
+
+## Sumber Data, Library, dan API
+
+### Dataset
+
+| Dataset | Sumber | Status | Dipakai untuk |
+|---|---|---|---|
+| `data/dataset-dapur-fiku.zip` (`Master_Menu`, `Master_Bahan`, `Resep_Detail`, `HPP_Menu`, `Master_Pelanggan`, `Pembelian_Bahan`, `Penjualan_Detail`) | Tim Data Science A26-CS073 | **Dummy**, dibuat mengikuti format usaha Dapur Fiku, bukan transaksi asli | HPP, resolusi menu, bahan kalimat ekstraksi |
+| `data/Pengeluaran.csv` (181 baris) | Tim Data Science A26-CS073 (versi terbaru, menggantikan versi 31 baris di zip) | **Dummy** | Bahan kalimat ekstraksi jenis pengeluaran |
+| `data/extraction_dataset_synthetic.jsonl` (2.738 kalimat) | Dibuat tim AI dari dua dataset di atas dengan template kalimat bergaya hasil STT ([src/extraction/dataset.py](src/extraction/dataset.py)) | **Sintetis** | Latih/validasi/uji model ekstraksi |
+| `data/intent_dataset_synthetic.csv` (741 kalimat) | Dibuat tim AI dari data menu dengan template ([src/training/dataset.py](src/training/dataset.py)) | **Sintetis** (kolom `data_origin`) | Latih/uji model intent |
+
+Tidak ada data pribadi pelanggan atau rekaman suara asli yang dipakai untuk melatih model. Seluruh angka di dataset tidak boleh dianggap sebagai kondisi keuangan nyata Dapur Fiku.
+
+### Model buatan tim
+
+| Model | Metode | Laporan |
+|---|---|---|
+| Ekstraksi transaksi (utama) | CRF (sklearn-crfsuite) + TF-IDF/LogReg untuk jenis transaksi | [reports/extraction_comparison.md](reports/extraction_comparison.md) |
+| Intent (6 intent: `catat_pembelian`, `catat_penjualan`, `tanya_hpp`, `tanya_resep`, `tanya_riwayat`, `lain_lain`) | TF-IDF + LinearSVC, dibandingkan dengan LogReg dan ComplementNB (macro F1 0.9638 vs 0.6582 vs 0.7909) | [reports/model_comparison.md](reports/model_comparison.md) |
+
+### API dan layanan eksternal
+
+| API / layanan | Dipakai untuk | Catatan |
+|---|---|---|
+| [Gemini API](https://ai.google.dev/gemini-api/docs) (`generateContent`, default `gemini-3.8-flash`) | Narasi ringkasan di `/summary` | API key hanya di service ini. Tanpa key, otomatis memakai template |
+| [Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API) (`SpeechRecognition`, `id-ID`) | Speech-to-Text di browser (frontend, `useSpeechRecognition.ts`) | Model STT siap pakai dari browser. Hasil teks diteruskan ke `/extract` dan bisa dikoreksi user |
+| [Google Cloud Run](https://cloud.google.com/run/docs) | Hosting service ini | Lihat bagian deploy |
+
+### Library Python ([requirements.txt](requirements.txt))
+
+| Library | Fungsi |
+|---|---|
+| [FastAPI](https://fastapi.tiangolo.com/), [Uvicorn](https://www.uvicorn.org/), [Pydantic](https://docs.pydantic.dev/) | REST API, server ASGI, validasi request |
+| [scikit-learn](https://scikit-learn.org/) | TF-IDF, LogReg, LinearSVC, ComplementNB, metrik evaluasi |
+| [sklearn-crfsuite](https://sklearn-crfsuite.readthedocs.io/) | Model CRF untuk ekstraksi |
+| [pandas](https://pandas.pydata.org/), [NumPy](https://numpy.org/) | Membaca dan mengolah dataset |
+| [joblib](https://joblib.readthedocs.io/) | Menyimpan/memuat artefak model |
+| [httpx](https://www.python-httpx.org/) | Klien HTTP ke Gemini API |
+| [pytest](https://docs.pytest.org/) (dev) | Pengujian |
 
 ## Deploy ke GCP Cloud Run
 
