@@ -3,10 +3,36 @@ from fastapi.testclient import TestClient
 
 from src.extraction.dataset import build_dataset, int_to_words
 from src.extraction.evaluate import field_metrics
+from src.extraction.extractor import merge_price_fragments
 from src.extraction.parse import parse_number, spans_to_fields, spans_to_items, tokenize
 from src.serving.api import app
 
 client = TestClient(app)
+
+
+def test_merge_price_fragments():
+    # "per kilonya Rp50.000" melekat ke ayam, harga satuan -> total.
+    items = merge_price_fragments([
+        {"item_name": "ayam", "quantity": 5, "unit": "kg", "price_idr": None},
+        {"item_name": "per kilonya", "quantity": None, "unit": None, "price_idr": 50000},
+        {"item_name": "minyak", "quantity": 2, "unit": "liter", "price_idr": None},
+        {"item_name": "per liternya itu", "quantity": None, "unit": None, "price_idr": 10000},
+    ])
+    assert len(items) == 2
+    assert items[0] == {"item_name": "ayam", "quantity": 5, "unit": "kg", "price_idr": 250000}
+    assert items[1] == {"item_name": "minyak", "quantity": 2, "unit": "liter", "price_idr": 20000}
+
+
+def test_merge_price_fragments_no_buildup():
+    # Tanpa fragmen harga, item polos tidak berubah.
+    items = merge_price_fragments([
+        {"item_name": "ayam", "quantity": 5, "unit": "kg", "price_idr": 100000},
+        {"item_name": "minyak", "quantity": 2, "unit": "liter", "price_idr": 50000},
+    ])
+    assert items == [
+        {"item_name": "ayam", "quantity": 5, "unit": "kg", "price_idr": 100000},
+        {"item_name": "minyak", "quantity": 2, "unit": "liter", "price_idr": 50000},
+    ]
 
 
 @pytest.mark.parametrize("text,expected", [
