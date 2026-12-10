@@ -6,7 +6,6 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import { env } from './config/env.js';
 import { errorHandler, notFound } from './middlewares/error.js';
-import { apiLimiter } from './middlewares/rateLimit.js';
 import { requestId } from './middlewares/requestId.js';
 import routes from './routes/index.js';
 
@@ -58,7 +57,7 @@ app.get('/health', (_req: Request, res: Response) => {
 });
 
 // Semua route dipasang di prefix /api/v1, dengan rate limiter.
-app.use('/api/v1', apiLimiter, routes);
+app.use('/api/v1', routes);
 
 // Jika tidak ada route yang cocok -> 404.
 app.use(notFound);

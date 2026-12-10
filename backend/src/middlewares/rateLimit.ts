@@ -1,4 +1,5 @@
 import rateLimit from 'express-rate-limit';
+import type { Request } from 'express';
 
 const base = {
   standardHeaders: true,
@@ -9,10 +10,16 @@ const base = {
   },
 };
 
+// Di balik proxy/Funnel, semua klien terlihat dari satu IP.
+// Rate limit per user (userId) saat login; fallback IP untuk anonim.
+const keyGenerator = (req: Request) =>
+  req.user?.id ?? req.ip ?? 'anonymous';
+
 export const apiLimiter = rateLimit({
   ...base,
   windowMs: 15 * 60 * 1000,
   limit: 300,
+  keyGenerator,
 });
 
 export const authLimiter = rateLimit({
