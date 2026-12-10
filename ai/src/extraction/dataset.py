@@ -1,8 +1,10 @@
 """Bangun dataset berlabel (BIO) untuk ekstraksi transaksi.
 
 Sumber nilai (barang, jumlah, satuan, harga) diambil dari tabel transaksi
-dataset tim Data Science (`Pembelian_Bahan`, `Pengeluaran`, `Penjualan_Detail`,
-semuanya berlabel DUMMY). Kalimat ucapan dibuat dari template bergaya hasil
+dataset tim Data Science, semuanya berlabel DUMMY: `Pembelian_Bahan` dan
+`Penjualan_Detail` dari zip, `Pengeluaran` dari `data/Pengeluaran.csv`
+(kiriman terbaru tim DS, 181 baris; versi di zip masih 31 baris).
+Kalimat ucapan dibuat dari template bergaya hasil
 Speech-to-Text (huruf kecil, tanpa tanda baca, angka/kata bilangan campur).
 
 Anti-leakage:
@@ -19,7 +21,7 @@ import zipfile
 
 import pandas as pd
 
-from ..config import DATASET_ZIP, RANDOM_SEED
+from ..config import DATA_DIR, DATASET_ZIP, RANDOM_SEED
 from ..data_loader import _parse_idr
 from .parse import tokenize
 
@@ -120,6 +122,9 @@ EXPENSE_ITEMS = {
     "Kebersihan": ["sabun cuci", "tisu", "sarung tangan plastik"],
     "Marketing": ["iklan instagram", "promosi", "cetak brosur"],
     "Kemasan": ["stiker label", "kemasan", "plastik kemasan"],
+    "Ongkir Kirim Pesanan": ["ongkir", "ongkos kirim", "ongkir kurir"],
+    "Parkir": ["parkir", "uang parkir"],
+    "Gaji/Upah": ["gaji karyawan", "upah", "upah harian"],
 }
 
 _DIGITS = ["", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan"]
@@ -187,13 +192,16 @@ def _read(z: zipfile.ZipFile, name: str) -> pd.DataFrame:
     return pd.read_csv(io.BytesIO(z.read(name)))
 
 
-def load_records(zip_path=DATASET_ZIP) -> list[dict]:
+EXPENSES_CSV = DATA_DIR / "Pengeluaran.csv"
+
+
+def load_records(zip_path=DATASET_ZIP, expenses_path=EXPENSES_CSV) -> list[dict]:
     """Satu dict per record transaksi asli dengan nilai gold dari tabel."""
     with zipfile.ZipFile(zip_path) as z:
         beli = _read(z, "Pembelian_Bahan.csv")
-        keluar = _read(z, "Pengeluaran.csv")
         jual = _read(z, "Penjualan_Detail.csv")
         order = _read(z, "Penjualan_Order.csv")
+    keluar = pd.read_csv(expenses_path)
 
     customers = order.set_index("order_id")["customer_name"].to_dict()
     records = []
@@ -279,7 +287,9 @@ def make_example(rec: dict, tpl_id: str, template: str, rng: random.Random) -> d
     }
 
 
-PER_RECORD = {"pembelian": 4, "pengeluaran": 12, "penjualan": 1}
+# Kalimat per record, menyeimbangkan jumlah kalimat antarjenis (~600-700 kalimat dasar
+# masing-masing): penjualan 708 record x1, pembelian 156 x4, pengeluaran 181 x4.
+PER_RECORD = {"pembelian": 4, "pengeluaran": 4, "penjualan": 1}
 
 
 def assign_splits(records: list[dict], rng: random.Random, test_frac=0.2, val_frac=0.15) -> dict[str, str]:

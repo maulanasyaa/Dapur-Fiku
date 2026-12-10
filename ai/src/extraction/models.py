@@ -10,7 +10,7 @@ from sklearn.pipeline import FeatureUnion, Pipeline
 from ..config import RANDOM_SEED
 from .features import sent_features
 
-MODEL_VERSION = "fiku-extract-v0.1.0"
+MODEL_VERSION = "fiku-extract-v0.2.0"
 
 
 class CRFTagger:
