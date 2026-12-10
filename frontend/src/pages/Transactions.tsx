@@ -12,6 +12,7 @@ import {
   createUid,
   draftFromExtract,
   newTransactionItem,
+  splitExtractItems,
   type ExtractResult,
   type TransactionItemDraft,
   type VoiceCartItem,
@@ -76,15 +77,17 @@ function Transactions() {
   const [submitting, setSubmitting] = useState(false);
 
   const handleVoiceResult = (result: ExtractResult) => {
-    const draft = draftFromExtract(result);
-    const item = draft.items[0];
-    const cartItem: VoiceCartItem = {
-      ...newTransactionItem(),
-      ...item,
-      type: draft.type,
-      key: createUid(),
-    };
-    setVoiceItems((prev) => [...prev, cartItem]);
+    // Satu ucapan bisa berisi beberapa barang ("nastar 2 jar sama bluder 3 pcs").
+    const cartItems = splitExtractItems(result).map((part): VoiceCartItem => {
+      const draft = draftFromExtract(part);
+      return {
+        ...newTransactionItem(),
+        ...draft.items[0],
+        type: draft.type,
+        key: createUid(),
+      };
+    });
+    setVoiceItems((prev) => [...prev, ...cartItems]);
   };
 
   const patchVoiceItem = (key: string, patch: Partial<TransactionItemDraft>) =>

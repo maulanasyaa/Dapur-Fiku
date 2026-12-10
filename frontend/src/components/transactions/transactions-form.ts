@@ -70,6 +70,22 @@ export interface ExtractResult {
   quantity?: number | null;
   unit?: string | null;
   price_idr?: number | null;
+  /** Semua barang dalam satu ucapan; field di atas = barang pertama. */
+  items?: ExtractItem[];
+}
+
+export type ExtractItem = Pick<
+  ExtractResult,
+  'item_name' | 'quantity' | 'unit' | 'price_idr'
+>;
+
+/** Pecah hasil AI menjadi satu ExtractResult per barang (jenis transaksi sama). */
+export function splitExtractItems(result: ExtractResult): ExtractResult[] {
+  if (!result.items?.length) return [result];
+  return result.items.map((item) => ({
+    transaction_type: result.transaction_type,
+    ...item,
+  }));
 }
 
 const TYPE_MAP = {
