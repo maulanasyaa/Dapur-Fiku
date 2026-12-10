@@ -208,24 +208,7 @@ export default function VoicePanel({ onResult, side }: VoicePanelProps) {
           </CardContent>
         </Card>
 
-        {/* Contoh kalimat */}
-        <Card className="gap-0 rounded-2xl border-0 py-0 shadow-sm">
-          <CardContent className="space-y-2 p-5">
-            <p className="text-sm font-semibold">Contoh ucapan</p>
-            <ul className="space-y-2">
-              {EXAMPLES.map((text) => (
-                <li
-                  key={text}
-                  className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2.5 text-sm italic text-muted-foreground"
-                >
-                  <Quote className="size-3.5 shrink-0" aria-hidden />
-                  <span>“{text}”</span>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-
+        {/* Aksi: proses & konfirmasi (langsung di bawah transkrip) */}
         <div className="flex flex-col gap-3 lg:flex-row-reverse">
           <Button
             type="button"
@@ -251,6 +234,24 @@ export default function VoicePanel({ onResult, side }: VoicePanelProps) {
             </Button>
           )}
         </div>
+
+        {/* Contoh kalimat */}
+        <Card className="gap-0 rounded-2xl border-0 py-0 shadow-sm">
+          <CardContent className="space-y-2 p-5">
+            <p className="text-sm font-semibold">Contoh ucapan</p>
+            <ul className="space-y-2">
+              {EXAMPLES.map((text) => (
+                <li
+                  key={text}
+                  className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2.5 text-sm italic text-muted-foreground"
+                >
+                  <Quote className="size-3.5 shrink-0" aria-hidden />
+                  <span>“{text}”</span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
