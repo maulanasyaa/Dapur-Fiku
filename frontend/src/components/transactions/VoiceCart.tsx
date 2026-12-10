@@ -72,12 +72,11 @@ export function VoiceCart({
             name.includes(p.name.toLowerCase())
         );
       if (!product) return;
-      const patch: Partial<TransactionItemDraft> = {
-        itemName: product.name,
-      };
+      const patch: Partial<TransactionItemDraft> = {};
+      if (item.itemName !== product.name) patch.itemName = product.name;
       if (item.unitPrice === '') patch.unitPrice = String(product.price);
       if (item.unit === '') patch.unit = product.recipe?.yieldUnit ?? '';
-      onPatchItem(item.key, patch);
+      if (Object.keys(patch).length > 0) onPatchItem(item.key, patch);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, products]);
