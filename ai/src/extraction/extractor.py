@@ -12,6 +12,57 @@ from .parse import spans_to_fields, spans_to_items, tokenize
 MODEL_PATH = ARTIFACTS / "extraction_model.joblib"
 DRAFT_FIELDS = ("transaction_type", "item_name", "quantity", "unit", "price_idr")
 
+# Kata yang sering salah ditandai tagger sebagai nama barang (fragmen harga).
+STOP_ITEM_WORDS = {
+    "per", "kilonya", "liternya", "itu", "dan", "sama",
+    "yang", "dengan", "saja", "juga", "nya", "untuk", "adalah",
+}
+
+
+def _is_fragment_item(item: dict) -> bool:
+    name = (item.get("item_name") or "").strip().lower()
+    if not name:
+        return False
+    return all(w in STOP_ITEM_WORDS for w in name.split())
+
+
+def _is_per_unit_fragment(item: dict) -> bool:
+    """Fragmen yang menyebut harga per satuan, mis. "per kilonya Rp50.000"."""
+    name = (item.get("item_name") or "").strip().lower()
+    words = name.split()
+    return "per" in words or any(w.endswith("nya") for w in words)
+
+
+def merge_price_fragments(items: list[dict]) -> list[dict]:
+    """Gabungkan fragmen harga (mis. "per kilonya Rp50.000") ke barang sebelumnya.
+
+    Model sering menandai keterangan harga sebagai item terpisah. Jika sebuah
+    fragmen hanya membawa price dan ada barang valid sebelumnya yang belum punya
+    price, harga tersebut dipindahkan ke barang itu dan fragmen dibuang.
+
+    Fragmen bernuansa "per …nya" adalah harga SATUAN; karena kontrak API memakai
+    total, nilai tersebut dikalikan quantity barang target agar tetap konsisten
+    (FE membagi total dengan quantity untuk mendapatkan harga satuan).
+    """
+    out: list[dict] = []
+    for it in items:
+        if _is_fragment_item(it) and it.get("price_idr") is not None:
+            for j in range(len(out) - 1, -1, -1):
+                target = out[j]
+                if not _is_fragment_item(target) and target.get("price_idr") is None:
+                    price = it["price_idr"]
+                    if _is_per_unit_fragment(it) and target.get("quantity"):
+                        price = int(round(price * target["quantity"]))
+                    target["price_idr"] = price
+                    break
+            continue
+        out.append(it)
+    # Buang item yang benar-benar kosong (tanpa entitas).
+    return [
+        it for it in out
+        if any(v is not None for v in it.values())
+    ]
+
 
 class TransactionExtractor:
     def __init__(self, tagger, tx_clf, version: str = MODEL_VERSION):
@@ -44,7 +95,7 @@ class TransactionExtractor:
     def extract(self, text: str) -> dict:
         tokens = tokenize(text)
         tags = self.tagger.predict([tokens])[0]
-        items = spans_to_items(tokens, tags)
+        items = merge_price_fragments(spans_to_items(tokens, tags))
         has_entity = any(v is not None for it in items for v in it.values())
         tx_type = str(self.tx_clf.predict([" ".join(tokens)])[0]) if has_entity else None
         confidence = None
@@ -56,6 +107,8 @@ class TransactionExtractor:
 
         # Field level atas = barang pertama, agar klien lama tetap jalan.
         # `items` berisi semua barang yang disebut dalam satu kalimat.
+        if not items:
+            items = [{}]
         return {
             "text": text,
             "normalized_text": " ".join(tokens),
