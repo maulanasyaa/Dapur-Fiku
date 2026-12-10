@@ -127,6 +127,25 @@ def test_gemini_failures_fall_back_to_template(handler, reason):
     assert r["summary"].startswith("Ringkasan")
 
 
+def test_gemini_worst_case_wait_is_below_backend_timeout():
+    # Backend (ai.service.ts) memutus /summary setelah 10 detik; sisakan ruang untuk fallback.
+    t = GeminiClient("k").timeout
+    assert t.connect + t.read <= 8.0
+    assert t.write <= 8.0 and t.pool <= 8.0
+
+
+def test_slow_gemini_falls_back_within_deadline():
+    import time
+
+    def slow(request):
+        raise httpx.ReadTimeout("slow")
+
+    start = time.monotonic()
+    r = summarize(TXS, client=_client(slow))
+    assert r["fallback_reason"] == "timeout"
+    assert time.monotonic() - start < 1.0
+
+
 api = TestClient(app)
 
 
