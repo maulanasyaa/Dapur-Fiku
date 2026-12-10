@@ -143,14 +143,7 @@ export default function ManualPanel({
     ingredients,
     isLoading: loadingIngredients,
     error: ingredientsError,
-    refresh,
   } = useIngredients();
-
-  // Muat ulang: daftar bahan bisa masih kosong jika baru saja login.
-  useEffect(() => {
-    refresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const isSale = type === 'penjualan';
   const isPurchase = type === 'pembelian-bahan';
