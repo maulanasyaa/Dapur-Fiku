@@ -3,11 +3,21 @@ from fastapi.testclient import TestClient
 
 from src.extraction.dataset import build_dataset, int_to_words
 from src.extraction.evaluate import field_metrics
-from src.extraction.extractor import merge_price_fragments
+from src.extraction.extractor import infer_per_item_types, merge_price_fragments
 from src.extraction.parse import parse_number, spans_to_fields, spans_to_items, tokenize
 from src.serving.api import app
 
 client = TestClient(app)
+
+
+def test_infer_per_item_types():
+    items = [
+        {"item_name": "ayam", "quantity": 2, "unit": "kg", "price_idr": 50000},
+        {"item_name": "nastar", "quantity": 2, "unit": "jar", "price_idr": 100000},
+    ]
+    infer_per_item_types("beli ayam 2 kg 50 ribu dan jual nastar 2 jar 100 ribu", items)
+    assert items[0]["transaction_type"] == "pembelian"
+    assert items[1]["transaction_type"] == "penjualan"
 
 
 def test_merge_price_fragments():

@@ -18,6 +18,39 @@ STOP_ITEM_WORDS = {
     "yang", "dengan", "saja", "juga", "nya", "untuk", "adalah",
 }
 
+# Kata pemicu jenis transaksi per barang.
+TYPE_TRIGGERS = [
+    ("beli", "pembelian"),
+    ("jual", "penjualan"),
+    ("jualan", "penjualan"),
+    ("bayar", "pengeluaran"),
+    ("bayarkan", "pengeluaran"),
+]
+
+
+def infer_per_item_types(text_norm: str, items: list[dict]) -> None:
+    """Isi `transaction_type` tiap item dari kata pemicu terdekat sebelumnya.
+
+    Model hanya mengklasifikasikan jenis untuk SATU kalimat. Untuk ucapan
+    campuran (mis. "beli X … jual Y"), tipe tiap barang ditentukan dari
+    pemicu terakhir yang muncul sebelum nama barang di teks ternormalisasi.
+    """
+    for it in items:
+        name = (it.get("item_name") or "").strip().lower()
+        if not name:
+            continue
+        pos = text_norm.find(name)
+        if pos < 0:
+            continue
+        prefix = text_norm[:pos]
+        best = None
+        for word, ttype in TYPE_TRIGGERS:
+            idx = prefix.rfind(word)
+            if idx >= 0 and (best is None or idx > best[0]):
+                best = (idx, ttype)
+        if best:
+            it["transaction_type"] = best[1]
+
 
 def _is_fragment_item(item: dict) -> bool:
     name = (item.get("item_name") or "").strip().lower()
@@ -102,8 +135,12 @@ class TransactionExtractor:
         if tx_type is not None:
             confidence = round(float(self.tx_clf.predict_proba([" ".join(tokens)])[0].max()), 4)
 
+        text_norm = " ".join(tokens)
+        infer_per_item_types(text_norm, items)
+
         def missing(it: dict) -> list[str]:
-            return [f for f in DRAFT_FIELDS if {**it, "transaction_type": tx_type}.get(f) is None]
+            it_type = it.get("transaction_type") or tx_type
+            return [f for f in DRAFT_FIELDS if {**it, "transaction_type": it_type}.get(f) is None]
 
         # Field level atas = barang pertama, agar klien lama tetap jalan.
         # `items` berisi semua barang yang disebut dalam satu kalimat.
