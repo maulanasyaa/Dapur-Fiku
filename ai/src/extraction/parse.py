@@ -135,18 +135,25 @@ def extract_spans(tokens: list[str], tags: list[str]) -> dict[str, list[list[str
     return spans
 
 
-def spans_to_fields(tokens: list[str], tags: list[str]) -> dict:
-    """Ambil span pertama tiap label lalu konversi ke nilai. Satu transaksi per kalimat."""
-    spans = extract_spans(tokens, tags)
+def _span_sequence(tokens: list[str], tags: list[str]) -> list[tuple[str, list[str]]]:
+    """BIO -> [(label, span_tokens), ...] berurutan sesuai posisi di kalimat."""
+    seq: list[tuple[str, list[str]]] = []
+    label: str | None = None
+    for tok, tag in zip(tokens, tags):
+        if tag == "O":
+            label = None
+            continue
+        prefix, lab = tag.split("-", 1)
+        if prefix == "B" or lab != label:
+            seq.append((lab, [tok]))
+            label = lab
+        else:
+            seq[-1][1].append(tok)
+    return seq
 
-    def first(label: str) -> list[str] | None:
-        return spans[label][0] if spans.get(label) else None
 
-    item = first("ITEM")
-    qty = first("QTY")
-    unit = first("UNIT")
-    price = first("PRICE")
-
+def _group_to_fields(group: dict[str, list[str]]) -> dict:
+    item, qty, unit, price = (group.get(k) for k in LABELS)
     price_val = parse_number(price) if price else None
     return {
         "item_name": " ".join(item) if item else None,
@@ -154,3 +161,23 @@ def spans_to_fields(tokens: list[str], tags: list[str]) -> dict:
         "unit": normalize_unit(unit) if unit else None,
         "price_idr": int(round(price_val)) if price_val else None,
     }
+
+
+def spans_to_items(tokens: list[str], tags: list[str]) -> list[dict]:
+    """Pecah kalimat menjadi beberapa barang ("nastar 2 jar sama bluder 3 pcs").
+
+    Span dibaca berurutan; barang baru dimulai saat label yang sama muncul lagi
+    (mis. ITEM kedua, atau QTY kedua pada pola "2 kg gula dan 1 kg telur").
+    Selalu mengembalikan minimal satu barang (bisa kosong semua).
+    """
+    groups: list[dict[str, list[str]]] = [{}]
+    for lab, span in _span_sequence(tokens, tags):
+        if lab in groups[-1]:
+            groups.append({})
+        groups[-1][lab] = span
+    return [_group_to_fields(g) for g in groups]
+
+
+def spans_to_fields(tokens: list[str], tags: list[str]) -> dict:
+    """Barang pertama di kalimat (kompatibel dengan format satu transaksi)."""
+    return spans_to_items(tokens, tags)[0]

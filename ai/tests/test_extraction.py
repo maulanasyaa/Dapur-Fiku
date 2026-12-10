@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 from src.extraction.dataset import build_dataset, int_to_words
 from src.extraction.evaluate import field_metrics
-from src.extraction.parse import parse_number, spans_to_fields, tokenize
+from src.extraction.parse import parse_number, spans_to_fields, spans_to_items, tokenize
 from src.serving.api import app
 
 client = TestClient(app)
@@ -103,3 +103,29 @@ def test_extract_non_transaction_text_is_not_classified():
 @pytest.mark.parametrize("payload", [{"text": ""}, {"text": "   "}, {}, {"text": "a" * 501}])
 def test_extract_rejects_invalid_input(payload):
     assert client.post("/extract", json=payload).status_code == 422
+
+
+def test_spans_to_items_splits_on_repeated_label():
+    toks = tokenize("beli 2 kg gula dan 1 kg telur 28 ribu")
+    tags = ["O", "B-QTY", "B-UNIT", "B-ITEM", "O", "B-QTY", "B-UNIT", "B-ITEM", "B-PRICE", "I-PRICE"]
+    assert spans_to_items(toks, tags) == [
+        {"item_name": "gula", "quantity": 2, "unit": "kg", "price_idr": None},
+        {"item_name": "telur", "quantity": 1, "unit": "kg", "price_idr": 28000},
+    ]
+
+
+def test_extract_multiple_items_in_one_sentence():
+    body = _extract("jual nastar 2 jar sama bluder 3 pcs")
+    assert body["transaction_type"] == "penjualan"
+    assert [(i["item_name"], i["quantity"], i["unit"]) for i in body["items"]] == [
+        ("nastar", 2, "jar"), ("bluder", 3, "pcs"),
+    ]
+    # Field level atas tetap barang pertama (kompatibel).
+    assert body["item_name"] == "nastar"
+    assert body["items"][1]["missing_fields"] == ["price_idr"]
+
+
+def test_extract_single_item_has_one_entry_in_items():
+    body = _extract("Beli gula pasir 2 kg harga Rp30.000")
+    assert len(body["items"]) == 1
+    assert body["items"][0]["missing_fields"] == []

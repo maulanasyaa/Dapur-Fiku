@@ -91,6 +91,7 @@ STT memakai layanan siap pakai (diizinkan, karena model ekstraksi dilatih sendir
 - `transaction_type`: `pembelian` | `penjualan` | `pengeluaran` | `null` (tidak ada entitas transaksi)
 - Field yang **tidak disebut** di kalimat bernilai `null` dan masuk `missing_fields`, jadi model tidak mengarang nilai. Contoh: `"beli gula dua"` → `unit` & `price_idr` null.
 - `price_idr` = nominal yang disebut di kalimat (umumnya total), bukan hasil hitungan.
+- **Beberapa barang dalam satu kalimat** ("jual nastar 2 jar sama bluder 3 pcs") masuk ke `items: [{item_name, quantity, unit, price_idr, missing_fields}, ...]`. Model menandai semua span, lalu span dikelompokkan berurutan: barang baru dimulai saat label yang sama muncul lagi. Field di level atas = barang pertama (kompatibel dengan klien lama).
 - Error: `422` bila `text` kosong atau lebih dari 500 karakter, `503` bila artefak model belum ada.
 
 **Cara kerja:**
@@ -126,7 +127,7 @@ Angka v0.1.0 di README sebelumnya (exact match pola baru 0.8511) diukur di data 
 
 **Keterbatasan:**
 - Data latih sintetis. Akurasi pada ucapan asli pemilik perlu diuji ulang bersama UMKM.
-- Satu kalimat = satu barang. Kalimat dengan beberapa barang hanya mengambil barang pertama.
+- Kalimat dengan beberapa barang dipecah per barang, tetapi jenis transaksinya tetap satu per kalimat ("jual nastar ... dan beli gula ..." ikut satu jenis). Data latih belum berisi kalimat multi-barang, jadi pemecahan ini belum masuk metrik di atas.
 - Kata kerja yang tidak pernah dilihat (mis. "kulakan") kadang ikut terbaca sebagai nama barang.
 - Pola "biaya ... bulan ini" membuat "bulan" ikut terbaca sebagai nama barang ("ongkir bulan").
 - Kalimat tanpa kata kerja ("parkir dua ribu") sering kehilangan nama barang.

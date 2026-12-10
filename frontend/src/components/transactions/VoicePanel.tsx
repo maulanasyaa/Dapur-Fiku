@@ -24,7 +24,7 @@ const EXAMPLES = [
 ];
 
 const TIPS = [
-  'Satu bahan/produk per ucapan',
+  'Boleh sebut beberapa barang sekaligus, mis. "nastar 2 jar sama bluder 3 pcs"',
   'Sebutkan jumlah, satuan, dan harga',
   'Contoh harga: "Rp50.000" atau "lima puluh ribu"',
 ];
