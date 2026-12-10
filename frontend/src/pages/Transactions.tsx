@@ -218,7 +218,7 @@ function Transactions() {
             )}
           </TabsContent>
           <TabsContent value="manual">
-            {ingredientsLoading ? <PanelSkeleton /> : <ManualPanel />}
+            <ManualPanel />
           </TabsContent>
         </Tabs>
       </div>
