@@ -82,10 +82,14 @@ export type ExtractItem = Pick<
 /** Pecah hasil AI menjadi satu ExtractResult per barang (jenis transaksi sama). */
 export function splitExtractItems(result: ExtractResult): ExtractResult[] {
   if (!result.items?.length) return [result];
-  return result.items.map((item) => ({
+  const parts = result.items.map((item) => ({
     transaction_type: result.transaction_type,
     ...item,
   }));
+  // Buang bagian tanpa entitas sama sekali (mis. model mengeluarkan grup kosong).
+  return parts.filter(
+    (p) => p.item_name != null || p.quantity != null || p.price_idr != null
+  );
 }
 
 const TYPE_MAP = {
