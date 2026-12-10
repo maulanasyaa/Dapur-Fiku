@@ -1,8 +1,8 @@
 import { ApiError } from '../utils/ApiError.js';
 import { db } from '../config/db.js';
+import { env } from '../config/env.js';
 
-const AI_SERVICE_URL =
-  process.env.AI_SERVICE_URL ?? 'http://127.0.0.1:8000';
+const AI_SERVICE_URL = env.AI_SERVICE_URL;
 const TIMEOUT_MS = 10_000;
 
 interface ExtractRequest {
