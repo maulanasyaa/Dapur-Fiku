@@ -58,6 +58,7 @@ export function VoiceCart({
   }, [items, ingredients]);
 
   // Auto-fill harga jual & satuan dari produk menu (hasil AI / pilihan).
+  // Nama item dibakukan ke nama produk PERSIS agar konsisten dengan menu.
   useEffect(() => {
     items.forEach((item) => {
       if (item.type !== 'penjualan') return;
@@ -72,6 +73,7 @@ export function VoiceCart({
         );
       if (!product) return;
       const patch: Partial<TransactionItemDraft> = {};
+      if (item.itemName !== product.name) patch.itemName = product.name;
       if (item.unitPrice === '') patch.unitPrice = String(product.price);
       if (item.unit === '') patch.unit = product.recipe?.yieldUnit ?? '';
       if (Object.keys(patch).length > 0) onPatchItem(item.key, patch);
@@ -214,6 +216,12 @@ export function VoiceCart({
                                   </option>
                                 ))}
                               </select>
+                              {item.itemName.trim() && !product && (
+                                <p className="text-xs font-medium text-destructive">
+                                  Nama produk harus persis sesuai menu (mis.
+                                  “Ayam Goreng”).
+                                </p>
+                              )}
                             </div>
                           ) : (
                             <Input
@@ -316,6 +324,16 @@ export function VoiceCart({
                             }
                             className="h-8 bg-card text-xs"
                           />
+
+                          <div className="flex items-center justify-between border-t pt-2 text-xs">
+                            <span className="text-muted-foreground">Subtotal</span>
+                            <span className="font-semibold tabular-nums">
+                              {rupiah.format(
+                                (Number(item.quantity) || 0) *
+                                  (Number(item.unitPrice) || 0)
+                              )}
+                            </span>
+                          </div>
                         </div>
                       </li>
                     );
