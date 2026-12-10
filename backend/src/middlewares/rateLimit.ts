@@ -18,9 +18,9 @@ const keyGenerator = (req: Request) =>
 export const apiLimiter = rateLimit({
   ...base,
   windowMs: 15 * 60 * 1000,
-  // Tinggi: banyak tester berbagi satu akun dev; per-user counting sudah
-  // mencegah satu IP menguras kuota, tapi akun bersama butuh ruang ekstra.
-  limit: 2000,
+  // Sangat tinggi: banyak tester (akun bersama) selama masa uji.
+  // Tetap melindungi dari loop tak terkendali.
+  limit: 20000,
   keyGenerator,
 });
 
