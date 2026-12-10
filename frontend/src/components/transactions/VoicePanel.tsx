@@ -24,9 +24,10 @@ const EXAMPLES = [
 ];
 
 const TIPS = [
-  'Boleh sebut beberapa barang sekaligus, mis. "nastar 2 jar sama bluder 3 pcs"',
-  'Sebutkan jumlah, satuan, dan harga',
-  'Contoh harga: "Rp50.000" atau "lima puluh ribu"',
+  'Maksimal 2 barang dalam satu ucapan.',
+  'Untuk penjualan, sebutkan nama produk persis seperti di menu (mis. "Ayam Goreng", bukan "Ayam").',
+  'Sebutkan jumlah, satuan, dan harga.',
+  'Contoh harga: "Rp50.000" atau "lima puluh ribu".',
 ];
 
 // tinggi tiap batang waveform (%) + delay animasi
