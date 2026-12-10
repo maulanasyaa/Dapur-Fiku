@@ -77,14 +77,20 @@ export interface ExtractResult {
 export type ExtractItem = Pick<
   ExtractResult,
   'item_name' | 'quantity' | 'unit' | 'price_idr'
->;
+> & {
+  /** Tipe per barang (bisa beda dalam satu ucapan campur). */
+  transaction_type?: ExtractResult['transaction_type'];
+};
 
 /** Pecah hasil AI menjadi satu ExtractResult per barang (jenis transaksi sama). */
 export function splitExtractItems(result: ExtractResult): ExtractResult[] {
   if (!result.items?.length) return [result];
   const parts = result.items.map((item) => ({
-    transaction_type: result.transaction_type,
-    ...item,
+    transaction_type: item.transaction_type ?? result.transaction_type,
+    item_name: item.item_name,
+    quantity: item.quantity,
+    unit: item.unit,
+    price_idr: item.price_idr,
   }));
   // Buang bagian tanpa entitas sama sekali (mis. model mengeluarkan grup kosong).
   return parts.filter(
