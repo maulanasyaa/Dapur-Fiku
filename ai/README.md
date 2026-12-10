@@ -55,6 +55,20 @@ pytest -q
 uvicorn src.serving.api:app --reload --port 8000
 ```
 
+## Menjalankan di server (VPS)
+
+```bash
+cd ai
+# Pakai venv yang sudah ada
+.venv/bin/uvicorn src.serving.api:app --host 0.0.0.0 --port 8000 --reload
+```
+
+Catatan:
+- `--reload` berguna saat pengembangan: perubahan kode langsung dimuat ulang. Saat produksi, hapus flag ini agar lebih hemat.
+- Setelah `git pull` yang mengubah `src/` atau `artifacts/`, **restart service** (matikan proses uvicorn lalu jalankan ulang) supaya model & kode terbaru termuat.
+- Cek versi model yang aktif: `curl http://localhost:8000/health` → `model_version` (mis. `fiku-extract-v0.2.0`).
+- `POST /extract` kini mengembalikan `items[]` untuk beberapa barang dalam satu ucapan; field level atas tetap barang pertama untuk kompatibilitas.
+
 ## Endpoint
 
 - `GET /health`
