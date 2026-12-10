@@ -32,6 +32,20 @@ const getCtor = (): RecognitionCtor | undefined => {
 
 export type SpeechStatus = 'idle' | 'listening' | 'error';
 
+const ERROR_MESSAGES: Record<string, string> = {
+  'not-allowed': 'Izin mikrofon ditolak. Aktifkan di pengaturan browser.',
+  'service-not-allowed':
+    'Layanan pengenalan suara tidak diizinkan untuk browser ini.',
+  'audio-capture':
+    'Mikrofon tidak terdeteksi. Periksa perangkat audio Anda.',
+  'no-speech':
+    'Tidak ada suara terdeteksi. Coba bicara lebih dekat ke mikrofon.',
+  network: 'Gagal terhubung ke layanan suara. Cek koneksi internet.',
+  'language-not-supported':
+    'Bahasa Indonesia belum didukung browser ini.',
+  aborted: '',
+};
+
 export function useSpeechRecognition(lang = 'id-ID') {
   const recRef = useRef<Recognition | null>(null);
   const finalRef = useRef('');
@@ -67,14 +81,10 @@ export function useSpeechRecognition(lang = 'id-ID') {
       setTranscript((finalRef.current + interim).trim());
     };
     rec.onerror = (e) => {
-      setError(
-        e.error === 'not-allowed'
-          ? 'Izin mikrofon ditolak. Aktifkan di pengaturan browser.'
-          : 'Suara tidak tertangkap. Coba lagi.'
-      );
+      setError(ERROR_MESSAGES[e.error] ?? 'Suara tidak tertangkap. Coba lagi.');
       setStatus('error');
     };
-    rec.onend = () => setStatus((s) => (s === 'error' ? s : 'idle'));
+    rec.onend = () => setStatus('idle');
 
     recRef.current = rec;
     setError(null);
