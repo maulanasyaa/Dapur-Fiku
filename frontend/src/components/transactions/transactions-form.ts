@@ -78,6 +78,20 @@ const TYPE_MAP = {
   pengeluaran: 'pengeluaran',
 } as const;
 
+/**
+ * AI mengembalikan price_idr sebagai TOTAL yang diucapkan ("beli gula 2 kg 30 ribu"
+ * → 30000), sedangkan form menyimpan harga satuan (subtotal = jumlah × harga satuan).
+ * Jadi harga satuan = total / jumlah, dibulatkan 2 desimal (Decimal(12,2) di DB).
+ */
+export function unitPriceFromTotal(
+  totalIdr: number | null | undefined,
+  quantity: number | null | undefined
+): string {
+  if (totalIdr == null) return '';
+  if (quantity == null || quantity <= 0) return String(totalIdr);
+  return String(Math.round((totalIdr / quantity) * 100) / 100);
+}
+
 export function draftFromExtract(result: ExtractResult): TransactionDraft {
   const type = TYPE_MAP[result.transaction_type ?? 'penjualan'] ?? 'penjualan';
   // Jika AI tidak menyebut jumlah (mis. pengeluaran), default 1.
@@ -95,7 +109,7 @@ export function draftFromExtract(result: ExtractResult): TransactionDraft {
         itemName: result.item_name ?? '',
         quantity: result.quantity != null ? String(result.quantity) : defaultQuantity,
         unit: result.unit ?? '',
-        unitPrice: result.price_idr != null ? String(result.price_idr) : '',
+        unitPrice: unitPriceFromTotal(result.price_idr, result.quantity),
         note: '',
       },
     ],
