@@ -13,6 +13,12 @@ BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 DEFAULT_MODEL = "gemini-3.8-flash"
 BLOCK_FINISH_REASONS = {"SAFETY", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "RECITATION"}
 
+# Backend memutus panggilan /summary setelah 10 detik (TIMEOUT_MS di
+# backend/src/services/ai.service.ts). Waktu terburuk Gemini (connect + read)
+# harus di bawah itu, agar service ini sempat membalas dengan ringkasan template
+# alih-alih backend mengembalikan 504. Timeout httpx berlaku per fase, bukan total.
+DEFAULT_TIMEOUT = httpx.Timeout(6.0, connect=2.0)
+
 
 class GeminiError(Exception):
     """reason: timeout | quota_exceeded | api_error | blocked | empty_response | incomplete_response"""
@@ -24,7 +30,7 @@ class GeminiError(Exception):
 
 
 class GeminiClient:
-    def __init__(self, api_key: str, model: str = DEFAULT_MODEL, timeout: float = 20.0,
+    def __init__(self, api_key: str, model: str = DEFAULT_MODEL, timeout: httpx.Timeout = DEFAULT_TIMEOUT,
                  transport: httpx.BaseTransport | None = None):
         self.api_key = api_key
         self.model = model
