@@ -87,6 +87,17 @@ export default function VoicePanel({ onResult, side }: VoicePanelProps) {
       {side && <div className="lg:order-2">{side}</div>}
 
       <div className="space-y-4 lg:order-1">
+        {/* Tips (card kecil di atas voice card) */}
+        <Card className="gap-0 rounded-2xl border-0 py-0 shadow-sm">
+          <CardContent className="flex flex-wrap items-center gap-x-4 gap-y-1.5 p-4">
+            {TIPS.map((tip) => (
+              <span key={tip} className="text-xs text-muted-foreground">
+                • {tip}
+              </span>
+            ))}
+          </CardContent>
+        </Card>
+
         {/* Mic */}
         <Card className="gap-0 rounded-2xl border-0 py-0 shadow-sm">
           <CardContent className="relative flex flex-col items-center gap-6 overflow-hidden px-5 py-8 lg:py-12">
@@ -155,37 +166,6 @@ export default function VoicePanel({ onResult, side }: VoicePanelProps) {
           </CardContent>
         </Card>
 
-        {/* Contoh & tips penggunaan (terlihat sebelum rekam) */}
-        <Card className="gap-0 rounded-2xl border-0 py-0 shadow-sm">
-          <CardContent className="space-y-3 p-5">
-            <p className="text-sm font-semibold">Contoh ucapan</p>
-            <ul className="space-y-2">
-              {EXAMPLES.map((text) => (
-                <li
-                  key={text}
-                  className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2.5 text-sm italic text-muted-foreground"
-                >
-                  <Quote className="size-3.5 shrink-0" aria-hidden />
-                  <span>“{text}”</span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="space-y-1.5 border-t pt-3">
-              <p className="text-xs font-semibold tracking-wider text-muted-foreground">
-                Tips
-              </p>
-              <ul className="space-y-1">
-                {TIPS.map((tip) => (
-                  <li key={tip} className="text-xs text-muted-foreground">
-                    • {tip}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </CardContent>
-        </Card>
-
         {/* Transkrip */}
         <Card className="gap-0 rounded-2xl border-0 py-0 shadow-sm">
           <CardContent className="space-y-3 p-5">
@@ -225,6 +205,24 @@ export default function VoicePanel({ onResult, side }: VoicePanelProps) {
                 {error}
               </p>
             )}
+          </CardContent>
+        </Card>
+
+        {/* Contoh kalimat */}
+        <Card className="gap-0 rounded-2xl border-0 py-0 shadow-sm">
+          <CardContent className="space-y-2 p-5">
+            <p className="text-sm font-semibold">Contoh ucapan</p>
+            <ul className="space-y-2">
+              {EXAMPLES.map((text) => (
+                <li
+                  key={text}
+                  className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2.5 text-sm italic text-muted-foreground"
+                >
+                  <Quote className="size-3.5 shrink-0" aria-hidden />
+                  <span>“{text}”</span>
+                </li>
+              ))}
+            </ul>
           </CardContent>
         </Card>
 
