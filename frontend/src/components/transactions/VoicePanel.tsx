@@ -155,6 +155,37 @@ export default function VoicePanel({ onResult, side }: VoicePanelProps) {
           </CardContent>
         </Card>
 
+        {/* Contoh & tips penggunaan (terlihat sebelum rekam) */}
+        <Card className="gap-0 rounded-2xl border-0 py-0 shadow-sm">
+          <CardContent className="space-y-3 p-5">
+            <p className="text-sm font-semibold">Contoh ucapan</p>
+            <ul className="space-y-2">
+              {EXAMPLES.map((text) => (
+                <li
+                  key={text}
+                  className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2.5 text-sm italic text-muted-foreground"
+                >
+                  <Quote className="size-3.5 shrink-0" aria-hidden />
+                  <span>“{text}”</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="space-y-1.5 border-t pt-3">
+              <p className="text-xs font-semibold tracking-wider text-muted-foreground">
+                Tips
+              </p>
+              <ul className="space-y-1">
+                {TIPS.map((tip) => (
+                  <li key={tip} className="text-xs text-muted-foreground">
+                    • {tip}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Transkrip */}
         <Card className="gap-0 rounded-2xl border-0 py-0 shadow-sm">
           <CardContent className="space-y-3 p-5">
@@ -222,37 +253,6 @@ export default function VoicePanel({ onResult, side }: VoicePanelProps) {
             </Button>
           )}
         </div>
-
-        {/* Contoh & tips penggunaan */}
-        <Card className="gap-0 rounded-2xl border-0 py-0 shadow-sm">
-          <CardContent className="space-y-3 p-5">
-            <p className="text-sm font-semibold">Contoh ucapan</p>
-            <ul className="space-y-2">
-              {EXAMPLES.map((text) => (
-                <li
-                  key={text}
-                  className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2.5 text-sm italic text-muted-foreground"
-                >
-                  <Quote className="size-3.5 shrink-0" aria-hidden />
-                  <span>“{text}”</span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="space-y-1.5 border-t pt-3">
-              <p className="text-xs font-semibold tracking-wider text-muted-foreground">
-                Tips
-              </p>
-              <ul className="space-y-1">
-                {TIPS.map((tip) => (
-                  <li key={tip} className="text-xs text-muted-foreground">
-                    • {tip}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </CardContent>
-        </Card>
       </div>
     </div>
   );
