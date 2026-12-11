@@ -18,8 +18,10 @@ BLOCK_FINISH_REASONS = {"SAFETY", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "RE
 # backend/src/services/ai.service.ts). Waktu terburuk Gemini (connect + read)
 # harus di bawah itu, agar service ini sempat membalas dengan ringkasan template
 # alih-alih backend mengembalikan 504. Timeout httpx berlaku per fase, bukan total.
-# Ringkasan model besar butuh >6s, jadi diberi ruang hingga ~8.5s (masih <10s).
-DEFAULT_TIMEOUT = httpx.Timeout(8.5, connect=1.5)
+# Ringkasan model besar bisa >6s; beri ruang tipis tapi tetap batasi
+# connect+read hingga 8.0s agar backend (10s) sempat fallback. Kelambatan
+# transien ditangani retry (429/5xx), bukan dengan timeout yang terlalu longgar.
+DEFAULT_TIMEOUT = httpx.Timeout(6.5, connect=1.5)
 
 
 class GeminiError(Exception):
