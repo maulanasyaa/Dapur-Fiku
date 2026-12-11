@@ -1,4 +1,4 @@
-import rateLimit from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import type { Request } from 'express';
 
 const base = {
@@ -12,8 +12,9 @@ const base = {
 
 // Di balik proxy/Funnel, semua klien terlihat dari satu IP.
 // Rate limit per user (userId) saat login; fallback IP untuk anonim.
+// ipKeyGenerator menormalkan IPv6 (menghindari warning & akurat).
 const keyGenerator = (req: Request) =>
-  req.user?.id ?? req.ip ?? 'anonymous';
+  req.user?.id ?? ipKeyGenerator(req.ip ?? 'anonymous') ?? 'anonymous';
 
 export const apiLimiter = rateLimit({
   ...base,
