@@ -13,7 +13,7 @@ Kesepakatan antara **AI service** (FastAPI, folder `ai/`, tim Next-Gen AI) dan *
 | Pemanggil | Hanya backend. Frontend tidak memanggil AI service langsung. |
 | Base URL | Env `AI_SERVICE_URL` di backend |
 | Format | JSON (`Content-Type: application/json`), UTF-8 |
-| Autentikasi | Belum ada (service dipanggil dari backend) |
+| Autentikasi | Opsional: header `X-AI-Service-Key` bila `AI_SERVICE_KEY` diset di kedua sisi (lihat §7 poin 3) |
 | Timeout | Backend memutus setelah **10 detik** (`TIMEOUT_MS`). AI service wajib menjawab di bawah itu. |
 | Nilai kosong | Field yang tidak diketahui bernilai `null`, **bukan** `0` atau `""`. |
 | Uang | Rupiah, bilangan bulat, nama field berakhiran `_idr`. |
@@ -188,9 +188,9 @@ Kegagalan Gemini **bukan** error HTTP. Kegagalan itu muncul sebagai `source: "te
 
 ## 7. Hal terbuka yang perlu disepakati
 
-1. **`price_idr` pecahan di `/summary`.** Kolom `totalAmount` di database bertipe `Decimal(12,2)`, sedangkan `/summary` hanya menerima bilangan bulat. Transaksi dengan nilai sen (mis. `15000.50`) membuat seluruh request ditolak 422. Pilihan: backend membulatkan sebelum mengirim, atau AI service menerima pecahan.
-2. **`/predict` tidak membatasi panjang teks.** `/extract` membatasi 500 karakter. Usul: samakan menjadi 500.
-3. **Autentikasi antar-service.** Saat ini AI service terbuka (`--allow-unauthenticated`). Untuk demo hal ini cukup. Bila perlu dibatasi, sepakati header rahasia bersama.
+1. **`price_idr` pecahan di `/summary`.** Kolom `totalAmount` di database bertipe `Decimal(12,2)`, sedangkan `/summary` hanya menerima bilangan bulat. Transaksi dengan nilai sen (mis. `15000.50`) membuat seluruh request ditolak 422. **Keputusan: backend membulatkan ke rupiah penuh sebelum mengirim (`Math.round(totalAmount)`)** — AI service tetap menerima integer (versi kontrak tidak berubah). Alasan: angka yang ditampilkan dihitung backend; pecahan sen tidak bermakna untuk narasi ringkasan.
+2. **`/predict` tidak membatasi panjang teks.** **Keputusan: samakan dengan `/extract` menjadi maksimal 500 karakter** (`StringConstraints(max_length=500)`), seperti yang sudah berlaku.
+3. **Autentikasi antar-service.** **Keputusan: shared secret via header `X-AI-Service-Key`**, opsional. Bila `AI_SERVICE_KEY` diset di backend dan AI service, header wajib cocok untuk `/extract`, `/predict`, `/summary` (401 bila salah). Jika tidak diset, service tetap terbuka untuk dev/demo. Untuk produksi, wajib diset. `/health` tetap terbuka.
 
 ## 8. Persetujuan
 

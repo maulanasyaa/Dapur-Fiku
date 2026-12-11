@@ -20,6 +20,9 @@ const schema = z
       .url('AI_SERVICE_URL harus berupa URL, mis. http://127.0.0.1:8000')
       .transform((url) => url.replace(/\/+$/, ''))
       .optional(),
+    // Kunci bersama ke AI service (header X-AI-Service-Key). Opsional;
+    // jika kosong, backend tidak mengirim header (service tetap terbuka).
+    AI_SERVICE_KEY: z.string().min(8).optional(),
   })
   .refine((e) => e.NODE_ENV !== 'production' || e.AI_SERVICE_URL, {
     // Di production jangan diam-diam memanggil localhost: gagal start dengan pesan jelas.
