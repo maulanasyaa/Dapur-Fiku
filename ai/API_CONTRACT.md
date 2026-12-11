@@ -188,7 +188,7 @@ Kegagalan Gemini **bukan** error HTTP. Kegagalan itu muncul sebagai `source: "te
 
 ## 7. Hal terbuka yang perlu disepakati
 
-1. **`price_idr` pecahan di `/summary`.** Kolom `totalAmount` di database bertipe `Decimal(12,2)`, sedangkan `/summary` hanya menerima bilangan bulat. Transaksi dengan nilai sen (mis. `15000.50`) membuat seluruh request ditolak 422. Pilihan: backend membulatkan sebelum mengirim, atau AI service menerima pecahan.
+1. **`price_idr` pecahan di `/summary`.** Kolom `totalAmount` di database bertipe `Decimal(12,2)`, sedangkan `/summary` hanya menerima bilangan bulat. Transaksi dengan nilai sen (mis. `15000.50`) membuat seluruh request ditolak 422. **Keputusan: backend membulatkan ke rupiah penuh sebelum mengirim (`Math.round(totalAmount)`)** — AI service tetap menerima integer (versi kontrak tidak berubah). Alasan: angka yang ditampilkan dihitung backend; pecahan sen tidak bermakna untuk narasi ringkasan.
 2. **`/predict` tidak membatasi panjang teks.** `/extract` membatasi 500 karakter. Usul: samakan menjadi 500.
 3. **Autentikasi antar-service.** Saat ini AI service terbuka (`--allow-unauthenticated`). Untuk demo hal ini cukup. Bila perlu dibatasi, sepakati header rahasia bersama.
 

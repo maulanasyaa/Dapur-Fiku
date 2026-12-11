@@ -288,7 +288,9 @@ function toAiTransaction(transaction: {
     transaction_type:
       transaction.type === 'pembelian-bahan' ? 'pembelian' : transaction.type,
     date: transaction.date.toISOString().slice(0, 10),
-    price_idr: transaction.totalAmount.toNumber(),
+    // /summary hanya menerima bilangan bulat; bulatkan ke rupiah penuh
+    // agar transaksi bernilai sen (Decimal 12,2) tidak ditolak 422.
+    price_idr: Math.round(transaction.totalAmount.toNumber()),
   };
   if (transaction.items.length === 1) {
     const item = transaction.items[0];
