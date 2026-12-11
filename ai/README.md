@@ -65,6 +65,8 @@ uvicorn src.serving.api:app --reload --port 8000
 - `POST /extract` body: `{"text":"beli gula pasir 2 kg harga Rp30.000"}` (model utama, lihat di bawah)
 - `POST /summary` (ringkasan Gen AI, lihat di bawah)
 
+**Kontrak API dengan backend** (endpoint, request/response, kode error, aturan perubahan): [API_CONTRACT.md](API_CONTRACT.md).
+
 **Dokumentasi API interaktif:** buka `/docs` (Swagger UI) atau `/redoc` setelah service jalan, mis. `http://localhost:8000/docs`. Skema OpenAPI mentah ada di `/openapi.json`. Semua endpoint bisa dicoba langsung dari `/docs`.
 
 ## Model Ekstraksi Transaksi (model utama)
