@@ -1,7 +1,10 @@
 from pathlib import Path
 import os
+from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
+# Muat variabel dari ai/.env (jika ada) sebelum dibaca os.getenv.
+load_dotenv(ROOT / ".env")
 WORKSPACE = ROOT.parents[1]
 DATA_DIR = ROOT / "data"
 ARTIFACTS = ROOT / "artifacts"
