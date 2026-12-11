@@ -11,7 +11,9 @@ import time
 import httpx
 
 BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
-DEFAULT_MODEL = "gemini-3.8-flash"
+# flash-lite: jauh lebih cepat (< 8s) dan stabil untuk ringkasan; model berat
+# (mis. 3.8-flash) kerap >6s sehingga memicu fallback template karena timeout.
+DEFAULT_MODEL = "gemini-flash-lite-latest"
 BLOCK_FINISH_REASONS = {"SAFETY", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "RECITATION"}
 
 # Backend memutus panggilan /summary setelah 10 detik (TIMEOUT_MS di
