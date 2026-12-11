@@ -3,6 +3,8 @@ export interface DashboardKpi {
   productsSold: number;
   totalPurchases: number;
   totalHpp: number;
+  totalRevenue: number;
+  grossProfit: number;
   topProduct: { name: string; units: number };
   profitMargin: number;
 }

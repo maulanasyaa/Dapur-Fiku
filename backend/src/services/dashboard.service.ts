@@ -175,6 +175,8 @@ export const getDashboardSummary = async (
       productsSold: [...itemQuantity.values()].reduce((sum, value) => sum + value, 0),
       totalPurchases: round2(purchases),
       totalHpp: round2(totalHpp),
+      totalRevenue: round2(revenue),
+      grossProfit: round2(revenue - totalHpp),
       topProduct: { name: topName || '—', units: topUnits },
       profitMargin: revenue > 0 ? Math.round(((revenue - totalHpp) / revenue) * 1000) / 10 : 0,
     },

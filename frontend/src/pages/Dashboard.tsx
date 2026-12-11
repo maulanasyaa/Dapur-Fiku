@@ -1,6 +1,6 @@
 // src/pages/Dashboard.tsx
 // Mobile-first: KPI + grafik. Stack satu kolom di mobile, grid di layar besar.
-import { Package, ShoppingBag, TrendingUp, Wallet } from 'lucide-react';
+import { BadgeDollarSign, Package, PiggyBank, ShoppingBag, TrendingUp, Wallet } from 'lucide-react';
 import { useState } from 'react';
 
 import { CategoryComparisonChart } from '@/components/dashboard/CategoryComparisonChart';
@@ -47,11 +47,12 @@ interface KpiEntry {
 
 function buildKpiEntries(kpi: DashboardKpi): KpiEntry[] {
   return [
-    { value: kpi.productsSold.toLocaleString('id-ID') },
-    { value: formatRupiah(kpi.totalPurchases) },
+    { value: formatRupiah(kpi.totalRevenue) },
     { value: formatRupiah(kpi.totalHpp) },
-    { value: kpi.topProduct.name },
+    { value: formatRupiah(kpi.grossProfit) },
+    { value: kpi.productsSold.toLocaleString('id-ID') },
     { value: `${kpi.profitMargin}%` },
+    { value: formatRupiah(kpi.totalPurchases) },
   ];
 }
 
@@ -59,8 +60,8 @@ function DashboardSkeleton() {
   return (
     <div className="flex flex-col gap-6">
       {/* KPI */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        {Array.from({ length: 5 }).map((_, i) => (
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 6 }).map((_, i) => (
           <div
             key={i}
             className="flex h-[120px] animate-pulse flex-col justify-between rounded-2xl border bg-card p-4"
@@ -105,11 +106,12 @@ export default function Dashboard() {
   const kpis = data ? buildKpiEntries(data.kpi) : [];
 
   const cards = [
-    { icon: ShoppingBag, iconClassName: 'bg-success/15 text-success', label: 'Produk Terjual' },
-    { icon: Wallet, iconClassName: 'bg-info/15 text-info', label: 'Total Pembelian Bahan' },
+    { icon: BadgeDollarSign, iconClassName: 'bg-success/15 text-success', label: 'Total Penjualan' },
     { icon: Package, iconClassName: 'bg-warning/15 text-warning', label: 'Total HPP' },
-    { icon: TrendingUp, iconClassName: 'bg-primary/10 text-primary', label: 'Produk Paling Laris' },
+    { icon: PiggyBank, iconClassName: 'bg-info/15 text-info', label: 'Laba Kotor' },
+    { icon: ShoppingBag, iconClassName: 'bg-success/15 text-success', label: 'Produk Terjual' },
     { icon: TrendingUp, iconClassName: 'bg-success/15 text-success', label: 'Margin Keuntungan' },
+    { icon: Wallet, iconClassName: 'bg-info/15 text-info', label: 'Total Pembelian Bahan' },
   ];
 
   return (
@@ -145,7 +147,7 @@ export default function Dashboard() {
         {data && !loading && (
           <>
             {/* KPI */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {kpis.map((entry, i) => (
                 <KpiCard
                   key={cards[i].label}
