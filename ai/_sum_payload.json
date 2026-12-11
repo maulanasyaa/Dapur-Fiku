@@ -1,0 +1,1 @@
+{"period_label": "9-10 Desember 2026", "transactions": [{"transaction_type": "penjualan", "date": "2026-12-09", "price_idr": 550000, "item": "ayam goreng"}, {"transaction_type": "pembelian", "date": "2026-12-09", "price_idr": 1445000, "item": "ayam"}, {"transaction_type": "pengeluaran", "date": "2026-12-10", "price_idr": 150000, "item": "operasional"}]}

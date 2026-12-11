@@ -6,6 +6,7 @@ fallback ke ringkasan template tanpa crash.
 from __future__ import annotations
 
 import os
+import time
 
 import httpx
 
@@ -17,7 +18,8 @@ BLOCK_FINISH_REASONS = {"SAFETY", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "RE
 # backend/src/services/ai.service.ts). Waktu terburuk Gemini (connect + read)
 # harus di bawah itu, agar service ini sempat membalas dengan ringkasan template
 # alih-alih backend mengembalikan 504. Timeout httpx berlaku per fase, bukan total.
-DEFAULT_TIMEOUT = httpx.Timeout(6.0, connect=2.0)
+# Ringkasan model besar butuh >6s, jadi diberi ruang hingga ~8.5s (masih <10s).
+DEFAULT_TIMEOUT = httpx.Timeout(8.5, connect=1.5)
 
 
 class GeminiError(Exception):
@@ -51,6 +53,15 @@ class GeminiClient:
                     headers={"x-goog-api-key": self.api_key},
                     json=body,
                 )
+                # Retry satu kali untuk 429/5xx (sementara) agar ringkasan lebih
+                # tahan terhadap kapasitas model yang sesekali penuh.
+                if r.status_code in (429, 500, 502, 503, 504):
+                    time.sleep(1.0)
+                    r = http.post(
+                        f"{BASE_URL}/{self.model}:generateContent",
+                        headers={"x-goog-api-key": self.api_key},
+                        json=body,
+                    )
         except httpx.TimeoutException as e:
             raise GeminiError("timeout", type(e).__name__) from e
         except httpx.HTTPError as e:
