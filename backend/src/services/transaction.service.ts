@@ -137,6 +137,77 @@ const addPurchasedStock = async (
   }
 };
 
+/**
+ * Reduksi stok otomatis saat penjualan, berdasarkan resep produk.
+ * Setiap item penjualan memakai bahan sesuai recipe (quantity per yield).
+ * Stok dikurangi per bahan; jika tidak cukup, transaksi ditolak.
+ */
+const applySaleStockDeduction = async (
+  tx: Prisma.TransactionClient,
+  saved: SavedTransaction,
+  date: string
+) => {
+  const productNames = saved.items.map((item) => item.itemName);
+  const products = await tx.product.findMany({
+    where: { name: { in: productNames } },
+    include: {
+      recipe: {
+        include: {
+          ingredients: { include: { ingredient: true } },
+        },
+      },
+    },
+  });
+  const recipeByProduct = new Map(
+    products.filter((p) => p.recipe).map((p) => [p.name, p.recipe!])
+  );
+
+  // Kebutuhan bahan agregat per transaksi.
+  const need = new Map<string, { name: string; qty: Prisma.Decimal }>();
+  const addNeed = (id: string, name: string, qty: Prisma.Decimal) => {
+    const cur = need.get(id);
+    need.set(id, { name, qty: cur ? cur.qty.add(qty) : qty });
+  };
+
+  for (const item of saved.items) {
+    const recipe = recipeByProduct.get(item.itemName);
+    if (!recipe) continue; // produk tanpa resep tidak mengurangi stok
+    const yieldQty = Number(recipe.yieldQuantity) || 1;
+    const factor = new Prisma.Decimal(item.quantity).div(yieldQty);
+    for (const line of recipe.ingredients) {
+      addNeed(
+        line.ingredientId,
+        line.ingredient.name,
+        new Prisma.Decimal(line.quantity).mul(factor)
+      );
+    }
+  }
+
+  // Urutan tetap agar tidak saling kunci.
+  const entries = [...need.entries()].sort(([a], [b]) => a.localeCompare(b));
+  for (const [ingredientId, { name, qty }] of entries) {
+    await applyStockChange(tx, {
+      ingredientId,
+      type: 'out',
+      quantity: qty.toNumber(),
+    }).catch((error) => {
+      if (error instanceof ApiError) {
+        throw new ApiError(400, `Stok ${name} tidak mencukupi untuk penjualan ini`);
+      }
+      throw error;
+    });
+    await tx.stockMovement.create({
+      data: {
+        ingredientId,
+        type: 'out',
+        quantity: qty.toNumber(),
+        note: 'Penjualan',
+        date: new Date(date),
+      },
+    });
+  }
+};
+
 // Kolom header yang diisi dari input, dipakai saat simpan dan edit.
 const toHeader = (input: TransactionInput | TransactionUpdateInput) => {
   const isSale = input.type === 'penjualan';
@@ -174,6 +245,10 @@ const saveTransaction = (userId: string, input: TransactionInput) =>
 
     if (input.type === 'pembelian-bahan') {
       await addPurchasedStock(tx, saved, input.date);
+    }
+
+    if (input.type === 'penjualan') {
+      await applySaleStockDeduction(tx, saved, input.date);
     }
 
     return saved;
