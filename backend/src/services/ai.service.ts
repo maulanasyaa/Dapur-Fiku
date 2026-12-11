@@ -6,6 +6,15 @@ import { logger } from '../config/logger.js';
 const AI_SERVICE_URL = env.AI_SERVICE_URL;
 const TIMEOUT_MS = 10_000;
 
+/** Header JSON + kunci bersama bila dikonfigurasi. */
+function aiHeaders(): Record<string, string> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (env.AI_SERVICE_KEY) headers['X-AI-Service-Key'] = env.AI_SERVICE_KEY;
+  return headers;
+}
+
 interface ExtractRequest {
   text: string;
 }
@@ -51,7 +60,7 @@ export const extractTransaction = async ({ text }: ExtractRequest) => {
   try {
     const response = await fetch(`${AI_SERVICE_URL}/extract`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: aiHeaders(),
       body: JSON.stringify({ text }),
       signal: controller.signal,
     });
@@ -90,7 +99,7 @@ export const askAssistant = async ({ text }: ExtractRequest) => {
   try {
     const response = await fetch(`${AI_SERVICE_URL}/predict`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: aiHeaders(),
       body: JSON.stringify({ text }),
       signal: controller.signal,
     });
@@ -393,7 +402,7 @@ async function requestSummary(payload: unknown) {
   try {
     const response = await fetch(`${AI_SERVICE_URL}/summary`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: aiHeaders(),
       body: JSON.stringify(payload),
       signal: controller.signal,
     });

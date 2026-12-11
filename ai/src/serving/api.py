@@ -3,10 +3,10 @@ from __future__ import annotations
 import datetime as dt
 from typing import Annotated, Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field, StringConstraints
 
-from ..config import MODEL_VERSION
+from ..config import AI_SERVICE_KEY, MODEL_VERSION
 from ..data_loader import load_fiku_data
 from ..extraction.extractor import MODEL_PATH as EXTRACTION_MODEL_PATH
 from ..extraction.extractor import TransactionExtractor
@@ -19,6 +19,17 @@ app = FastAPI(title="Model Fiku AI", version=MODEL_VERSION)
 predictor: IntentPredictor | None = None
 _data = None
 _extractor: TransactionExtractor | None = None
+
+
+def require_ai_key(
+    x_ai_service_key: str | None = Header(default=None),
+) -> None:
+    """Wajibkan header `X-AI-Service-Key` bila AI_SERVICE_KEY diset.
+
+    Jika key tidak dikonfigurasi (dev/demo), endpoint tetap terbuka.
+    """
+    if AI_SERVICE_KEY and x_ai_service_key != AI_SERVICE_KEY:
+        raise HTTPException(status_code=401, detail="AI service key tidak sah")
 
 
 def get_extractor() -> TransactionExtractor:
@@ -45,7 +56,9 @@ def get_data():
 
 
 class PredictRequest(BaseModel):
-    text: str = Field(min_length=1, description="Teks/hasil STT dari pengguna")
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)] = Field(
+        description="Teks/hasil STT dari pengguna"
+    )
 
 
 @app.get("/health")
@@ -88,7 +101,7 @@ def recipe(menu_id: str):
     }
 
 
-@app.post("/predict")
+@app.post("/predict", dependencies=[Depends(require_ai_key)])
 def predict(req: PredictRequest):
     p = get_predictor()
     return p.predict(req.text)
@@ -100,7 +113,7 @@ class ExtractRequest(BaseModel):
     )
 
 
-@app.post("/extract")
+@app.post("/extract", dependencies=[Depends(require_ai_key)])
 def extract(req: ExtractRequest):
     """Draf transaksi terstruktur. Field yang tidak disebut di teks bernilai null dan masuk missing_fields."""
     return get_extractor().extract(req.text)
@@ -122,7 +135,7 @@ class SummaryRequest(BaseModel):
     period_label: str | None = Field(default=None, max_length=100, description="Contoh: 'Oktober 2026'")
 
 
-@app.post("/summary")
+@app.post("/summary", dependencies=[Depends(require_ai_key)])
 def summary(req: SummaryRequest):
     """Narasi ringkasan via Gemini; otomatis fallback ke template bila Gemini gagal atau mengarang angka."""
     return summarize([t.model_dump() for t in req.transactions], req.period_label, client_from_env())

@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKSPACE = ROOT.parents[1]
@@ -22,3 +23,7 @@ INTENTS = [
 
 MODEL_VERSION = "fiku-intent-v1.0.0"
 RANDOM_SEED = 2026
+
+# Token/header bersama antar-service. Bila kosong, endpoint AI tetap terbuka
+# (untuk dev/demo). Set di produksi agar hanya backend yang bisa memanggil.
+AI_SERVICE_KEY = os.getenv("AI_SERVICE_KEY") or None
