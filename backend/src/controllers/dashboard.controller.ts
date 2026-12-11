@@ -7,7 +7,8 @@ export const getDashboard = async (
   next: NextFunction
 ) => {
   try {
-    const summary = await getDashboardSummary(req.user?.id);
+    const days = req.query.days ? Number(req.query.days) : undefined;
+    const summary = await getDashboardSummary(req.user?.id, days);
     return res.json(summary);
   } catch (error) {
     next(error);

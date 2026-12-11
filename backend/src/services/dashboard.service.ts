@@ -63,15 +63,19 @@ async function getProductCostInfo() {
   return { unitCostByName, categoryByName };
 }
 
-export const getDashboardSummary = async (userId?: string): Promise<DashboardSummary> => {
+export const getDashboardSummary = async (
+  userId?: string,
+  days?: number
+): Promise<DashboardSummary> => {
   const today = startOfUtcDay(new Date());
-  const start = addDays(today, -(DAYS - 1));
+  // days = jumlah hari terakhir (mis. 7). Tanpa days → seluruh data s/d hari ini.
+  const start = days && days > 0 ? addDays(today, -(days - 1)) : null;
 
   const transactions = await db.transaction.findMany({
     where: {
       ...(userId ? { userId } : {}),
       deletedAt: null,
-      date: { gte: start, lte: today },
+      date: start ? { gte: start, lte: today } : { lte: today },
     },
     select: {
       type: true,
@@ -89,14 +93,9 @@ export const getDashboardSummary = async (userId?: string): Promise<DashboardSum
 
   const { unitCostByName, categoryByName } = await getProductCostInfo();
 
-  // Inisialisasi bucket per hari.
+  // Inisialisasi bucket tanggal transaksi (diisi saat iterasi transaksi).
   const dailySales = new Map<string, { penjualan: number; pembelian: number }>();
   const dailyTransactions = new Map<string, number>();
-  for (let i = 0; i < DAYS; i++) {
-    const key = utcKey(addDays(start, i));
-    dailySales.set(key, { penjualan: 0, pembelian: 0 });
-    dailyTransactions.set(key, 0);
-  }
 
   const itemQuantity = new Map<string, number>();
   const itemRevenue = new Map<string, number>();
@@ -113,8 +112,9 @@ export const getDashboardSummary = async (userId?: string): Promise<DashboardSum
     if (transaction.type === 'penjualan') {
       const amount = Number(transaction.totalAmount);
       revenue += amount;
-      const daySales = dailySales.get(key);
-      if (daySales) daySales.penjualan += amount;
+      const daySales = dailySales.get(key) ?? { penjualan: 0, pembelian: 0 };
+      daySales.penjualan += amount;
+      dailySales.set(key, daySales);
 
       for (const item of transaction.items) {
         const quantity = Number(item.quantity);
@@ -131,8 +131,9 @@ export const getDashboardSummary = async (userId?: string): Promise<DashboardSum
     } else if (transaction.type === 'pembelian-bahan') {
       const amount = Number(transaction.totalAmount);
       purchases += amount;
-      const daySales = dailySales.get(key);
-      if (daySales) daySales.pembelian += amount;
+      const daySales = dailySales.get(key) ?? { penjualan: 0, pembelian: 0 };
+      daySales.pembelian += amount;
+      dailySales.set(key, daySales);
     }
   }
 
@@ -155,15 +156,17 @@ export const getDashboardSummary = async (userId?: string): Promise<DashboardSum
     .sort((a, b) => b[1] - a[1])
     .map(([category, penjualan]) => ({ category, penjualan: round2(penjualan) }));
 
-  const keys = [...dailySales.keys()].sort();
+  const keys = [...new Set([...dailySales.keys(), ...dailyTransactions.keys()])].sort();
+  const longRange = keys.length > DAYS;
+  const fmtLabel = (key: string) =>
+    longRange ? `${key.slice(8, 10)}/${key.slice(5, 7)}` : DAY_LABELS[new Date(key + 'T00:00:00Z').getUTCDay()];
   const dailySalesList = keys.map((key) => {
-    const { penjualan, pembelian } = dailySales.get(key)!;
-    const label = DAY_LABELS[new Date(key + 'T00:00:00Z').getUTCDay()];
-    return { label, penjualan: round2(penjualan), pembelian: round2(pembelian) };
+    const { penjualan, pembelian } = dailySales.get(key) ?? { penjualan: 0, pembelian: 0 };
+    return { label: fmtLabel(key), penjualan: round2(penjualan), pembelian: round2(pembelian) };
   });
 
   const dailyTransactionsList = keys.map((key) => ({
-    label: DAY_LABELS[new Date(key + 'T00:00:00Z').getUTCDay()],
+    label: fmtLabel(key),
     jumlah: dailyTransactions.get(key) ?? 0,
   }));
 
