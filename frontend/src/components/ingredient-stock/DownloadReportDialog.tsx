@@ -27,7 +27,12 @@ export default function DownloadReportDialog({
   onOpenChange,
 }: DownloadReportDialogProps) {
   // Mengambil data bahan baku dan riwayat stok dari Context.
-  const { ingredients, movements } = useIngredients();
+  const {
+    ingredients,
+    movements,
+    isLoading,
+    error: loadError,
+  } = useIngredients();
 
   // Menyimpan pilihan periode, format, dan tanggal laporan.
   const [period, setPeriod] = useState<ReportPeriod>('month');
@@ -141,7 +146,7 @@ export default function DownloadReportDialog({
           <div className="space-y-2">
             <Label htmlFor="report-format">Format File</Label>
 
-            {/* Memilih format file laporan Excel atau CSV. */}
+            {/* Memilih format file laporan Excel atau PDF. */}
             <select
               id="report-format"
               value={format}
@@ -151,7 +156,7 @@ export default function DownloadReportDialog({
               className="h-10 w-full rounded-md border bg-background px-3 text-sm"
             >
               <option value="xlsx">Excel (.xlsx)</option>
-              <option value="csv">CSV (.csv)</option>
+              <option value="pdf">PDF (.pdf)</option>
             </select>
           </div>
 
@@ -171,7 +176,10 @@ export default function DownloadReportDialog({
             </Button>
 
             {/* Menonaktifkan tombol selama proses ekspor berlangsung. */}
-            <Button type="submit" disabled={isExporting}>
+            <Button
+              type="submit"
+              disabled={isExporting || isLoading || Boolean(loadError)}
+            >
               {isExporting ? 'Menyiapkan...' : 'Download Laporan'}
             </Button>
           </DialogFooter>
