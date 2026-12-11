@@ -293,14 +293,15 @@ function addTable(
     }),
   };
 
-  // Lebar kolom mengikuti isi terpanjang.
+  // Lebar kolom mengikuti teks yang tampil (sama dengan PDF), bukan nilai
+  // mentah seperti "Thu Jan 01 2026 ..." atau 215634.38000000003.
   sheet['!cols'] = headers.map((header, column) => ({
     wch: Math.min(
       45,
       Math.max(
         14,
-        header.length + 4,
-        ...rows.map((row) => String(row[column]).length + 6)
+        header.length + 6, // ruang tambahan untuk tombol filter
+        ...rows.map((row) => String(toPdfText(row[column], column)).length + 6)
       )
     ),
   }));
