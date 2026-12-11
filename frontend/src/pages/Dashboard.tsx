@@ -126,7 +126,7 @@ export default function Dashboard() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               {(Object.keys(PERIODS) as Period[]).map((key) => (
-                <DropdownMenuItem key={key} onSelect={() => setPeriod(key)}>
+                <DropdownMenuItem key={key} onClick={() => setPeriod(key)}>
                   {PERIODS[key].label}
                 </DropdownMenuItem>
               ))}
