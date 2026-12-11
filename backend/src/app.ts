@@ -1,5 +1,8 @@
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { Request, Response } from 'express';
 import express from 'express';
 import helmet from 'helmet';
@@ -58,6 +61,24 @@ app.get('/health', (_req: Request, res: Response) => {
 
 // Semua route dipasang di prefix /api/v1, dengan rate limiter.
 app.use('/api/v1', routes);
+
+// --- Static frontend (produksi) ---
+// Di produksi backend melayani hasil build frontend (frontend/dist) sehingga
+// FE dan API satu origin. Di development/CI folder ini biasanya tidak ada,
+// jadi middleware ini dilewati.
+const frontendDist = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '../../../frontend/dist'
+);
+if (env.NODE_ENV === 'production' && fs.existsSync(frontendDist)) {
+  app.use(express.static(frontendDist));
+  // SPA fallback: semua GET yang bukan API dikembalikan ke index.html
+  // agar client-side routing bekerja (refresh di path dalam).
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' || req.path.startsWith('/api/v1')) return next();
+    res.sendFile(path.join(frontendDist, 'index.html'));
+  });
+}
 
 // Jika tidak ada route yang cocok -> 404.
 app.use(notFound);
