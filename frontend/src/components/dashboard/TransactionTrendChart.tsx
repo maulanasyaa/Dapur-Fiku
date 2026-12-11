@@ -18,11 +18,12 @@ const CHART_CONFIG = {
 
 interface TransactionTrendChartProps {
   data: DayTransactionPoint[];
+  subtitle?: string;
 }
 
-export function TransactionTrendChart({ data }: TransactionTrendChartProps) {
+export function TransactionTrendChart({ data, subtitle }: TransactionTrendChartProps) {
   return (
-    <ChartCard title="Tren Jumlah Transaksi" subtitle="7 hari terakhir">
+    <ChartCard title="Tren Jumlah Transaksi" subtitle={subtitle ?? 'Semua periode'}>
       <ChartContainer config={CHART_CONFIG} className="h-56 w-full">
         <BarChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} />
