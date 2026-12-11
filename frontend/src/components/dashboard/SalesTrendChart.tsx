@@ -25,11 +25,12 @@ const CHART_CONFIG = {
 
 interface SalesTrendChartProps {
   data: DaySalesPoint[];
+  subtitle?: string;
 }
 
-export function SalesTrendChart({ data }: SalesTrendChartProps) {
+export function SalesTrendChart({ data, subtitle }: SalesTrendChartProps) {
   return (
-    <ChartCard title="Tren Penjualan" subtitle="7 hari terakhir">
+    <ChartCard title="Tren Penjualan" subtitle={subtitle ?? 'Semua periode'}>
       <ChartContainer config={CHART_CONFIG} className="h-56 w-full">
         <AreaChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
           <defs>
