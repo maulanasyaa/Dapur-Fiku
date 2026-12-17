@@ -196,7 +196,7 @@ Kegagalan Gemini **bukan** error HTTP. Kegagalan itu muncul sebagai `source: "te
 
 | Pihak | Nama | Tanggal | Status |
 |---|---|---|---|
-| Next-Gen AI | Mohamad Ikhsan Haidar | | |
-| Next-Gen AI | Fadly | | |
-| AI Full-Stack | Maulana Syarip Abdurahman | | |
-| AI Full-Stack | Putri Fathonah | | |
+| Next-Gen AI | Mohamad Ikhsan Haidar |13/12/2026 |Approved |
+| Next-Gen AI | Fadly |13/12/2026 |Approved |
+| AI Full-Stack | Maulana Syarip Abdurahman |13/12/2026 |Approved |
+| AI Full-Stack | Putri Fathonah |13/12/2026 |Approved |
