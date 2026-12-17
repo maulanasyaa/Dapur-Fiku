@@ -199,7 +199,7 @@ Skema transaksi sama dengan output `/extract` (setelah dikoreksi user), ditambah
 {
   "summary": "Bu, selama Oktober 2026 penjualan ...",
   "source": "gemini",
-  "model": "gemini-3.8-flash",
+  "model": "gemini-flash-lite-latest",
   "fallback_reason": null,
   "facts": {"total_penjualan_idr": 200000, "selisih_idr": 50000, "...": "..."},
   "prompt": "Periode: ...",
@@ -210,7 +210,7 @@ Skema transaksi sama dengan output `/extract` (setelah dikoreksi user), ditambah
 
 `prompt` dan `llm_output` disediakan agar backend bisa menyimpan **riwayat Gen AI** ke database (request, respons, waktu).
 
-**Konfigurasi:** set `GEMINI_API_KEY` (dan opsional `GEMINI_MODEL`, default `gemini-3.8-flash`) di environment Cloud Run. API key hanya ada di service ini, tidak di frontend. Untuk lokal:
+**Konfigurasi:** set `GEMINI_API_KEY` (dan opsional `GEMINI_MODEL`, default `gemini-flash-lite-latest`) di environment Cloud Run. API key hanya ada di service ini, tidak di frontend. Untuk lokal:
 
 ```bash
 cp .env.example .env   # isi GEMINI_API_KEY
@@ -227,7 +227,8 @@ Uji dengan data DS bulan Oktober 2026 (725 transaksi, pengeluaran dari `data/Pen
 |---|---|---|---|
 | `data/dataset-dapur-fiku.zip` (`Master_Menu`, `Master_Bahan`, `Resep_Detail`, `HPP_Menu`, `Master_Pelanggan`, `Pembelian_Bahan`, `Penjualan_Detail`) | Tim Data Science A26-CS073 | **Dummy**, dibuat mengikuti format usaha Dapur Fiku, bukan transaksi asli | HPP, resolusi menu, bahan kalimat ekstraksi |
 | `data/Pengeluaran.csv` (181 baris) | Tim Data Science A26-CS073 (versi terbaru, menggantikan versi 31 baris di zip) | **Dummy** | Bahan kalimat ekstraksi jenis pengeluaran |
-| `data/extraction_dataset_synthetic.jsonl` (2.738 kalimat) | Dibuat tim AI dari dua dataset di atas dengan template kalimat bergaya hasil STT ([src/extraction/dataset.py](src/extraction/dataset.py)) | **Sintetis** | Latih/validasi/uji model ekstraksi |
+| `data/Master Data Dapur Fiku.xlsx` | Tim Data Science A26-CS073 (versi Excel dari dataset yang sama: 11 sheet, isinya sama dengan CSV di zip) | **Dummy** | Salinan rujukan/eksplorasi; kode training & serving membaca versi zip + `Pengeluaran.csv` |
+| `data/extraction_dataset_synthetic.jsonl` (2.738 kalimat) | Dibuat tim AI dari dataset DS di atas dengan template kalimat bergaya hasil STT ([src/extraction/dataset.py](src/extraction/dataset.py)) | **Sintetis** | Latih/validasi/uji model ekstraksi |
 | `data/intent_dataset_synthetic.csv` (741 kalimat) | Dibuat tim AI dari data menu dengan template ([src/training/dataset.py](src/training/dataset.py)) | **Sintetis** (kolom `data_origin`) | Latih/uji model intent |
 
 Tidak ada data pribadi pelanggan atau rekaman suara asli yang dipakai untuk melatih model. Seluruh angka di dataset tidak boleh dianggap sebagai kondisi keuangan nyata Dapur Fiku.
@@ -243,7 +244,7 @@ Tidak ada data pribadi pelanggan atau rekaman suara asli yang dipakai untuk mela
 
 | API / layanan | Dipakai untuk | Catatan |
 |---|---|---|
-| [Gemini API](https://ai.google.dev/gemini-api/docs) (`generateContent`, default `gemini-3.8-flash`) | Narasi ringkasan di `/summary` | API key hanya di service ini. Tanpa key, otomatis memakai template |
+| [Gemini API](https://ai.google.dev/gemini-api/docs) (`generateContent`, default `gemini-flash-lite-latest`) | Narasi ringkasan di `/summary` | API key hanya di service ini. Tanpa key, otomatis memakai template |
 | [Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API) (`SpeechRecognition`, `id-ID`) | Speech-to-Text di browser (frontend, `useSpeechRecognition.ts`) | Model STT siap pakai dari browser. Hasil teks diteruskan ke `/extract` dan bisa dikoreksi user |
 | [Google Cloud Run](https://cloud.google.com/run/docs) | Hosting service ini | Lihat bagian deploy |
 
