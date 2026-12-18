@@ -1,4 +1,10 @@
-import { Package, Receipt, ShoppingCart, type LucideIcon } from 'lucide-react';
+import {
+  LayoutGrid,
+  Package,
+  Receipt,
+  ShoppingCart,
+  type LucideIcon,
+} from 'lucide-react';
 
 import type { PaymentStatus, TransactionType } from '@/types/transaction';
 
@@ -50,3 +56,38 @@ export const STATUS_CONFIG: Record<
 // Kolom tabel item: sempit di mobile, lebih lega di layar besar.
 export const ITEM_GRID =
   'grid grid-cols-[minmax(7.5rem,1.4fr)_minmax(4rem,0.65fr)_minmax(6rem,1fr)_minmax(6rem,1fr)] items-center gap-2 lg:gap-3';
+
+/** Konfigurasi filter kategori — satu sumber dengan TYPE_CONFIG. */
+export const CATEGORY_FILTERS = [
+  {
+    value: 'all',
+    label: 'Semua Kategori',
+    icon: LayoutGrid,
+    className: 'bg-muted text-foreground hover:bg-muted/70',
+  },
+  ...(
+    ['penjualan', 'pembelian-bahan', 'pengeluaran'] as TransactionType[]
+  ).map((value) => ({
+    value,
+    label: TYPE_CONFIG[value].label,
+    icon: TYPE_CONFIG[value].icon,
+    className: TYPE_CONFIG[value].badge,
+  })),
+];
+
+export const CATEGORY_LABELS: Record<string, string> = {
+  penjualan: TYPE_CONFIG.penjualan.label,
+  'pembelian-bahan': TYPE_CONFIG['pembelian-bahan'].label,
+  pengeluaran: TYPE_CONFIG.pengeluaran.label,
+};
+
+export function getCategoryLabel(category: string) {
+  return (
+    CATEGORY_LABELS[category] ??
+    category.replace(/-/g, ' ').replace(/^./, (char) => char.toUpperCase())
+  );
+}
+
+export function getTypeConfig(type: string) {
+  return TYPE_CONFIG[type as TransactionType];
+}

@@ -14,6 +14,8 @@ export function BrandLogo({ className, showWordmark = true }: BrandLogoProps) {
       <img
         src={LogoImage}
         alt="Dapur Fiku"
+        width={254}
+        height={256}
         className="size-11 rounded-full object-contain"
       />
       {showWordmark && (

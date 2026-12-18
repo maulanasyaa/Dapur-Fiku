@@ -42,8 +42,8 @@ export function KpiCard({ label, value, icon: Icon, iconClassName, delta }: KpiC
   const deltaTone = delta ? DELTA_TONE_CLASS[delta.tone ?? 'neutral'] : null;
 
   return (
-    <Card className="rounded-2xl">
-      <CardContent className="flex flex-col gap-3 p-4">
+    <Card className="rounded-2xl py-0">
+      <CardContent className="flex flex-col gap-2.5 p-4">
         {/* header: label + icon (aksen di sudut kanan) */}
         <div className="flex items-start justify-between gap-3">
           <p className="text-sm leading-snug text-muted-foreground">{label}</p>

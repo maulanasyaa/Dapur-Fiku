@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import type { DashboardSummary } from '@/types/dashboard';
 
@@ -6,10 +6,12 @@ export function useDashboard(days?: number) {
   const [data, setData] = useState<DashboardSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setError(null);
 
     api
       .get<DashboardSummary>('/dashboard', {
@@ -29,7 +31,9 @@ export function useDashboard(days?: number) {
     return () => {
       active = false;
     };
-  }, [days]);
+  }, [days, reloadKey]);
 
-  return { data, loading, error };
+  const retry = useCallback(() => setReloadKey((key) => key + 1), []);
+
+  return { data, loading, error, retry };
 }

@@ -26,7 +26,7 @@ export function FeatureHighlights({ className }: { className?: string }) {
             <span className="block text-sm font-semibold text-foreground">
               {title}
             </span>
-            <span className="block text-sm text-muted-foreground">{desc}</span>
+            <span className="block text-sm text-foreground/70">{desc}</span>
           </span>
           {i < FEATURES.length - 1 && (
             <span className="hidden w-px self-stretch bg-border sm:block" />

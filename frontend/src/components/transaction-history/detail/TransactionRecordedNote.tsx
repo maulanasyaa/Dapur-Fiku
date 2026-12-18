@@ -13,7 +13,7 @@ export function TransactionRecordedNote({
   const zone = getTimeZoneLabel(transaction.createdAt);
 
   return (
-    <div className="mt-auto hidden items-center gap-3 rounded-xl bg-secondary px-4 py-3 text-sm lg:flex">
+    <div className="mt-auto flex items-center gap-3 rounded-xl bg-secondary px-4 py-3 text-sm">
       <Info aria-hidden className="size-5 shrink-0 text-muted-foreground" />
       <div className="min-w-0 flex-1">
         <p className="font-medium">Dicatat pada</p>

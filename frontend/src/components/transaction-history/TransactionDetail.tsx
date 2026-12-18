@@ -82,7 +82,7 @@ export function TransactionDetailDialog({
           'top-auto bottom-0 left-0 translate-x-0 translate-y-0 rounded-t-3xl rounded-b-none',
           'lg:top-1/2 lg:bottom-auto lg:left-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-2xl',
           // tombol close bawaan shadcn: bulat dengan latar secondary
-          '[&>button]:top-4 [&>button]:right-4 [&>button]:flex [&>button]:size-10 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-full [&>button]:bg-secondary [&>button]:opacity-100 [&>button]:hover:bg-accent [&>button_svg]:size-5 lg:[&>button]:top-5 lg:[&>button]:right-6'
+          '[&>button]:top-4 [&>button]:right-4 [&>button]:flex [&>button]:size-11 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-full [&>button]:bg-secondary [&>button]:opacity-100 [&>button]:hover:bg-accent [&>button_svg]:size-5 lg:[&>button]:top-5 lg:[&>button]:right-6 lg:[&>button]:size-10'
         )}
       >
         <DialogHeader className="relative shrink-0 gap-0 px-4 pt-9 pr-16 pb-4 text-left lg:border-b lg:px-6 lg:py-5">

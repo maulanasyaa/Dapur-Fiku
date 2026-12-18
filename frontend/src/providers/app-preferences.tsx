@@ -7,11 +7,16 @@ export type CurrencyCode = 'IDR' | 'USD' | 'MYR' | 'SGD' | 'JPY';
 export interface AppPreferences {
   currency: CurrencyCode;
   dateFormat: string;
+  /** Tampilkan kartu peringatan stok di halaman Bahan Baku & Stok. */
+  lowStockAlerts: boolean;
 }
 
 interface AppPreferencesContextType extends AppPreferences {
   setCurrency: (c: CurrencyCode) => void;
   setDateFormat: (f: string) => void;
+  setLowStockAlerts: (enabled: boolean) => void;
+  /** Kembalikan semua preferensi ke nilai default. */
+  resetPreferences: () => void;
   /** Format nominal sesuai mata uang aktif (IDR default). */
   formatCurrency: (value: number) => string;
   /** Format tanggal sesuai preferensi aktif. */
@@ -25,6 +30,7 @@ const AppPreferencesContext = createContext<AppPreferencesContextType | undefine
 const DEFAULT_PREFERENCES: AppPreferences = {
   currency: 'IDR',
   dateFormat: 'dd MMM yyyy',
+  lowStockAlerts: true,
 };
 
 const STORAGE_KEY = 'dapur-fiku-preferences';
@@ -72,6 +78,8 @@ function loadPreferences(): AppPreferences {
     return {
       currency: parsed.currency ?? DEFAULT_PREFERENCES.currency,
       dateFormat: parsed.dateFormat ?? DEFAULT_PREFERENCES.dateFormat,
+      lowStockAlerts:
+        parsed.lowStockAlerts ?? DEFAULT_PREFERENCES.lowStockAlerts,
     };
   } catch {
     return DEFAULT_PREFERENCES;
@@ -97,6 +105,11 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
   const setDateFormat = (dateFormat: string) =>
     setPrefs((p) => ({ ...p, dateFormat }));
 
+  const setLowStockAlerts = (lowStockAlerts: boolean) =>
+    setPrefs((p) => ({ ...p, lowStockAlerts }));
+
+  const resetPreferences = () => setPrefs(DEFAULT_PREFERENCES);
+
   const formatCurrency = (value: number) => {
     const locale = CURRENCY_LOCALE[prefs.currency];
     return new Intl.NumberFormat(locale, {
@@ -117,6 +130,8 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
         ...prefs,
         setCurrency,
         setDateFormat,
+        setLowStockAlerts,
+        resetPreferences,
         formatCurrency,
         formatDate,
       }}

@@ -1,10 +1,18 @@
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
-import { Calendar as CalendarIcon, LayoutGrid } from 'lucide-react';
+import {
+  AlertCircle,
+  Calendar as CalendarIcon,
+  Inbox,
+  LayoutGrid,
+  RefreshCw,
+  X,
+} from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { DateRange } from 'react-day-picker';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 
 import AppSidebar from '@/components/sidebar/AppSidebar';
 import { useAppPreferences } from '@/providers/app-preferences';
@@ -23,6 +31,7 @@ import {
   PopoverComponent,
 } from '@/components/transaction-history/TransactionFilters';
 import { TransactionHistoryList } from '@/components/transaction-history/TransactionHistoryList';
+import { getTypeConfig } from '@/components/transaction-history/transactionConfig';
 import { SummaryDialog } from '@/components/transaction-history/SummaryDialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -30,34 +39,18 @@ import {
   useTransactionHistory,
 } from '@/hooks/useTransactionHistory';
 import { api } from '@/lib/api';
+import { cn } from '@/lib/utils';
 import type { Transaction, TransactionFilters } from '@/types/transaction';
-
-const CATEGORY_LABELS: Record<string, { label: string; className: string }> = {
-  penjualan: {
-    label: 'Penjualan',
-    className:
-      'bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400',
-  },
-  'pembelian-bahan': {
-    label: 'Pembelian Bahan',
-    className:
-      'bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-400',
-  },
-  pengeluaran: {
-    label: 'Pengeluaran',
-    className: 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-400',
-  },
-};
 
 function HistoryListSkeleton() {
   return (
     <div className="space-y-4">
       {/* Mobile: kartu transaksi */}
-      <div className="space-y-2 lg:hidden">
+      <div className="space-y-2 motion-safe:animate-pulse lg:hidden">
         {Array.from({ length: 4 }).map((_, i) => (
           <div
             key={i}
-            className="animate-pulse rounded-2xl border bg-card p-4"
+            className="rounded-2xl border bg-card p-4"
           >
             <div className="flex items-center gap-3">
               <Skeleton className="size-10 shrink-0 rounded-full" />
@@ -103,9 +96,86 @@ function HistoryListSkeleton() {
   );
 }
 
+function EmptyState({
+  hasActiveFilters,
+  onClearFilters,
+}: {
+  hasActiveFilters: boolean;
+  onClearFilters: () => void;
+}) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border bg-card px-6 py-12 text-center">
+      <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <Inbox aria-hidden="true" className="size-5" />
+      </div>
+      <div className="space-y-1">
+        <p className="font-medium">
+          {hasActiveFilters
+            ? 'Tidak ada transaksi yang cocok'
+            : 'Belum ada transaksi'}
+        </p>
+        <p className="max-w-sm text-sm text-muted-foreground">
+          {hasActiveFilters
+            ? 'Coba ubah atau hapus filter untuk melihat transaksi lain.'
+            : 'Transaksi yang kamu catat akan muncul di sini.'}
+        </p>
+      </div>
+      {hasActiveFilters ? (
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11 px-4"
+          onClick={onClearFilters}
+        >
+          Hapus filter
+        </Button>
+      ) : (
+        <Link
+          to="/transactions"
+          className={cn(buttonVariants({ variant: 'default' }), 'h-11 px-4')}
+        >
+          Catat transaksi
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function ErrorState({
+  message,
+  onRetry,
+}: {
+  message: string;
+  onRetry: () => void;
+}) {
+  return (
+    <div
+      role="alert"
+      className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-expense/30 bg-expense/10 px-6 py-10 text-center"
+    >
+      <div className="flex size-11 items-center justify-center rounded-full bg-expense/15 text-expense">
+        <AlertCircle aria-hidden="true" className="size-5" />
+      </div>
+      <div className="space-y-1">
+        <p className="text-sm font-medium">Gagal memuat riwayat transaksi</p>
+        <p className="max-w-sm text-xs text-muted-foreground">{message}</p>
+      </div>
+      <Button
+        type="button"
+        variant="outline"
+        className="h-11 px-4"
+        onClick={onRetry}
+      >
+        <RefreshCw aria-hidden="true" className="size-4" />
+        Coba lagi
+      </Button>
+    </div>
+  );
+}
+
 function TransactionHistory() {
   // Subscribe ke preferensi agar format uang/tanggal re-render saat berubah.
-  useAppPreferences();
+  const { dateFormat } = useAppPreferences();
   const [openDate, setOpenDate] = useState(false);
   const [dateRange, setDateRange] = useState<DateRange>();
   const [openCategory, setOpenCategory] = useState(false);
@@ -122,18 +192,35 @@ function TransactionHistory() {
 
   const dateTriggerName =
     dateRange?.from && dateRange.to
-      ? `${format(dateRange.from, 'd MMM yyyy', { locale: id })} - ${format(dateRange.to, 'd MMM yyyy', { locale: id })}`
+      ? `${format(dateRange.from, dateFormat, { locale: id })} - ${format(dateRange.to, dateFormat, { locale: id })}`
       : dateRange?.from
-        ? format(dateRange.from, 'd MMM yyyy', { locale: id })
+        ? format(dateRange.from, dateFormat, { locale: id })
         : 'Semua Tanggal';
 
   const activeCategory =
-    categories.length === 1 ? CATEGORY_LABELS[categories[0]] : undefined;
+    categories.length === 1 ? getTypeConfig(categories[0]) : undefined;
   const categoryTriggerName = categories.includes('all')
     ? 'Semua Kategori'
     : categories.length === 1
-      ? activeCategory?.label
+      ? (activeCategory?.label ?? 'Kategori')
       : `${categories.length} Kategori`;
+
+  const hasActiveFilters =
+    Boolean(dateRange?.from) || !categories.includes('all');
+
+  const clearFilters = () => {
+    setDateRange(undefined);
+    setCategories(['all']);
+    setOpenDate(false);
+    setOpenCategory(false);
+  };
+
+  const summaryStartDate = dateRange?.from
+    ? format(dateRange.from, 'yyyy-MM-dd')
+    : undefined;
+  const summaryEndDate = dateRange?.from
+    ? format(dateRange.to ?? dateRange.from, 'yyyy-MM-dd')
+    : undefined;
 
   const historyProps: TransactionFilters = { dateRange, categories };
   const history = useTransactionHistory(historyProps);
@@ -208,13 +295,13 @@ function TransactionHistory() {
             <Button
               type="button"
               onClick={() => setSummaryOpen(true)}
-              className="w-fit bg-primary text-primary-foreground hover:bg-primary/90"
+              className="h-11 w-fit bg-primary px-4 text-primary-foreground hover:bg-primary/90 lg:h-10"
             >
               Ringkasan
             </Button>
           </div>
 
-          <div className="mt-3 flex flex-row gap-2">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             <PopoverComponent
               openPopover={openDate}
               setOpenPopover={setOpenDate}
@@ -232,27 +319,40 @@ function TransactionHistory() {
               openPopover={openCategory}
               setOpenPopover={setOpenCategory}
               icon={<LayoutGrid className="h-4 w-4" />}
-              triggerClassName={activeCategory?.className}
+              triggerClassName={activeCategory?.badge}
               popoverTriggerName={categoryTriggerName}
               popoverContent={
                 <CategoryPopoverContent
                   value={categories}
                   onValueChange={setCategories}
+                  onDone={() => setOpenCategory(false)}
                 />
               }
             />
+
+            {hasActiveFilters && (
+              <Button
+                type="button"
+                variant="ghost"
+                className="h-11 px-3 text-sm lg:h-10"
+                onClick={clearFilters}
+              >
+                <X aria-hidden="true" className="size-4" />
+                Hapus filter
+              </Button>
+            )}
           </div>
         </header>
 
         {history.isLoading ? (
           <HistoryListSkeleton />
         ) : history.error ? (
-          <p
-            role="alert"
-            className="rounded-lg border border-expense/30 bg-expense/10 p-4 text-sm text-expense"
-          >
-            {history.error}
-          </p>
+          <ErrorState message={history.error} onRetry={history.reload} />
+        ) : history.transactions.length === 0 ? (
+          <EmptyState
+            hasActiveFilters={hasActiveFilters}
+            onClearFilters={clearFilters}
+          />
         ) : (
           <TransactionHistoryList
             {...history}
@@ -290,8 +390,8 @@ function TransactionHistory() {
       <SummaryDialog
         open={summaryOpen}
         onOpenChange={setSummaryOpen}
-        startDate={dateRange?.from ? format(dateRange.from, 'yyyy-MM-dd') : undefined}
-        endDate={dateRange?.to ? format(dateRange.to, 'yyyy-MM-dd') : undefined}
+        startDate={summaryStartDate}
+        endDate={summaryEndDate}
       />
     </AppSidebar>
   );

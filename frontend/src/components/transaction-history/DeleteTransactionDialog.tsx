@@ -75,9 +75,8 @@ export function DeleteTransactionDialog({
 
         {transaction.type === 'pembelian-bahan' && (
           <p className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm">
-            Stok bahan akan dikurangi sesuai jumlah pembelian terbaru.
-            Penghapusan bisa ditolak jika stok tidak mencukupi atau sudah
-            disesuaikan manual.
+            Stok bahan akan dikurangi sejumlah pembelian ini. Penghapusan bisa
+            ditolak jika stok tidak mencukupi atau sudah disesuaikan manual.
           </p>
         )}
 
@@ -88,9 +87,12 @@ export function DeleteTransactionDialog({
         )}
 
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={deleting}>Batal</AlertDialogCancel>
+          <AlertDialogCancel className="h-11 sm:h-9" disabled={deleting}>
+            Batal
+          </AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
+            className="h-11 sm:h-9"
             disabled={deleting}
             onClick={handleDelete}
           >

@@ -194,3 +194,14 @@
     color: var(--info);
   }
 }
+
+/* Halaman auth di mobile: sembunyikan scrollbar agar kartu tetap center
+   di browser yang memesan ruang (gutter) scrollbar di sisi kanan. */
+@media (max-width: 1023px) and (pointer: coarse) {
+  html:has([data-auth-page]) {
+    scrollbar-width: none;
+  }
+  html:has([data-auth-page])::-webkit-scrollbar {
+    display: none;
+  }
+}

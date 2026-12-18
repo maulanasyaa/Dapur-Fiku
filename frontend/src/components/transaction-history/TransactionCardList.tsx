@@ -66,7 +66,10 @@ export function TransactionCardList({
                   {formatListDate(date)} •{' '}
                   {formatListTime(new Date(trx.createdAt))}
                 </span>
-                <span className="block truncate text-sm text-muted-foreground">
+                <span
+                  className="block truncate text-sm text-muted-foreground"
+                  title={trx.description}
+                >
                   {trx.description}
                 </span>
               </span>

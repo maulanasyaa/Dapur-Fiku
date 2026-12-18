@@ -6,35 +6,54 @@ import type { Ingredient, StockMovement } from '@/types/ingredient-stock';
 import type { Product } from '@/types/hpp-menu';
 
 import { formatRupiah } from '@/lib/hpp-calculation';
+import { getIngredientStatus } from '@/lib/ingredient-status';
 
 interface InventorySummaryProps {
   ingredients: Ingredient[];
   movements: StockMovement[];
   products: Product[];
+  productsFailed?: boolean;
 }
 
-/** Hitung estimasi ketahanan stok (hari) dari riwayat pemakaian keluar. */
+/**
+ * Estimasi ketahanan stok (hari) dari riwayat pemakaian keluar.
+ * Hanya dihitung bila semua pergerakan keluar memakai satuan yang sama —
+ * menjumlah kg + liter + butir tidak menghasilkan angka yang bermakna.
+ */
 function estimateDaysRemaining(
   ingredients: Ingredient[],
   movements: StockMovement[]
-): number | null {
+): { days: number | null; mixedUnits: boolean } {
   const outMovements = movements.filter((m) => m.type === 'out');
-  if (outMovements.length === 0) return null;
+  if (outMovements.length === 0) return { days: null, mixedUnits: false };
 
-  const totalStock = ingredients.reduce((sum, i) => sum + i.stock, 0);
+  const unitOf = (movement: StockMovement) =>
+    movement.ingredient?.unit ??
+    ingredients.find((item) => item.id === movement.ingredientId)?.unit ??
+    '';
+
+  const units = new Set(outMovements.map(unitOf).filter(Boolean));
+  if (units.size !== 1) return { days: null, mixedUnits: true };
+
+  const [unit] = [...units];
+  const totalStock = ingredients
+    .filter((item) => item.unit === unit)
+    .reduce((sum, item) => sum + item.stock, 0);
   const totalOut = outMovements.reduce((sum, m) => sum + m.quantity, 0);
-  if (totalStock <= 0 || totalOut <= 0) return null;
+  if (totalStock <= 0 || totalOut <= 0) return { days: null, mixedUnits: false };
 
   const days = Math.max(
     1,
     new Set(outMovements.map((m) => m.date.slice(0, 10))).size
   );
-  const avgDailyUse = totalOut / days;
-  return totalStock / avgDailyUse;
+  return { days: totalStock / (totalOut / days), mixedUnits: false };
 }
 
 /** Persentase bahan baku yang terpakai di minimal satu resep. */
-function calculateIngredientUsage(ingredients: Ingredient[], products: Product[]): number | null {
+function calculateIngredientUsage(
+  ingredients: Ingredient[],
+  products: Product[]
+): number | null {
   if (ingredients.length === 0) return null;
 
   const usedIds = new Set<string>();
@@ -48,48 +67,61 @@ function calculateIngredientUsage(ingredients: Ingredient[], products: Product[]
   return Math.round((usedCount / ingredients.length) * 1000) / 10;
 }
 
-export default function InventorySummary({ ingredients, movements, products }: InventorySummaryProps) {
+export default function InventorySummary({
+  ingredients,
+  movements,
+  products,
+  productsFailed = false,
+}: InventorySummaryProps) {
   const totalValue = ingredients.reduce(
     (total, item) => total + item.stock * item.unitPrice,
     0
   );
 
   const criticalItems = ingredients.filter(
-    (item) => item.stock <= item.minimumStock
+    (item) => getIngredientStatus(item) === 'critical'
   ).length;
 
-  const daysLeft = estimateDaysRemaining(ingredients, movements);
-  const usagePct = calculateIngredientUsage(ingredients, products);
+  const { days: daysLeft, mixedUnits } = estimateDaysRemaining(
+    ingredients,
+    movements
+  );
+  const usagePct = productsFailed
+    ? null
+    : calculateIngredientUsage(ingredients, products);
 
   const summaries = [
     {
-      title: 'Valuasi Inventaris Kas',
+      title: 'Nilai Persediaan',
       value: formatRupiah(totalValue),
       description: 'Total nilai seluruh stok bahan baku',
       icon: Package,
     },
     {
-      title: 'Status Ambang Kritis',
+      title: 'Stok Kritis',
       value: `${criticalItems} Bahan`,
-      description: 'Bahan yang perlu segera diperiksa',
+      description: 'Bahan pada atau di bawah ambang minimum',
       icon: AlertTriangle,
     },
     {
-      title: 'Presisi Potong Resep',
+      title: 'Bahan Terpakai di Menu',
       value: usagePct == null ? '—' : `${usagePct}%`,
-      description:
-        usagePct == null
+      description: productsFailed
+        ? 'Data menu gagal dimuat'
+        : usagePct == null
           ? 'Belum ada resep untuk dihitung'
-          : 'Persentase bahan yang terpakai di menu',
+          : 'Persentase bahan yang dipakai di resep menu',
       icon: Target,
     },
     {
-      title: 'Estimasi Ketahanan Dapur',
+      title: 'Estimasi Ketahanan Stok',
       value: daysLeft == null ? '—' : `${daysLeft.toFixed(1)} Hari`,
       description:
         daysLeft == null
-          ? 'Belum ada data pemakaian stok'
-          : 'Perkiraan ketahanan stok bahan',
+          ? mixedUnits
+            ? 'Satuan pemakaian berbeda, estimasi tidak dihitung'
+            : 'Belum ada data pemakaian stok'
+          : 'Perkiraan ketahanan berdasarkan pemakaian keluar',
       icon: Clock,
     },
   ];
@@ -103,7 +135,7 @@ export default function InventorySummary({ ingredients, movements, products }: I
               {item.title}
             </CardTitle>
 
-            <item.icon className="size-4 text-muted-foreground" />
+            <item.icon className="size-4 text-muted-foreground" aria-hidden />
           </CardHeader>
 
           <CardContent>

@@ -13,7 +13,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   if (isLoading) {
     return (
       <div className="flex min-h-svh items-center justify-center">
-        <p className="text-sm text-muted-foreground">Memuat...</p>
+        <p className="text-sm text-foreground/70">Memuat...</p>
       </div>
     );
   }

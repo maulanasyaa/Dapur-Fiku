@@ -2,7 +2,6 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { AppPreferencesProvider } from '@/providers/app-preferences';
 
-import { IngredientsProvider } from '@/providers/IngredientsContext';
 import { AuthProvider } from '@/providers/AuthContext';
 import { UserProfileProvider } from '@/providers/user-profile';
 import { createRoot } from 'react-dom/client';
@@ -17,17 +16,15 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider defaultTheme="system">
       <AppPreferencesProvider>
-        <IngredientsProvider>
-          <AuthProvider>
-            <UserProfileProvider>
-              <SidebarProvider>
-                <BrowserRouter>
-                  <App />
-                </BrowserRouter>
-              </SidebarProvider>
-            </UserProfileProvider>
-          </AuthProvider>
-        </IngredientsProvider>
+        <AuthProvider>
+          <UserProfileProvider>
+            <SidebarProvider>
+              <BrowserRouter>
+                <App />
+              </BrowserRouter>
+            </SidebarProvider>
+          </UserProfileProvider>
+        </AuthProvider>
       </AppPreferencesProvider>
     </ThemeProvider>
   </StrictMode>

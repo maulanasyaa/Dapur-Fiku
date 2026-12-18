@@ -1,8 +1,13 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 
 import { api } from '@/lib/api';
+import { useAuth } from '@/providers/AuthContext';
 
-import type { Ingredient, StockMovement } from '@/types/ingredient-stock';
+import type {
+  Ingredient,
+  IngredientInput,
+  StockMovement,
+} from '@/types/ingredient-stock';
 
 // Tipe hasil dari BE: Decimal dikembalikan sebagai string.
 interface ApiIngredient {
@@ -61,10 +66,10 @@ interface IngredientsContextType {
   isLoading: boolean;
   error: string | null;
   refresh: () => Promise<void>;
-  addIngredient: (data: Omit<Ingredient, 'id'>) => Promise<void>;
+  addIngredient: (data: IngredientInput) => Promise<void>;
   updateIngredient: (id: string, data: Partial<Ingredient>) => Promise<void>;
   deleteIngredient: (id: string) => Promise<void>;
-  applyStockMovement: (data: Omit<StockMovement, 'id' | 'date'>) => Promise<boolean>;
+  applyStockMovement: (data: Omit<StockMovement, 'id' | 'date'>) => Promise<void>;
 }
 
 const IngredientsContext = createContext<IngredientsContextType | null>(null);
@@ -74,10 +79,14 @@ export function IngredientsProvider({
 }: {
   children: React.ReactNode;
 }) {
+  const { user, isLoading: authLoading } = useAuth();
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [movements, setMovements] = useState<StockMovement[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(Boolean(user));
   const [error, setError] = useState<string | null>(null);
+  // Satu permintaan refresh berjalan pada satu waktu: provider dan halaman
+  // sama-sama memanggil refresh() saat mount, tanpa ini data diambil dua kali.
+  const refreshPromise = useRef<Promise<void> | null>(null);
 
   async function loadIngredients() {
     try {
@@ -102,17 +111,32 @@ export function IngredientsProvider({
 
   // Load ulang dari server. Dipanggil saat provider mount dan saat
   // halaman dibuka, agar data selalu segar (tidak butuh reload manual).
-  async function refresh() {
+  function refresh(): Promise<void> {
+    if (refreshPromise.current) return refreshPromise.current;
+
     setIsLoading(true);
-    await Promise.all([loadIngredients(), loadMovements()]);
+    const run = Promise.all([loadIngredients(), loadMovements()])
+      .then(() => undefined)
+      .finally(() => {
+        setIsLoading(false);
+        refreshPromise.current = null;
+      });
+    refreshPromise.current = run;
+    return run;
   }
 
+  // Muat data hanya saat sudah login. Saat logout, provider di-remount
+  // (lewat key di main.tsx) sehingga state lama otomatis terbuang.
   useEffect(() => {
-    refresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (authLoading || !user) return;
 
-  async function addIngredient(data: Omit<Ingredient, 'id'>) {
+    // Fetch data server di effect adalah pola resmi React; setState terjadi
+    // setelah await, bukan render berantai.
+    void refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authLoading, user?.id]);
+
+  async function addIngredient(data: IngredientInput) {
     const { data: created } = await api.post<ApiIngredient>('/ingredients', data);
     setIngredients((current) => [...current, toIngredient(created)]);
   }
@@ -136,28 +160,17 @@ export function IngredientsProvider({
   }
 
   async function applyStockMovement(data: Omit<StockMovement, 'id' | 'date'>) {
-    try {
-      const { data: created } = await api.post<ApiStockMovement>(
-        `/ingredients/${data.ingredientId}/movements`,
-        data
-      );
-      const movement = toMovement(created);
-      setMovements((current) => [movement, ...current]);
-
-      setIngredients((current) =>
-        current.map((item) => {
-          if (item.id !== movement.ingredientId) return item;
-          let newStock = item.stock;
-          if (movement.type === 'in') newStock += movement.quantity;
-          else if (movement.type === 'out') newStock -= movement.quantity;
-          else newStock = movement.quantity;
-          return { ...item, stock: newStock };
-        })
-      );
-      return true;
-    } catch {
-      return false;
-    }
+    // Error dibiarkan naik agar dialog bisa menampilkan pesan server
+    // (mis. "Stok tidak mencukupi").
+    const { data: created } = await api.post<ApiStockMovement>(
+      `/ingredients/${data.ingredientId}/movements`,
+      data
+    );
+    const movement = toMovement(created);
+    setMovements((current) => [movement, ...current]);
+    // Stok dihitung server secara atomik; ambil ulang agar angka di layar
+    // tidak melenceng dari database.
+    await loadIngredients();
   }
 
   return (

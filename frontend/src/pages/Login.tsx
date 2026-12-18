@@ -2,6 +2,7 @@ import loginImage from '@/assets/images/login-image.jpg';
 import { LoginForm } from '@/components/login/LoginForm';
 import { BackgroundBlobs } from '@/components/register/BackgroundBlobs';
 import { BrandLogo } from '@/components/register/BrandLogo';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import type { LucideIcon } from 'lucide-react';
 import {
   BookOpen,
@@ -9,7 +10,6 @@ import {
   Heart,
   Mic,
   ShieldCheck,
-  UserRound,
 } from 'lucide-react';
 import { type JSX } from 'react';
 
@@ -30,7 +30,7 @@ const CURRENT_YEAR = new Date().getFullYear();
 
 function KitchenHeroImage(): JSX.Element {
   return (
-    <figure className="relative w-full max-w-[850px] overflow-hidden rounded-[22px]">
+    <figure className="relative w-full max-w-[850px] overflow-hidden rounded-3xl">
       <img
         src={loginImage}
         alt="Dapur usaha kuliner dengan bahan segar dan peralatan masak"
@@ -38,15 +38,15 @@ function KitchenHeroImage(): JSX.Element {
         height={800}
         fetchPriority="high"
         decoding="async"
-        className="h-[180px] w-full object-cover lg:h-[210px]"
+        className="h-[180px] w-full object-cover object-[50%_58%] lg:h-[210px]"
       />
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent"
       />
-      <figcaption className="absolute bottom-3.5 left-4 flex items-center gap-2 rounded-full bg-black/35 px-3 py-1.5 text-white backdrop-blur-sm">
+      <figcaption className="absolute bottom-3.5 left-4 flex items-center gap-2 rounded-full bg-black/50 px-3 py-1.5 text-white backdrop-blur-sm">
         <BookOpen aria-hidden="true" className="size-4" />
-        <span className="text-xs font-semibold">Smart F&B Management</span>
+        <span className="text-sm font-semibold">Smart F&amp;B Management</span>
       </figcaption>
     </figure>
   );
@@ -54,15 +54,18 @@ function KitchenHeroImage(): JSX.Element {
 
 function TestimonialCard(): JSX.Element {
   return (
-    <figure className="max-w-[850px] rounded-[20px] border border-border bg-card p-4 shadow-md">
+    <figure className="max-w-[850px] rounded-3xl border border-border bg-card p-4 shadow-md">
       <blockquote>
         <p className="font-heading text-base italic leading-relaxed text-foreground">
           “{TESTIMONIAL.quote}”
         </p>
       </blockquote>
       <figcaption className="mt-3 flex items-center gap-3">
-        <span className="flex size-9 items-center justify-center rounded-full bg-accent text-primary">
-          <UserRound className="size-5" aria-hidden />
+        <span
+          aria-hidden="true"
+          className="flex size-9 items-center justify-center rounded-full bg-accent text-xs font-semibold text-primary"
+        >
+          RH
         </span>
         <span>
           <span className="block text-sm font-semibold text-foreground">
@@ -107,10 +110,12 @@ function HeroSection(): JSX.Element {
 
       {/* Headline */}
       <div className="relative z-10 mt-8 max-w-[620px]">
-        <h1 className="font-heading text-[40px] font-semibold leading-[1.1] text-foreground lg:text-[48px]">
+        <p className="text-balance font-heading text-[40px] font-semibold leading-[1.1] text-foreground lg:text-[48px]">
           Presisi buku kas,{' '}
-          <span className="italic text-warning">mudah dilakukan</span>
-        </h1>
+          <span className="block italic text-warning-foreground dark:text-warning">
+            mudah dilakukan
+          </span>
+        </p>
       </div>
 
       {/* Gambar dapur */}
@@ -132,8 +137,13 @@ function HeroSection(): JSX.Element {
 }
 
 function Login(): JSX.Element {
+  useDocumentTitle('Masuk — Dapur Fiku');
+
   return (
-    <div className="relative min-h-svh overflow-hidden bg-background text-foreground">
+    <div
+      data-auth-page
+      className="relative min-h-svh w-full overflow-hidden bg-background text-foreground"
+    >
       <div className="mx-auto grid min-h-svh max-w-[1440px] grid-cols-1 lg:grid-cols-[62%_38%]">
         {/* Hero — hidden di mobile */}
         <div className="hidden lg:block">
@@ -141,17 +151,12 @@ function Login(): JSX.Element {
         </div>
 
         {/* Form */}
-        <main className="relative flex flex-col justify-center bg-muted px-5 py-6 lg:px-10">
-          {/* Brand compact untuk mobile */}
-          <div className="mb-4 lg:hidden">
-            <BrandLogo />
-          </div>
-
+        <main className="relative flex flex-col justify-center bg-background px-5 pt-6 pb-20 lg:px-10 lg:py-6">
           <div className="mx-auto w-full max-w-[500px]">
             <LoginForm />
           </div>
 
-          <footer className="mt-4 flex flex-col items-center gap-0.5 border-t border-border pt-3 text-center text-xs text-muted-foreground">
+          <footer className="mt-6 flex flex-col items-center gap-0.5 border-t border-border pt-3 text-center text-xs text-foreground/70">
             <small>© {CURRENT_YEAR} Dapur Fiku. Hak cipta dilindungi.</small>
             <small className="inline-flex items-center gap-1">
               Dibuat dengan

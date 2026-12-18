@@ -34,9 +34,15 @@ export function TransactionPagination({
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, total);
 
+  if (total === 0) return null;
+
   return (
     <div className={className}>
-      <p className="text-sm text-muted-foreground">
+      <p
+        role="status"
+        aria-live="polite"
+        className="text-sm text-muted-foreground"
+      >
         Menampilkan {from}–{to} dari {total} transaksi
       </p>
 
@@ -44,52 +50,58 @@ export function TransactionPagination({
         <Button
           variant="outline"
           size="icon"
-          className="size-9 rounded-lg bg-card"
+          className="size-11 rounded-lg bg-card lg:size-9"
           aria-label="Halaman sebelumnya"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
         >
-          <ChevronLeft className="size-4" />
+          <ChevronLeft aria-hidden="true" className="size-4" />
         </Button>
 
-        {getPageItems(page, totalPages).map((item, index) =>
-          item === 'ellipsis' ? (
-            <span
-              key={`ellipsis-${index}`}
-              aria-hidden
-              className="px-1 text-sm text-muted-foreground"
-            >
-              …
-            </span>
-          ) : (
-            <Button
-              key={item}
-              variant={item === page ? 'default' : 'outline'}
-              size="icon"
-              aria-label={`Halaman ${item}`}
-              aria-current={item === page ? 'page' : undefined}
-              onClick={() => onPageChange(item)}
-              className={cn(
-                'size-9 rounded-lg',
-                item === page
-                  ? 'bg-[oklch(0.42_0.05_60)] text-primary-foreground hover:bg-[oklch(0.36_0.05_60)] dark:bg-primary dark:hover:bg-primary-hover'
-                  : 'bg-card'
-              )}
-            >
-              {item}
-            </Button>
-          )
-        )}
+        <div className="hidden items-center gap-2 lg:flex">
+          {getPageItems(page, totalPages).map((item, index) =>
+            item === 'ellipsis' ? (
+              <span
+                key={`ellipsis-${index}`}
+                aria-hidden="true"
+                className="px-1 text-sm text-muted-foreground"
+              >
+                …
+              </span>
+            ) : (
+              <Button
+                key={item}
+                variant={item === page ? 'default' : 'outline'}
+                size="icon"
+                aria-label={`Halaman ${item}`}
+                aria-current={item === page ? 'page' : undefined}
+                onClick={() => item !== page && onPageChange(item)}
+                className={cn(
+                  'size-9 rounded-lg',
+                  item === page
+                    ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                    : 'bg-card'
+                )}
+              >
+                {item}
+              </Button>
+            )
+          )}
+        </div>
+
+        <span className="text-sm text-muted-foreground lg:hidden">
+          Halaman {page} dari {totalPages}
+        </span>
 
         <Button
           variant="outline"
           size="icon"
-          className="size-9 rounded-lg bg-card"
+          className="size-11 rounded-lg bg-card lg:size-9"
           aria-label="Halaman berikutnya"
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
         >
-          <ChevronRight className="size-4" />
+          <ChevronRight aria-hidden="true" className="size-4" />
         </Button>
       </nav>
     </div>

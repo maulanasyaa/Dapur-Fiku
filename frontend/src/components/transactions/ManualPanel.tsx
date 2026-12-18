@@ -1,6 +1,5 @@
-import { format } from 'date-fns';
 import { Plus, Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 
@@ -12,13 +11,16 @@ import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { useIngredients } from '@/providers/IngredientsContext';
 
+import type { Product } from '@/types/hpp-menu';
 import type {
   TransactionDetailData,
   TransactionType,
 } from '@/types/transaction';
 import {
   createUid,
+  DEFAULT_CATEGORY,
   newTransactionItem,
+  todayLocalDate,
   type TransactionDraft,
   type TransactionItemDraft,
 } from './transactions-form';
@@ -28,12 +30,6 @@ const TYPE_ITEM_LABEL: Record<TransactionType, string> = {
   penjualan: 'Nama produk',
   'pembelian-bahan': 'Nama bahan',
   pengeluaran: 'Keterangan pengeluaran',
-};
-
-const DEFAULT_CATEGORY: Record<TransactionType, string> = {
-  penjualan: 'Penjualan',
-  'pembelian-bahan': 'Bahan Baku',
-  pengeluaran: 'Pengeluaran',
 };
 
 const TYPE_OPTIONS: { value: TransactionType; label: string; hint: string }[] =
@@ -95,19 +91,22 @@ interface ManualPanelProps {
   transaction?: TransactionDetailData;
   /** Draf dari AI (suara) untuk mengisi form transaksi baru. */
   initialDraft?: TransactionDraft;
+  /** Daftar produk untuk saran nama penjualan (opsional). */
+  products?: Product[];
   onSaved?: () => void;
 }
 
 export default function ManualPanel({
   transaction,
   initialDraft,
+  products,
   onSaved,
 }: ManualPanelProps) {
   const [type, setType] = useState<TransactionType>(
     transaction?.type ?? initialDraft?.type ?? 'penjualan'
   );
   const [date, setDate] = useState(
-    () => transaction?.date ?? initialDraft?.date ?? format(new Date(), 'yyyy-MM-dd')
+    () => transaction?.date ?? initialDraft?.date ?? todayLocalDate()
   );
   const [category, setCategory] = useState(
     transaction?.category ?? initialDraft?.category ?? DEFAULT_CATEGORY.penjualan
@@ -132,12 +131,16 @@ export default function ManualPanel({
 
   // Field yang sudah disentuh (blur) → baru tampilkan error-nya
   const [touched, setTouched] = useState<
-    Record<string, { category?: boolean } & Partial<Record<FieldKey, boolean>>>
+    Record<
+      string,
+      { category?: boolean; date?: boolean } & Partial<Record<FieldKey, boolean>>
+    >
   >({});
 
   // Tetap sama saat dicoba ulang, agar backend tidak menyimpan dua kali.
   const [requestId, setRequestId] = useState(createUid);
   const [submitting, setSubmitting] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const {
     ingredients,
@@ -170,24 +173,29 @@ export default function ManualPanel({
   // Dari suara/AI: cocokkan nama bahan ke daftar bahan yang ada.
   useEffect(() => {
     if (!initialDraft || type !== 'pembelian-bahan' || loadingIngredients) return;
+    // Sinkronisasi draf awal dengan daftar bahan yang baru selesai dimuat.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setItems((prev) =>
       prev.map((item) => {
         if (item.ingredientId || !item.itemName.trim()) return item;
         const name = item.itemName.trim().toLowerCase();
         const exact = ingredients.find((i) => i.name.toLowerCase() === name);
-        const partial = ingredients.find(
-          (i) =>
-            i.name.toLowerCase().includes(name) || name.includes(i.name.toLowerCase())
-        );
-        const match = exact ?? partial;
+        const partial =
+          name.length >= 3
+            ? ingredients.filter(
+                (i) =>
+                  i.name.toLowerCase().includes(name) ||
+                  name.includes(i.name.toLowerCase())
+              )
+            : [];
+        const match = exact ?? (partial.length === 1 ? partial[0] : undefined);
         return match ? { ...item, ingredientId: match.id } : item;
       })
     );
     // Hanya untuk draf awal; setelah user memilih, effect tidak mengubah lagi.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialDraft, type, ingredients, loadingIngredients]);
 
-  const headerValid = !!date && (!isSale || category.trim().length > 0);
+  const headerValid = !!date && category.trim().length > 0;
   const valid = headerValid && itemsValid;
 
   const markTouched = (key: string, field: FieldKey) =>
@@ -196,15 +204,21 @@ export default function ManualPanel({
       [key]: { ...prev[key], [field]: true },
     }));
 
-  const markCategoryTouched = () =>
-    setTouched((prev) => ({ ...prev, header: { ...prev.header, category: true } }));
+  const markHeaderTouched = (field: 'category' | 'date') =>
+    setTouched((prev) => ({
+      ...prev,
+      header: { ...prev.header, [field]: true },
+    }));
 
   const touchAllItems = () => {
     setTouched((prev) => {
       const next: Record<
         string,
-        { category?: boolean } & Partial<Record<FieldKey, boolean>>
-      > = { ...prev, header: { ...prev.header, category: true } };
+        { category?: boolean; date?: boolean } & Partial<Record<FieldKey, boolean>>
+      > = {
+        ...prev,
+        header: { ...prev.header, category: true, date: true },
+      };
       items.forEach((i) => {
         next[i.key] = { name: true, quantity: true, unit: true, unitPrice: true };
       });
@@ -215,6 +229,25 @@ export default function ManualPanel({
   const updateItem = (key: string, patch: Partial<TransactionItemDraft>) =>
     setItems((prev) =>
       prev.map((i) => (i.key === key ? { ...i, ...patch } : i))
+    );
+
+  const handleItemNameChange = (key: string, value: string) =>
+    setItems((prev) =>
+      prev.map((item) => {
+        if (item.key !== key) return item;
+        const next = { ...item, itemName: value };
+        if (isSale && products) {
+          const product = products.find(
+            (p) => p.name.toLowerCase() === value.trim().toLowerCase()
+          );
+          if (product) {
+            next.itemName = product.name;
+            if (!next.unit.trim()) next.unit = product.recipe?.yieldUnit ?? '';
+            if (!next.unitPrice.trim()) next.unitPrice = String(product.price);
+          }
+        }
+        return next;
+      })
     );
 
   const handleTypeChange = (next: TransactionType) => {
@@ -232,7 +265,7 @@ export default function ManualPanel({
     return {
       type,
       date,
-      category: category.trim() || type,
+      category: category.trim(),
       description: description.trim() || undefined,
       customerName: isSale && customerName.trim() ? customerName.trim() : undefined,
       paymentStatus: isSale ? paymentStatus : undefined,
@@ -251,10 +284,16 @@ export default function ManualPanel({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     const draft = buildDraft();
     if (!draft) {
       touchAllItems();
       toast.error('Lengkapi data transaksi');
+      window.setTimeout(() => {
+        formRef.current
+          ?.querySelector<HTMLElement>('[aria-invalid="true"]')
+          ?.focus();
+      }, 0);
       return;
     }
     const body = {
@@ -278,9 +317,10 @@ export default function ManualPanel({
       }
       await api.post('/transactions', { ...body, requestId });
       toast.success('Transaksi disimpan');
-      // reset form, jaga date hari ini
+      // Reset ke kondisi awal: tanggal hari ini, kategori default, item kosong.
       setType('penjualan');
-      setCategory('');
+      setDate(todayLocalDate());
+      setCategory(DEFAULT_CATEGORY.penjualan);
       setDescription('');
       setCustomerName('');
       setPaymentStatus('lunas');
@@ -310,9 +350,19 @@ export default function ManualPanel({
 
   return (
     <form
+      ref={formRef}
+      noValidate
       onSubmit={handleSubmit}
       className="mx-auto w-full space-y-4 lg:max-w-3xl"
     >
+      {isSale && products && products.length > 0 && (
+        <datalist id="manual-product-options">
+          {products.map((product) => (
+            <option key={product.id} value={product.name} />
+          ))}
+        </datalist>
+      )}
+
       {/* Jenis transaksi */}
       <Card className="gap-0 rounded-2xl border-0 py-0 shadow-sm">
         <CardContent className="space-y-4 p-5">
@@ -360,8 +410,21 @@ export default function ManualPanel({
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="bg-card"
+                onBlur={() => markHeaderTouched('date')}
+                aria-invalid={touched.header?.date && !date}
+                aria-describedby={
+                  touched.header?.date && !date ? 'tx-date-err' : undefined
+                }
+                className={cn(
+                  'h-11 bg-card lg:h-10',
+                  touched.header?.date && !date && 'border-destructive'
+                )}
               />
+              {touched.header?.date && !date && (
+                <p id="tx-date-err" role="alert" className="text-xs text-destructive">
+                  Tanggal wajib diisi
+                </p>
+              )}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="tx-category">
@@ -372,20 +435,20 @@ export default function ManualPanel({
                 value={category}
                 maxLength={50}
                 placeholder={isSale ? 'Mis. Makanan' : 'Mis. Bahan baku'}
-                aria-invalid={touched.header?.category && isSale && !category.trim()}
+                aria-invalid={touched.header?.category && !category.trim()}
                 aria-describedby={
-                  touched.header?.category && isSale && !category.trim()
+                  touched.header?.category && !category.trim()
                     ? 'tx-category-err'
                     : undefined
                 }
                 onChange={(e) => setCategory(e.target.value)}
-                onBlur={() => isSale && markCategoryTouched()}
+                onBlur={() => markHeaderTouched('category')}
                 className={cn(
-                  'bg-card',
-                  touched.header?.category && isSale && !category.trim() && 'border-destructive'
+                  'h-11 bg-card lg:h-10',
+                  touched.header?.category && !category.trim() && 'border-destructive'
                 )}
               />
-              {touched.header?.category && isSale && !category.trim() && (
+              {touched.header?.category && !category.trim() && (
                 <p id="tx-category-err" role="alert" className="text-xs text-destructive">
                   Kategori wajib diisi
                 </p>
@@ -403,7 +466,7 @@ export default function ManualPanel({
                   maxLength={100}
                   placeholder="Opsional"
                   onChange={(e) => setCustomerName(e.target.value)}
-                  className="bg-card"
+                  className="h-11 bg-card lg:h-10"
                 />
               </div>
               <div className="space-y-1.5">
@@ -414,7 +477,7 @@ export default function ManualPanel({
                   onChange={(e) =>
                     setPaymentStatus(e.target.value as 'lunas' | 'menunggu')
                   }
-                  className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm"
+                  className="h-11 w-full rounded-md border border-input bg-card px-3 text-sm lg:h-10"
                 >
                   <option value="lunas">Lunas</option>
                   <option value="menunggu">Menunggu</option>
@@ -431,7 +494,7 @@ export default function ManualPanel({
               maxLength={500}
               placeholder="Opsional"
               onChange={(e) => setDescription(e.target.value)}
-              className="bg-card"
+              className="h-11 bg-card lg:h-10"
             />
           </div>
         </CardContent>
@@ -455,6 +518,10 @@ export default function ManualPanel({
             const ingredient = ingredients.find(
               (i) => i.id === item.ingredientId
             );
+            const productMatch =
+              isSale && products
+                ? products.find((p) => p.name === item.itemName.trim())
+                : undefined;
             return (
               <fieldset
                 key={item.key}
@@ -477,7 +544,7 @@ export default function ManualPanel({
                       onChange={(e) => updateItem(item.key, { ingredientId: e.target.value })}
                       onBlur={() => markTouched(item.key, 'name')}
                       className={cn(
-                        'h-10 w-full rounded-md border border-input bg-card px-3 text-sm',
+                        'h-11 w-full rounded-md border border-input bg-card px-3 text-sm lg:h-10',
                         touchedItem.name && errs.name && 'border-destructive'
                       )}
                     >
@@ -495,17 +562,39 @@ export default function ManualPanel({
                       id={`name-${item.key}`}
                       value={item.itemName}
                       maxLength={100}
+                      list={
+                        isSale && products && products.length > 0
+                          ? 'manual-product-options'
+                          : undefined
+                      }
                       placeholder={isSale ? 'Contoh: Ayam Goreng' : 'Tepung terigu'}
                       aria-invalid={touchedItem.name && !!errs.name}
                       aria-describedby={
                         touchedItem.name && errs.name ? `name-err-${item.key}` : undefined
                       }
-                      onChange={(e) => updateItem(item.key, { itemName: e.target.value })}
+                      onChange={(e) => handleItemNameChange(item.key, e.target.value)}
                       onBlur={() => markTouched(item.key, 'name')}
-                      className={cn('bg-card', touchedItem.name && errs.name && 'border-destructive')}
+                      className={cn(
+                        'h-11 bg-card lg:h-10',
+                        touchedItem.name && errs.name && 'border-destructive'
+                      )}
                     />
                   )}
                   {renderItemError(item.key, 'name', `name-err-${item.key}`)}
+                  {isSale && products && products.length > 0 && (
+                    <p
+                      className={cn(
+                        'text-xs',
+                        item.itemName.trim() && !productMatch
+                          ? 'text-destructive'
+                          : 'text-muted-foreground'
+                      )}
+                    >
+                      {item.itemName.trim() && !productMatch
+                        ? 'Produk tidak ada di menu; stok bahan tidak akan terpotong.'
+                        : 'Pilih dari daftar agar stok bahan ikut terpotong.'}
+                    </p>
+                  )}
                 </div>
 
                 <div className="space-y-1.5">
@@ -523,7 +612,10 @@ export default function ManualPanel({
                     }
                     onChange={(e) => updateItem(item.key, { quantity: e.target.value })}
                     onBlur={() => markTouched(item.key, 'quantity')}
-                    className={cn('bg-card', touchedItem.quantity && errs.quantity && 'border-destructive')}
+                    className={cn(
+                      'h-11 bg-card lg:h-10',
+                      touchedItem.quantity && errs.quantity && 'border-destructive'
+                    )}
                   />
                   {renderItemError(item.key, 'quantity', `qty-err-${item.key}`)}
                 </div>
@@ -542,12 +634,15 @@ export default function ManualPanel({
                     }
                     onChange={(e) => updateItem(item.key, { unit: e.target.value })}
                     onBlur={() => markTouched(item.key, 'unit')}
-                    className={cn('bg-card', touchedItem.unit && errs.unit && 'border-destructive')}
+                    className={cn(
+                      'h-11 bg-card lg:h-10',
+                      touchedItem.unit && errs.unit && 'border-destructive'
+                    )}
                   />
                   {renderItemError(item.key, 'unit', `unit-err-${item.key}`)}
                 </div>
 
-                <div className="space-y-1.5 lg:col-span-1">
+                <div className="col-span-2 space-y-1.5 lg:col-span-1">
                   <Label htmlFor={`price-${item.key}`}>Harga satuan</Label>
                   <Input
                     id={`price-${item.key}`}
@@ -563,7 +658,10 @@ export default function ManualPanel({
                     }
                     onChange={(e) => updateItem(item.key, { unitPrice: e.target.value })}
                     onBlur={() => markTouched(item.key, 'unitPrice')}
-                    className={cn('bg-card', touchedItem.unitPrice && errs.unitPrice && 'border-destructive')}
+                    className={cn(
+                      'h-11 bg-card lg:h-10',
+                      touchedItem.unitPrice && errs.unitPrice && 'border-destructive'
+                    )}
                   />
                   {renderItemError(item.key, 'unitPrice', `price-err-${item.key}`)}
                 </div>
@@ -577,11 +675,26 @@ export default function ManualPanel({
                     onClick={() =>
                       setItems((p) => p.filter((i) => i.key !== item.key))
                     }
-                    className="col-span-2 w-full text-destructive hover:text-destructive lg:col-span-1 lg:w-9"
+                    className="col-span-2 h-11 w-full gap-2 text-destructive hover:text-destructive lg:col-span-1 lg:h-9 lg:w-9 lg:px-0"
                   >
-                    <Trash2 />
+                    <Trash2 aria-hidden />
+                    <span className="lg:hidden">Hapus item</span>
                   </Button>
                 )}
+
+                <div className="col-span-2 space-y-1.5 lg:col-span-full">
+                  <Label htmlFor={`note-${item.key}`} className="text-xs">
+                    Catatan item
+                  </Label>
+                  <Input
+                    id={`note-${item.key}`}
+                    value={item.note}
+                    placeholder="Opsional"
+                    maxLength={500}
+                    onChange={(e) => updateItem(item.key, { note: e.target.value })}
+                    className="h-11 bg-card lg:h-10"
+                  />
+                </div>
               </fieldset>
             );
           })}
@@ -589,9 +702,15 @@ export default function ManualPanel({
           <Button
             type="button"
             variant="outline"
-            onClick={() => setItems((p) => [...p, newTransactionItem()])}
+            onClick={() => {
+              const next = newTransactionItem();
+              setItems((p) => [...p, next]);
+              window.setTimeout(() => {
+                document.getElementById(`name-${next.key}`)?.focus();
+              }, 0);
+            }}
             disabled={items.length >= MAX_ITEMS}
-            className="w-full rounded-full"
+            className="h-11 w-full rounded-full lg:h-10"
           >
             <Plus />
             Tambah item
@@ -602,7 +721,7 @@ export default function ManualPanel({
       <Card className="gap-0 rounded-2xl border-0 py-0 shadow-sm">
         <CardContent className="flex items-center justify-between p-5">
           <span className="text-sm text-muted-foreground">Total</span>
-          <span className="font-heading text-3xl font-semibold">
+          <span className="font-heading text-3xl font-semibold tabular-nums">
             {rupiah.format(total)}
           </span>
         </CardContent>
@@ -611,7 +730,7 @@ export default function ManualPanel({
       <Button
         type="submit"
         size="lg"
-        disabled={!valid || submitting}
+        disabled={submitting}
         className="h-14 w-full rounded-full text-base font-semibold lg:ml-auto lg:flex lg:w-64"
       >
         {submitting

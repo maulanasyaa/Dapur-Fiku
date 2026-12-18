@@ -7,6 +7,10 @@ import * as XLSX from 'xlsx-js-style';
 import type { UserOptions } from 'jspdf-autotable';
 
 import type { Ingredient, StockMovement } from '@/types/ingredient-stock';
+import {
+  getIngredientStatus,
+  INGREDIENT_STATUS,
+} from '@/lib/ingredient-status';
 
 export type ReportPeriod = 'week' | 'month' | 'custom' | 'all';
 export type ReportFormat = 'xlsx' | 'pdf';
@@ -121,10 +125,9 @@ function getDateRange(
   return { start, end };
 }
 
-// Batas status sama dengan kartu "Peringatan Stok" di halaman.
-function getStatus({ stock, minimumStock }: Ingredient) {
-  if (stock <= minimumStock) return 'Kritis';
-  return stock <= minimumStock * 1.5 ? 'Menipis' : 'Aman';
+// Batas status memakai sumber yang sama dengan kartu "Peringatan Stok".
+function getStatus(item: Ingredient) {
+  return INGREDIENT_STATUS[getIngredientStatus(item)].label;
 }
 
 // Menyusun data bahan baku dan riwayat pergerakan stok untuk laporan.

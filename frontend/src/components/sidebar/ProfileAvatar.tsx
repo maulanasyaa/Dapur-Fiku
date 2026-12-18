@@ -1,6 +1,5 @@
 import {
   Avatar,
-  AvatarBadge,
   AvatarFallback,
   AvatarImage,
 } from '@/components/ui/avatar';
@@ -8,19 +7,18 @@ import {
 import UserIcon from '@/assets/images/user-icon.png';
 import { initials } from '@/lib/utils';
 
-interface AvatarWithBadgeProps {
+interface ProfileAvatarProps {
   name?: string;
   avatar?: string;
 }
 
-function AvatarWithBadge({ name = 'CN', avatar }: AvatarWithBadgeProps) {
+function ProfileAvatar({ name = '', avatar }: ProfileAvatarProps) {
   return (
     <Avatar className="size-8">
-      <AvatarImage src={avatar ?? UserIcon} alt="Foto profil" />
+      <AvatarImage src={avatar ?? UserIcon} alt="" />
       <AvatarFallback>{initials(name)}</AvatarFallback>
-      <AvatarBadge className="bg-green-600 dark:bg-green-800" />
     </Avatar>
   );
 }
 
-export default AvatarWithBadge;
+export default ProfileAvatar;
