@@ -2,7 +2,7 @@
 
 Kesepakatan antara **AI service** (FastAPI, folder `ai/`, tim Next-Gen AI) dan **backend** (Express, folder `backend/`, tim AI Full-Stack) tentang endpoint, format request/response, dan kode error.
 
-- **Status:** draf, menunggu persetujuan tim Full-Stack
+- **Status:** disetujui (berlaku mulai 2026-12-13)
 - **Versi kontrak:** 1.0 (model ekstraksi `fiku-extract-v0.2.0`, model intent `fiku-intent-v1.0.0`)
 - **Skema lengkap yang bisa dicoba:** `{AI_SERVICE_URL}/docs` (Swagger UI) dan `{AI_SERVICE_URL}/openapi.json`
 
@@ -186,7 +186,7 @@ Kegagalan Gemini **bukan** error HTTP. Kegagalan itu muncul sebagai `source: "te
 | Mengubah kode error atau batas input (mis. 500 karakter) | Sama dengan di atas. |
 | Mengubah timeout backend (`TIMEOUT_MS`) | Lewat PR yang di-review tim Next-Gen AI, karena timeout Gemini (`ai/src/genai/gemini.py`) diatur agar tetap di bawahnya. |
 
-## 7. Hal terbuka yang perlu disepakati
+## 7. Keputusan Teknis
 
 1. **`price_idr` pecahan di `/summary`.** Kolom `totalAmount` di database bertipe `Decimal(12,2)`, sedangkan `/summary` hanya menerima bilangan bulat. Transaksi dengan nilai sen (mis. `15000.50`) membuat seluruh request ditolak 422. **Keputusan: backend membulatkan ke rupiah penuh sebelum mengirim (`Math.round(totalAmount)`)** — AI service tetap menerima integer (versi kontrak tidak berubah). Alasan: angka yang ditampilkan dihitung backend; pecahan sen tidak bermakna untuk narasi ringkasan.
 2. **`/predict` tidak membatasi panjang teks.** **Keputusan: samakan dengan `/extract` menjadi maksimal 500 karakter** (`StringConstraints(max_length=500)`), seperti yang sudah berlaku.
