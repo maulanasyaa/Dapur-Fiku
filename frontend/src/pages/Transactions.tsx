@@ -1,8 +1,7 @@
 import { Mic, PenLine } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import AppSidebar from '@/components/sidebar/AppSidebar';
-import { useAppPreferences } from '@/providers/app-preferences';
 import { useIngredients } from '@/providers/IngredientsContext';
 import { useHppMenu } from '@/hooks/useHppMenu';
 import ManualPanel from '@/components/transactions/ManualPanel';
@@ -10,11 +9,12 @@ import VoicePanel from '@/components/transactions/VoicePanel';
 import { VoiceCart } from '@/components/transactions/VoiceCart';
 import {
   createUid,
+  DEFAULT_CATEGORY,
   draftFromExtract,
   newTransactionItem,
   splitExtractItems,
+  todayLocalDate,
   type ExtractResult,
-  type TransactionItemDraft,
   type VoiceCartItem,
 } from '@/components/transactions/transactions-form';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -24,6 +24,12 @@ import { toast } from 'sonner';
 import type { TransactionType } from '@/types/transaction';
 
 type Mode = 'voice' | 'manual';
+
+const TYPE_LABEL: Record<TransactionType, string> = {
+  penjualan: 'penjualan',
+  'pembelian-bahan': 'pembelian bahan',
+  pengeluaran: 'pengeluaran',
+};
 
 // "!" menimpa style default shadcn (Radix: data-state, Base UI: data-active).
 const triggerClass = [
@@ -37,7 +43,7 @@ const triggerClass = [
 
 function PanelSkeleton() {
   return (
-    <div className="animate-pulse space-y-4 rounded-2xl border bg-card p-5">
+    <div className="motion-safe:animate-pulse space-y-4 rounded-2xl border bg-card p-5">
       <div className="h-24 rounded-xl bg-muted" />
       <div className="h-10 w-44 rounded-full bg-muted" />
       <div className="h-32 rounded-xl bg-muted" />
@@ -47,13 +53,14 @@ function PanelSkeleton() {
 }
 
 function Transactions() {
-  // Subscribe ke preferensi agar format uang re-render saat berubah.
-  useAppPreferences();
   const { isLoading: ingredientsLoading } = useIngredients();
-  const { isLoading: productsLoading } = useHppMenu();
+  const { products, isLoading: productsLoading } = useHppMenu();
   const [mode, setMode] = useState<Mode>('voice');
   const [voiceItems, setVoiceItems] = useState<VoiceCartItem[]>([]);
+  const [voiceDate, setVoiceDate] = useState(todayLocalDate);
   const [submitting, setSubmitting] = useState(false);
+  // requestId per grup + signature payload: retry aman, edit payload dapat id baru.
+  const voiceRequestIds = useRef(new Map<string, string>());
 
   const handleVoiceResult = (result: ExtractResult) => {
     // Satu ucapan bisa berisi beberapa barang ("nastar 2 jar sama bluder 3 pcs").
@@ -66,10 +73,12 @@ function Transactions() {
         key: createUid(),
       };
     });
+    if (cartItems.length === 0) return 0;
     setVoiceItems((prev) => [...prev, ...cartItems]);
+    return cartItems.length;
   };
 
-  const patchVoiceItem = (key: string, patch: Partial<TransactionItemDraft>) =>
+  const patchVoiceItem = (key: string, patch: Partial<VoiceCartItem>) =>
     setVoiceItems((prev) =>
       prev.map((i) => (i.key === key ? { ...i, ...patch } : i))
     );
@@ -79,6 +88,8 @@ function Transactions() {
 
   const clearVoice = () => {
     setVoiceItems([]);
+    setVoiceDate(todayLocalDate());
+    voiceRequestIds.current.clear();
   };
 
   const handleVoiceSubmit = async () => {
@@ -109,54 +120,109 @@ function Transactions() {
       groups.set(key, group);
     }
 
-    for (const { type, customerName, items } of groups.values()) {
+    for (const { type, items } of groups.values()) {
       const itemsValid = items.every((i) => {
         const qty = Number(i.quantity);
         const price = Number(i.unitPrice);
         const hasName =
-          type === 'pembelian-bahan' ? !!i.ingredientId : !!i.itemName.trim();
+          type === 'pembelian-bahan'
+            ? !!i.ingredientId
+            : type === 'penjualan'
+              ? products.some((p) => p.name === i.itemName.trim())
+              : !!i.itemName.trim();
         return (
-          hasName && Number.isFinite(qty) && qty > 0 && Number.isFinite(price) && price >= 0
+          hasName &&
+          Number.isFinite(qty) &&
+          qty > 0 &&
+          Number.isFinite(price) &&
+          price >= 0
         );
       });
       if (!itemsValid) {
-        toast.error(`Lengkapi semua item ${type} (nama/bahan, jumlah, harga)`);
+        toast.error('Lengkapi item yang ditandai');
         return;
       }
+    }
+    if (!voiceDate) {
+      toast.error('Tanggal transaksi wajib diisi');
+      return;
     }
 
     setSubmitting(true);
     try {
-      let savedCount = 0;
-      for (const { type, customerName, items } of groups.values()) {
+      const entries = [...groups.entries()].map(([groupKey, group]) => {
         const body: Record<string, unknown> = {
-          type,
-          date: new Date().toISOString().slice(0, 10),
-          category: type,
+          type: group.type,
+          date: voiceDate,
+          category: DEFAULT_CATEGORY[group.type],
           source: 'voice',
-          items: items.map((i) => ({
-            ...(type === 'pembelian-bahan'
-              ? { ingredientId: i.ingredientId }
-              : {
-                  itemName: i.itemName.trim(),
-                  unit: i.unit.trim() || 'pcs',
-                }),
-            quantity: Number(i.quantity),
-            unitPrice: Number(i.unitPrice),
-            note: i.note.trim() || undefined,
-          })),
+          items: group.items.map((i) => {
+            const note = i.note.trim();
+            return {
+              ...(group.type === 'pembelian-bahan'
+                ? { ingredientId: i.ingredientId }
+                : {
+                    itemName: i.itemName.trim(),
+                    unit: i.unit.trim() || 'pcs',
+                  }),
+              quantity: Number(i.quantity),
+              unitPrice: Number(i.unitPrice),
+              ...(note ? { note } : {}),
+            };
+          }),
         };
-        if (type === 'penjualan') {
+        if (group.type === 'penjualan') {
           body.paymentStatus = 'lunas';
-          body.customerName = customerName;
+          body.customerName = group.customerName;
         }
-        await api.post('/transactions', { ...body, requestId: createUid() });
-        savedCount += 1;
+        const requestKey = `${groupKey}|${JSON.stringify(body)}`;
+        let requestId = voiceRequestIds.current.get(requestKey);
+        if (!requestId) {
+          requestId = createUid();
+          voiceRequestIds.current.set(requestKey, requestId);
+        }
+        return { group, requestKey, body: { ...body, requestId } };
+      });
+
+      const savedKeys = new Set<string>();
+      const savedRequestKeys: string[] = [];
+      const failures: { type: TransactionType; message: string }[] = [];
+      let savedCount = 0;
+
+      for (const entry of entries) {
+        try {
+          await api.post('/transactions', entry.body);
+          entry.group.items.forEach((item) => savedKeys.add(item.key));
+          savedRequestKeys.push(entry.requestKey);
+          savedCount += 1;
+        } catch (err) {
+          failures.push({
+            type: entry.group.type,
+            message:
+              err instanceof Error ? err.message : 'Gagal menyimpan transaksi',
+          });
+        }
       }
-      toast.success(`${savedCount} transaksi disimpan`);
-      clearVoice();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Gagal menyimpan transaksi');
+
+      savedRequestKeys.forEach((key) => voiceRequestIds.current.delete(key));
+      if (savedKeys.size > 0) {
+        setVoiceItems((prev) =>
+          prev.filter((item) => !savedKeys.has(item.key))
+        );
+      }
+
+      if (failures.length === 0) {
+        toast.success(`${savedCount} transaksi disimpan`);
+        clearVoice();
+      } else if (savedCount > 0) {
+        toast.error(
+          `${savedCount} transaksi tersimpan, ${failures.length} gagal (${TYPE_LABEL[failures[0].type]}: ${failures[0].message}). Perbaiki item yang tersisa lalu simpan lagi.`
+        );
+      } else {
+        toast.error(
+          `Gagal menyimpan ${TYPE_LABEL[failures[0].type]}: ${failures[0].message}`
+        );
+      }
     } finally {
       setSubmitting(false);
     }
@@ -169,7 +235,7 @@ function Transactions() {
           <h1 className="font-heading text-3xl font-semibold lg:text-5xl">
             Catat Transaksi
           </h1>
-          <p className="mt-1 hidden text-muted-foreground lg:block">
+          <p className="mt-1 text-sm text-muted-foreground lg:text-base">
             Catat penjualan dan belanja bahan lewat suara atau isi manual.
           </p>
         </header>
@@ -179,7 +245,10 @@ function Transactions() {
           onValueChange={(v) => setMode(v as Mode)}
           className="gap-4 lg:gap-6"
         >
-          <TabsList className="relative grid h-auto! w-full grid-cols-2 gap-0 rounded-full bg-secondary p-1.5 group-data-horizontal/tabs:h-auto! lg:w-96">
+          <TabsList
+            aria-label="Mode pencatatan transaksi"
+            className="relative grid h-auto! w-full grid-cols-2 gap-0 rounded-full bg-secondary p-1.5 group-data-horizontal/tabs:h-auto! lg:w-96"
+          >
             <span
               aria-hidden
               className={cn(
@@ -189,24 +258,29 @@ function Transactions() {
               )}
             />
             <TabsTrigger value="voice" className={triggerClass}>
-              <Mic className="size-4" />
+              <Mic className="size-4" aria-hidden />
               Mode Suara
             </TabsTrigger>
             <TabsTrigger value="manual" className={triggerClass}>
-              <PenLine className="size-4" />
+              <PenLine className="size-4" aria-hidden />
               Mode Manual
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="voice">
+          <TabsContent value="voice" keepMounted>
             {ingredientsLoading || productsLoading ? (
               <PanelSkeleton />
             ) : (
               <VoicePanel
+                active={mode === 'voice'}
                 onResult={handleVoiceResult}
                 side={
                   <VoiceCart
                     items={voiceItems}
+                    products={products}
+                    productsLoading={productsLoading}
+                    date={voiceDate}
+                    onDateChange={setVoiceDate}
                     submitting={submitting}
                     onPatchItem={patchVoiceItem}
                     onRemoveItem={removeVoiceItem}
@@ -217,8 +291,8 @@ function Transactions() {
               />
             )}
           </TabsContent>
-          <TabsContent value="manual">
-            <ManualPanel />
+          <TabsContent value="manual" keepMounted>
+            <ManualPanel products={products} />
           </TabsContent>
         </Tabs>
       </div>

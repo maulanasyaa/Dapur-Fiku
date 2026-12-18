@@ -34,6 +34,21 @@ export interface TransactionDraft {
   items: TransactionItemDraft[];
 }
 
+/** Kategori default per jenis transaksi (dipakai manual & suara). */
+export const DEFAULT_CATEGORY: Record<TransactionType, string> = {
+  penjualan: 'Penjualan',
+  'pembelian-bahan': 'Bahan Baku',
+  pengeluaran: 'Pengeluaran',
+};
+
+/** Tanggal hari ini menurut zona waktu lokal (bukan UTC). */
+export function todayLocalDate(): string {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
 /** Generator id lokal (key item & requestId) — tidak bergantung `crypto` (acak UUID tidak selalu tersedia di http non-localhost). */
 let uidCounter = 0;
 
@@ -84,17 +99,21 @@ export type ExtractItem = Pick<
 
 /** Pecah hasil AI menjadi satu ExtractResult per barang (jenis transaksi sama). */
 export function splitExtractItems(result: ExtractResult): ExtractResult[] {
-  if (!result.items?.length) return [result];
-  const parts = result.items.map((item) => ({
-    transaction_type: item.transaction_type ?? result.transaction_type,
-    item_name: item.item_name,
-    quantity: item.quantity,
-    unit: item.unit,
-    price_idr: item.price_idr,
-  }));
+  const parts = result.items?.length
+    ? result.items.map((item) => ({
+        transaction_type: item.transaction_type ?? result.transaction_type,
+        item_name: item.item_name,
+        quantity: item.quantity,
+        unit: item.unit,
+        price_idr: item.price_idr,
+      }))
+    : [result];
   // Buang bagian tanpa entitas sama sekali (mis. model mengeluarkan grup kosong).
   return parts.filter(
-    (p) => p.item_name != null || p.quantity != null || p.price_idr != null
+    (p) =>
+      Boolean(p.item_name?.trim()) ||
+      p.quantity != null ||
+      p.price_idr != null
   );
 }
 
@@ -126,8 +145,8 @@ export function draftFromExtract(result: ExtractResult): TransactionDraft {
     result.transaction_type === 'pembelian' ? '' : '1';
   const draft: TransactionDraft = {
     type,
-    date: new Date().toISOString().slice(0, 10),
-    category: '',
+    date: todayLocalDate(),
+    category: DEFAULT_CATEGORY[type],
     source: 'voice',
     items: [
       {

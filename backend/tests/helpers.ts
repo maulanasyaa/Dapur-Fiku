@@ -10,6 +10,9 @@ export const cleanDatabase = async () => {
 
   await db.stockMovement.deleteMany();
   await db.transaction.deleteMany(); // item ikut terhapus (cascade)
+  // Produk dulu: resep, bahan resep, dan biaya tambahan ikut terhapus (cascade)
+  // sebelum Ingredient, karena RecipeIngredient → Ingredient memakai onDelete Restrict.
+  await db.product.deleteMany();
   await db.ingredient.deleteMany();
   await db.user.deleteMany();
 };

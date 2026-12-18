@@ -68,7 +68,12 @@ export const createProduct = async (input: ProductInput) => {
       },
       include: {
         recipe: {
-          include: { ingredients: true, additionalCosts: true },
+          include: {
+            ingredients: {
+              include: { ingredient: { select: { code: true, name: true, unit: true, unitPrice: true } } },
+            },
+            additionalCosts: true,
+          },
         },
       },
     });

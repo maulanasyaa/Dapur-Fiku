@@ -18,7 +18,10 @@ export default function ProductList({
             Pilih menu untuk melihat rincian biaya produksinya.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+        <span
+          className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground"
+          aria-label={`${products.length} menu`}
+        >
           <Layers className="size-3.5" aria-hidden />
           {products.length}
         </span>
@@ -45,7 +48,7 @@ export default function ProductList({
                   onClick={() => onSelectProduct(product)}
                   className={cn(
                     'group w-full rounded-xl border bg-card p-4 text-left transition-all duration-200',
-                    'hover:-translate-y-0.5 hover:shadow-md',
+                    'hover:-translate-y-0.5 motion-safe:hover:-translate-y-0.5 hover:shadow-md',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     isSelected
                       ? 'border-primary ring-1 ring-primary/30 bg-accent/60 shadow-sm'
@@ -67,9 +70,15 @@ export default function ProductList({
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-2">
                         <p className="truncate font-semibold">{product.name}</p>
-                        <p className="shrink-0 text-sm font-semibold text-primary">
-                          {formatRupiah(product.price)}
-                        </p>
+                        {product.price > 0 ? (
+                          <p className="shrink-0 text-sm font-semibold text-primary">
+                            {formatRupiah(product.price)}
+                          </p>
+                        ) : (
+                          <span className="shrink-0 text-xs font-medium text-muted-foreground">
+                            Harga belum diatur
+                          </span>
+                        )}
                       </div>
                       <p className="mt-0.5 truncate text-xs text-muted-foreground">
                         {product.category}

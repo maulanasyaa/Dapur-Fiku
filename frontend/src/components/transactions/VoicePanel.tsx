@@ -1,12 +1,13 @@
 import {
   ArrowRight,
   CircleCheck,
+  Loader2,
   Mic,
   Quote,
   RotateCcw,
   Square,
 } from 'lucide-react';
-import { useState, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
@@ -34,13 +35,19 @@ const TIPS = [
 const BARS = [32, 52, 92, 100, 60, 82, 36];
 
 interface VoicePanelProps {
-  /** Hasil parse AI mentah; parent yang menampung item. */
-  onResult?: (result: ExtractResult) => void;
+  /** Hasil parse AI mentah; parent yang menampung item. Kembalikan jumlah item yang ditambahkan. */
+  onResult?: (result: ExtractResult) => number | void;
   /** Konten pengganti kartu info kanan (mis. kartu penampung). */
   side?: ReactNode;
+  /** Panel sedang aktif (dipakai saat tab disembunyikan tetapi tetap mounted). */
+  active?: boolean;
 }
 
-export default function VoicePanel({ onResult, side }: VoicePanelProps) {
+export default function VoicePanel({
+  onResult,
+  side,
+  active = true,
+}: VoicePanelProps) {
   const {
     status,
     transcript,
@@ -50,24 +57,36 @@ export default function VoicePanel({ onResult, side }: VoicePanelProps) {
     start,
     stop,
     reset,
+    updateTranscript,
   } = useSpeechRecognition('id-ID');
 
   const listening = status === 'listening';
-  const hasTranscript = transcript.length > 0;
+  const hasTranscript = transcript.trim().length > 0;
 
   const [processing, setProcessing] = useState(false);
   // Guard sinkron anti double-submit (klik ganda sebelum state render).
   const processingRef = useRef(false);
 
+  // Jika pengguna pindah tab saat merekam, hentikan mikrofon.
+  useEffect(() => {
+    if (!active && listening) stop();
+  }, [active, listening, stop]);
+
   const handleProcess = async () => {
-    if (processingRef.current) return;
+    if (processingRef.current || !hasTranscript) return;
     processingRef.current = true;
     setProcessing(true);
     try {
       const { data } = await api.post<ExtractResult>('/ai/extract', {
-        text: transcript,
+        text: transcript.trim(),
       });
-      onResult?.(data);
+      const added = onResult?.(data) ?? 1;
+      if (added === 0) {
+        toast.error(
+          'Tidak ada item yang dikenali. Periksa transkrip lalu coba lagi.'
+        );
+        return;
+      }
       // Bersihkan transkrip setelah berhasil masuk penampung.
       reset();
       toast.success('Item ditambahkan ke draf transaksi');
@@ -81,23 +100,20 @@ export default function VoicePanel({ onResult, side }: VoicePanelProps) {
     }
   };
 
+  const badgeLabel = listening
+    ? 'SEDANG MENDENGARKAN'
+    : status === 'error'
+      ? 'MENDENGARKAN GAGAL'
+      : 'SIAP MENDENGARKAN';
+  const dotClass = listening
+    ? 'animate-pulse bg-destructive motion-reduce:animate-none'
+    : status === 'error'
+      ? 'bg-destructive'
+      : 'bg-success';
+
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-6">
-      {/* Info / Penampung — di mobile di atas, di desktop di kanan */}
-      {side && <div className="lg:order-2">{side}</div>}
-
-      <div className="space-y-4 lg:order-1">
-        {/* Tips (card kecil di atas voice card) */}
-        <Card className="gap-0 rounded-2xl border-0 py-0 shadow-sm">
-          <CardContent className="flex flex-wrap items-center gap-x-4 gap-y-1.5 p-4">
-            {TIPS.map((tip) => (
-              <span key={tip} className="text-xs text-muted-foreground">
-                • {tip}
-              </span>
-            ))}
-          </CardContent>
-        </Card>
-
+      <div className="space-y-4 lg:col-start-1 lg:row-start-1">
         {/* Mic */}
         <Card className="gap-0 rounded-2xl border-0 py-0 shadow-sm">
           <CardContent className="relative flex flex-col items-center gap-6 overflow-hidden px-5 py-8 lg:py-12">
@@ -111,15 +127,11 @@ export default function VoicePanel({ onResult, side }: VoicePanelProps) {
 
             <Badge
               variant="secondary"
+              aria-live="polite"
               className="relative gap-2 rounded-full px-3 py-1.5 text-xs font-semibold tracking-wider"
             >
-              <span
-                className={cn(
-                  'size-2 rounded-full',
-                  listening ? 'animate-pulse bg-destructive' : 'bg-success'
-                )}
-              />
-              {listening ? 'SEDANG MENDENGARKAN' : 'SIAP MENDENGARKAN'}
+              <span className={cn('size-2 rounded-full', dotClass)} />
+              {badgeLabel}
             </Badge>
 
             <div
@@ -145,22 +157,37 @@ export default function VoicePanel({ onResult, side }: VoicePanelProps) {
               <Button
                 type="button"
                 onClick={listening ? stop : start}
-                disabled={!isSupported}
+                disabled={!isSupported || processing}
                 aria-pressed={listening}
-                aria-label={listening ? 'Berhenti merekam' : 'Mulai merekam'}
+                aria-busy={processing}
+                aria-label={
+                  processing
+                    ? 'Memproses transkrip'
+                    : listening
+                      ? 'Berhenti merekam'
+                      : 'Mulai merekam'
+                }
                 className={cn(
                   'size-28 rounded-full shadow-lg transition-shadow sm:size-32 [&_svg]:size-9',
                   listening && 'ring-8 ring-destructive/20'
                 )}
               >
-                {listening ? <Square className="fill-current" /> : <Mic />}
+                {processing ? (
+                  <Loader2 className="animate-spin motion-reduce:animate-none" />
+                ) : listening ? (
+                  <Square className="fill-current" />
+                ) : (
+                  <Mic />
+                )}
               </Button>
               <p className="text-sm font-medium text-muted-foreground">
                 {!isSupported
                   ? 'Browser ini belum mendukung input suara'
-                  : listening
-                    ? 'Ketuk untuk berhenti'
-                    : 'Ketuk untuk mulai bicara'}
+                  : processing
+                    ? 'Memproses transkrip...'
+                    : listening
+                      ? 'Ketuk untuk berhenti'
+                      : 'Ketuk untuk mulai bicara'}
               </p>
             </div>
           </CardContent>
@@ -170,15 +197,10 @@ export default function VoicePanel({ onResult, side }: VoicePanelProps) {
         <Card className="gap-0 rounded-2xl border-0 py-0 shadow-sm">
           <CardContent className="space-y-3 p-5">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="flex items-center gap-2 text-xs font-semibold tracking-wider text-muted-foreground">
-                <span
-                  className={cn(
-                    'size-2 rounded-full',
-                    listening ? 'animate-pulse bg-destructive' : 'bg-success'
-                  )}
-                />
+              <h2 className="flex items-center gap-2 text-xs font-semibold tracking-wider text-muted-foreground">
+                <span className={cn('size-2 rounded-full', dotClass)} />
                 TRANSKRIP LANGSUNG
-              </h3>
+              </h2>
               {confidence !== null && (
                 <span className="flex items-center gap-1 text-sm font-medium text-success">
                   <CircleCheck className="size-4" aria-hidden />
@@ -187,38 +209,53 @@ export default function VoicePanel({ onResult, side }: VoicePanelProps) {
               )}
             </div>
 
-            <div
-              aria-live="polite"
-              className="min-h-20 rounded-xl bg-muted p-4 text-base leading-relaxed lg:min-h-28"
+            <textarea
+              id="voice-transcript"
+              value={transcript}
+              onChange={(e) => updateTranscript(e.target.value)}
+              readOnly={listening || processing}
+              placeholder="Menunggu ucapan..."
+              aria-label="Transkrip suara"
+              aria-describedby={
+                error ? 'voice-error' : 'voice-transcript-hint'
+              }
+              className="min-h-20 w-full resize-y rounded-xl border-0 bg-muted p-4 text-base leading-relaxed text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50 read-only:cursor-default lg:min-h-28"
+            />
+            <p
+              id="voice-transcript-hint"
+              className="text-xs text-muted-foreground"
             >
-              {hasTranscript ? (
-                transcript
-              ) : (
-                <span className="text-muted-foreground">
-                  Menunggu ucapan...
-                </span>
-              )}
-            </div>
+              Periksa dan koreksi transkrip sebelum diproses.
+            </p>
 
             {error && (
-              <p role="alert" className="text-sm text-destructive">
+              <p
+                id="voice-error"
+                role="alert"
+                className="text-sm text-destructive"
+              >
                 {error}
               </p>
             )}
           </CardContent>
         </Card>
 
-        {/* Aksi: proses & konfirmasi (langsung di bawah transkrip) */}
+        {/* Aksi: proses & konfirmasi */}
         <div className="flex flex-col gap-3 lg:flex-row-reverse">
           <Button
             type="button"
             size="lg"
             disabled={!hasTranscript || listening || processing}
             onClick={handleProcess}
+            aria-busy={processing}
             className="h-14 w-full rounded-full text-base font-semibold lg:w-auto lg:flex-1"
           >
             {processing ? 'Memproses...' : 'Proses & Konfirmasi'}
-            {!processing && <ArrowRight />}
+            {processing ? (
+              <Loader2 className="animate-spin motion-reduce:animate-none" />
+            ) : (
+              <ArrowRight />
+            )}
           </Button>
           {hasTranscript && (
             <Button
@@ -226,7 +263,7 @@ export default function VoicePanel({ onResult, side }: VoicePanelProps) {
               variant="outline"
               size="lg"
               onClick={reset}
-              disabled={listening}
+              disabled={listening || processing}
               className="h-14 rounded-full lg:px-6"
             >
               <RotateCcw />
@@ -234,11 +271,31 @@ export default function VoicePanel({ onResult, side }: VoicePanelProps) {
             </Button>
           )}
         </div>
+      </div>
 
-        {/* Contoh kalimat */}
+      {/* Info / Penampung — di mobile setelah aksi, di desktop di kanan */}
+      {side && (
+        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          {side}
+        </div>
+      )}
+
+      {/* Panduan — sekunder, di bawah aksi */}
+      <div className="space-y-4 lg:col-start-1 lg:row-start-2">
         <Card className="gap-0 rounded-2xl border-0 py-0 shadow-sm">
-          <CardContent className="space-y-2 p-5">
-            <p className="text-sm font-semibold">Contoh ucapan</p>
+          <CardContent className="space-y-3 p-5">
+            <h2 className="text-sm font-semibold">Tips agar mudah dikenali</h2>
+            <ul className="list-disc space-y-1.5 pl-5 text-sm text-muted-foreground">
+              {TIPS.map((tip) => (
+                <li key={tip}>{tip}</li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+
+        <Card className="gap-0 rounded-2xl border-0 py-0 shadow-sm">
+          <CardContent className="space-y-3 p-5">
+            <h2 className="text-sm font-semibold">Contoh ucapan</h2>
             <ul className="space-y-2">
               {EXAMPLES.map((text) => (
                 <li

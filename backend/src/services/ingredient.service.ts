@@ -99,6 +99,21 @@ export const deleteIngredient = async (id: string) => {
   const item = await db.ingredient.findUnique({ where: { id } });
   if (!item) throw new ApiError(404, 'Bahan baku tidak ditemukan');
 
+  // RecipeIngredient memakai onDelete Restrict: hapus akan gagal di level
+  // database. Dicek lebih dulu agar pesan ke pengguna jelas (409, bukan 500).
+  const usedIn = await db.recipeIngredient.findMany({
+    where: { ingredientId: id },
+    select: { recipe: { select: { product: { select: { name: true } } } } },
+    take: 3,
+  });
+  if (usedIn.length > 0) {
+    const names = usedIn.map((row) => row.recipe.product.name).join(', ');
+    throw new ApiError(
+      409,
+      `Bahan baku masih dipakai di resep: ${names}. Hapus bahan dari resep dulu.`
+    );
+  }
+
   await db.ingredient.delete({ where: { id } });
   return { id };
 };

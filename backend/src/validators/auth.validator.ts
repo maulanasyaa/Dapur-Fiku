@@ -7,15 +7,23 @@ export const registerUserSchema = z.object({
       .trim()
       .min(3, 'Minimal 3 karakter')
       .max(50, 'Maksimal 50 karakter'),
-    email: z.email('Email tidak valid'),
+    email: z
+      .string('Email wajib diisi')
+      .trim()
+      .toLowerCase()
+      .pipe(z.email('Email tidak valid')),
     password: z.string('Password wajib diisi').min(6, 'Minimal 6 karakter'),
   }),
 });
 
 export const loginUserSchema = z.object({
   body: z.object({
-    email: z.email('Email tidak valid'),
-    password: z.string('Password wajib diisi'),
+    email: z
+      .string('Email wajib diisi')
+      .trim()
+      .toLowerCase()
+      .pipe(z.email('Email tidak valid')),
+    password: z.string('Password wajib diisi').min(1, 'Password wajib diisi'),
   }),
 });
 

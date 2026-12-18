@@ -1,6 +1,6 @@
 // Lembar kerja produksi berdasarkan produk yang dipilih.
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -36,8 +36,8 @@ export default function ProductionWorksheet({
   onPriceChange,
   onDelete,
 }: ProductionWorksheetProps & {
-  onPriceChange?: (price: number) => void;
-  onDelete?: () => void;
+  onPriceChange?: (price: number) => Promise<void> | void;
+  onDelete?: () => Promise<void> | void;
 }) {
   const [deleteOpen, setDeleteOpen] = useState(false);
   // Draft string lokal untuk harga jual — mencegah bug "0 di depan":
@@ -45,12 +45,9 @@ export default function ProductionWorksheet({
   const [priceDraft, setPriceDraft] = useState(() =>
     Number.isFinite(product.price) ? String(product.price) : ''
   );
-
-  // Sinkronkan draft saat produk terpilih berubah, bukan saat harga berubah
-  // (agar input tidak ter-reset di tengah mengetik).
-  useEffect(() => {
-    setPriceDraft(Number.isFinite(product.price) ? String(product.price) : '');
-  }, [product.id]);
+  const [priceError, setPriceError] = useState<string | null>(null);
+  const [priceSaving, setPriceSaving] = useState(false);
+  const [priceSaved, setPriceSaved] = useState(false);
 
   const resolvedIngredients = resolveIngredients(recipe);
 
@@ -68,17 +65,51 @@ export default function ProductionWorksheet({
   const hppPerUnit = calculateHpp(recipe);
 
   const priceValue = Number(priceDraft);
-  const hasPrice = priceDraft.trim() !== '' && Number.isFinite(priceValue);
+  const hasPrice =
+    priceDraft.trim() !== '' &&
+    Number.isFinite(priceValue) &&
+    priceValue >= 0;
 
-  function handlePriceChange(value: string) {
+  function handleDraftChange(value: string) {
     setPriceDraft(value);
-    if (value.trim() === '') {
-      onPriceChange?.(NaN);
+    setPriceError(null);
+    setPriceSaved(false);
+  }
+
+  // Simpan harga sekali saat blur/Enter, bukan setiap ketikan.
+  async function commitPrice() {
+    if (priceSaving) return;
+
+    const raw = priceDraft.trim();
+
+    if (raw === '') {
+      setPriceError('Harga jual wajib diisi.');
       return;
     }
-    const parsed = Number(value);
-    if (Number.isFinite(parsed)) {
-      onPriceChange?.(parsed);
+
+    const parsed = Number(raw);
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      setPriceError('Harga jual harus angka 0 atau lebih.');
+      return;
+    }
+
+    setPriceError(null);
+
+    if (parsed === product.price) return;
+    if (!onPriceChange) return;
+
+    setPriceSaving(true);
+    setPriceSaved(false);
+
+    try {
+      await onPriceChange(parsed);
+      setPriceSaved(true);
+    } catch (err: unknown) {
+      setPriceError(
+        err instanceof Error ? err.message : 'Gagal menyimpan harga jual.'
+      );
+    } finally {
+      setPriceSaving(false);
     }
   }
 
@@ -107,8 +138,8 @@ export default function ProductionWorksheet({
 
       <Card>
         <CardHeader className="flex flex-row items-start justify-between gap-3">
-          <div>
-            <CardTitle>{product.name}</CardTitle>
+          <div className="min-w-0">
+            <CardTitle className="break-words">{product.name}</CardTitle>
             <p className="text-sm text-muted-foreground">{product.category}</p>
           </div>
           {onDelete && (
@@ -118,15 +149,15 @@ export default function ProductionWorksheet({
               size="icon"
               aria-label={`Hapus menu ${product.name}`}
               onClick={() => setDeleteOpen(true)}
-              className="text-muted-foreground hover:text-destructive"
+              className="size-11 shrink-0 text-muted-foreground hover:text-destructive sm:size-9"
             >
-              <Trash2 className="size-4" />
+              <Trash2 aria-hidden="true" className="size-4" />
             </Button>
           )}
         </CardHeader>
 
         <CardContent className="space-y-6">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <p className="mb-2 text-sm font-medium">Hasil Produksi</p>
               <div className="rounded-lg bg-muted p-3">
@@ -148,11 +179,43 @@ export default function ProductionWorksheet({
                 step="any"
                 placeholder="Masukkan harga jual"
                 value={priceDraft}
-                onChange={(event) => handlePriceChange(event.target.value)}
+                onChange={(event) => handleDraftChange(event.target.value)}
+                onBlur={() => void commitPrice()}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    event.currentTarget.blur();
+                  }
+                }}
+                disabled={priceSaving}
+                aria-invalid={Boolean(priceError)}
+                aria-describedby={
+                  priceError ? 'selling-price-error' : 'selling-price-help'
+                }
+                className="h-11 sm:h-9"
               />
-              <p className="text-xs text-muted-foreground">
-                Dipakai untuk menghitung margin &amp; food cost %.
-              </p>
+
+              {priceError ? (
+                <p
+                  id="selling-price-error"
+                  role="alert"
+                  className="text-xs text-destructive"
+                >
+                  {priceError}
+                </p>
+              ) : (
+                <p
+                  id="selling-price-help"
+                  className="text-xs text-muted-foreground"
+                  aria-live="polite"
+                >
+                  {priceSaving
+                    ? 'Menyimpan harga...'
+                    : priceSaved
+                      ? 'Harga jual tersimpan.'
+                      : 'Dipakai untuk menghitung margin & food cost %.'}
+                </p>
+              )}
             </div>
           </div>
 
@@ -165,7 +228,7 @@ export default function ProductionWorksheet({
 
                 return (
                   <div
-                    key={ingredient.name}
+                    key={ingredient.ingredientId}
                     className="flex items-center justify-between gap-3 border-b pb-3"
                   >
                     <div>
@@ -256,7 +319,12 @@ export default function ProductionWorksheet({
                 <p className="text-xs text-muted-foreground">
                   Margin per Unit
                 </p>
-                <p className="mt-1 text-base font-semibold">
+                <p
+                  className={cn(
+                    'mt-1 text-base font-semibold',
+                    margin != null && margin < 0 && 'text-expense'
+                  )}
+                >
                   {margin == null ? '—' : formatRupiah(margin)}{' '}
                   {marginPct != null && (
                     <span className="text-xs font-medium text-muted-foreground">
@@ -280,12 +348,13 @@ export default function ProductionWorksheet({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Batal</AlertDialogCancel>
+            <AlertDialogCancel className="h-11 sm:h-9">Batal</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
+              className="h-11 sm:h-9"
               onClick={() => {
                 setDeleteOpen(false);
-                onDelete?.();
+                void onDelete?.();
               }}
             >
               Hapus

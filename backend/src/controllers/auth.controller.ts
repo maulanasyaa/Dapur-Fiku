@@ -25,7 +25,8 @@ export const registerUser = async (
   next: NextFunction
 ) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password } = (req.validated?.body ??
+      req.body) as RegisterInput;
     const user = await authServices.register({
       name,
       email,
@@ -45,7 +46,7 @@ export const loginUser = async (
   next: NextFunction
 ) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = (req.validated?.body ?? req.body) as LoginInput;
     const session = await authServices.login({ email, password });
     setAuthCookies(res, session.accessToken, session.refreshToken);
 
@@ -92,7 +93,10 @@ export const updateMe = async (
   next: NextFunction
 ) => {
   try {
-    const user = await authServices.updateMe(req.user!.id, req.body);
+    const user = await authServices.updateMe(
+      req.user!.id,
+      (req.validated?.body ?? req.body) as UpdateProfileInput
+    );
     return res.json(user);
   } catch (error) {
     next(error);

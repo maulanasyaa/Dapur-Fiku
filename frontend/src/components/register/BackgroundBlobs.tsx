@@ -9,7 +9,7 @@ export function BackgroundBlobs({ className }: { className?: string }) {
     <div
       aria-hidden="true"
       className={cn(
-        'pointer-events-none absolute inset-0 overflow-hidden motion-reduce:*:animate-none',
+        'pointer-events-none absolute inset-0 overflow-hidden dark:opacity-30 motion-reduce:*:animate-none',
         className
       )}
     >

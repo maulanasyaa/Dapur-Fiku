@@ -17,7 +17,7 @@ interface ApiRecipeIngredient {
   recipeId: string;
   ingredientId: string;
   quantity: string;
-  ingredient: ApiIngredientRef;
+  ingredient?: ApiIngredientRef;
 }
 
 interface ApiCostComponent {
@@ -53,12 +53,16 @@ function toRecipe(api: ApiRecipe): RecipeDetail {
     ingredients: api.ingredients.map((i) => ({
       ingredientId: i.ingredientId,
       quantity: Number(i.quantity),
-      ingredient: {
-        code: i.ingredient.code,
-        name: i.ingredient.name,
-        unit: i.ingredient.unit,
-        unitPrice: Number(i.ingredient.unitPrice),
-      },
+      // Respons create/update bisa saja belum menyertakan relasi bahan;
+      // biarkan kosong agar resolveIngredients menyaringnya dengan aman.
+      ingredient: i.ingredient
+        ? {
+            code: i.ingredient.code,
+            name: i.ingredient.name,
+            unit: i.ingredient.unit,
+            unitPrice: Number(i.ingredient.unitPrice),
+          }
+        : undefined,
     })),
     additionalCosts: api.additionalCosts.map((c) => ({
       name: c.name,
@@ -77,32 +81,60 @@ function toProduct(api: ApiProduct): Product {
   };
 }
 
+function errorMessage(err: unknown, fallback: string) {
+  return err instanceof Error ? err.message : fallback;
+}
+
+async function fetchProducts(signal?: AbortSignal) {
+  const { data } = await api.get<ApiProduct[]>('/products', { signal });
+  return data.map(toProduct);
+}
+
 export function useHppMenu() {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-
-  async function loadProducts() {
-    try {
-      const { data } = await api.get<ApiProduct[]>('/products');
-      const mapped = data.map(toProduct);
-      setProducts(mapped);
-      return mapped;
-    } finally {
-      setIsLoading(false);
-    }
-  }
+  const [error, setError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
-    loadProducts();
-  }, []);
+    const controller = new AbortController();
+
+    fetchProducts(controller.signal)
+      .then((mapped) => {
+        if (controller.signal.aborted) return;
+        setProducts(mapped);
+        setError(null);
+      })
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) return;
+        setError(errorMessage(err, 'Gagal memuat daftar menu.'));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setIsLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [retryKey]);
+
+  function retry() {
+    setIsLoading(true);
+    setError(null);
+    setRetryKey((key) => key + 1);
+  }
 
   // Refetch ulang dari server — dipakai setelah mutasi (create/delete)
   // agar daftar selalu sinkron dengan sumber data sebenarnya.
-  function refreshProducts() {
-    return loadProducts();
+  async function refreshProducts() {
+    const mapped = await fetchProducts();
+    setProducts(mapped);
+    setError(null);
+    return mapped;
   }
 
-  async function addProduct(productData: Omit<Product, 'id'>, recipeData: RecipeDetail) {
+  async function addProduct(
+    productData: Omit<Product, 'id'>,
+    recipeData: RecipeDetail
+  ) {
     const { data } = await api.post<ApiProduct>('/products', {
       name: productData.name,
       category: productData.category,
@@ -128,6 +160,7 @@ export function useHppMenu() {
     setProducts((current) =>
       current.map((p) => (p.id === id ? updated : p))
     );
+    return updated;
   }
 
   async function deleteProduct(id: string) {
@@ -138,6 +171,8 @@ export function useHppMenu() {
   return {
     products,
     isLoading,
+    error,
+    retry,
     refreshProducts,
     addProduct,
     updateProductPrice,

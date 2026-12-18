@@ -12,8 +12,13 @@ import {
 import { cn } from '@/lib/utils';
 import type { TransactionDetailData } from '@/types/transaction';
 
-import { STATUS_CONFIG } from '../transactionConfig';
+import { getCategoryLabel, STATUS_CONFIG } from '../transactionConfig';
 import { formatShortDate, formatTime } from '../formatters';
+
+const SOURCE_LABELS: Record<string, string> = {
+  voice: 'Suara',
+  manual: 'Manual',
+};
 
 function Pill({
   className,
@@ -74,8 +79,8 @@ export function TransactionInfo({
         </DetailRow>
       )}
       <DetailRow icon={Megaphone} label="Sumber">
-        <Pill className="bg-secondary text-secondary-foreground capitalize">
-          {transaction.source}
+        <Pill className="bg-secondary text-secondary-foreground">
+          {SOURCE_LABELS[transaction.source] ?? transaction.source}
         </Pill>
       </DetailRow>
       {status && (
@@ -84,9 +89,7 @@ export function TransactionInfo({
         </DetailRow>
       )}
       <DetailRow icon={Tag} label="Kategori">
-        <span className="capitalize">
-          {transaction.category.replace(/-/g, ' ')}
-        </span>
+        <span>{getCategoryLabel(transaction.category)}</span>
       </DetailRow>
       {transaction.description && (
         <DetailRow icon={FileText} label="Deskripsi">

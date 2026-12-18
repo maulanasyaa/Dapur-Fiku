@@ -1,7 +1,6 @@
 import {
   createContext,
   useContext,
-  useEffect,
   useState,
   type ReactNode,
 } from 'react';
@@ -25,45 +24,49 @@ const UserProfileContext = createContext<UserProfileContextType | undefined>(
   undefined
 );
 
-export function UserProfileProvider({ children }: { children: ReactNode }) {
-  const { user, refreshMe } = useAuth();
+const EMPTY_PROFILE: UserProfile = {
+  displayName: '',
+  email: '',
+  bio: '',
+};
 
-  // Profil awal: kosong, menunggu user login.
-  const [profile, setProfile] = useState<UserProfile>({
-    displayName: '',
-    email: '',
-    bio: '',
-  });
+function profileFromUser(
+  user: ReturnType<typeof useAuth>['user']
+): UserProfile {
+  if (!user) return EMPTY_PROFILE;
+  return {
+    displayName: user.name,
+    email: user.email,
+    bio: user.bio ?? '',
+    avatar: user.avatar ?? undefined,
+  };
+}
 
-  // Sinkronkan profil dengan user yang login (dari /auth/me).
-  // Saat user berubah (login/logout), set ulang dari data asli.
-  useEffect(() => {
-    if (user) {
-      setProfile((current) => ({
-        displayName: user.name,
-        email: user.email,
-        bio: current.bio ?? '',
-        avatar: current.avatar,
-      }));
-    } else {
-      setProfile({ displayName: '', email: '', bio: '' });
-    }
-  }, [user?.id, user?.name, user?.email]);
+function UserProfileState({
+  user,
+  refreshMe,
+  children,
+}: {
+  user: ReturnType<typeof useAuth>['user'];
+  refreshMe: ReturnType<typeof useAuth>['refreshMe'];
+  children: ReactNode;
+}) {
+  // Optimistic override untuk perubahan yang sedang disimpan. Di-reset lewat
+  // key provider saat user berganti (login/logout).
+  const [optimistic, setOptimistic] = useState<UserProfile | null>(null);
+  const profile = optimistic ?? profileFromUser(user);
 
-  // Simpan perubahan profil ke server, lalu sinkronkan user di AuthContext.
-  // Optimistic UI: tampilkan dulu, kembali ke nilai lama jika API gagal.
   const updateProfile = async (updated: UserProfile) => {
-    const previous = profile;
-    setProfile(updated);
+    setOptimistic(updated);
     try {
       await api.patch('/auth/me', {
-        name: updated.displayName,
-        bio: updated.bio ?? null,
+        name: updated.displayName.trim(),
+        bio: updated.bio?.trim() || null,
         avatar: updated.avatar ?? null,
       });
       await refreshMe();
     } catch (error) {
-      setProfile(previous);
+      setOptimistic(null);
       throw error;
     }
   };
@@ -72,6 +75,19 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
     <UserProfileContext.Provider value={{ profile, updateProfile }}>
       {children}
     </UserProfileContext.Provider>
+  );
+}
+
+export function UserProfileProvider({ children }: { children: ReactNode }) {
+  const { user, refreshMe } = useAuth();
+  return (
+    <UserProfileState
+      key={user?.id ?? 'guest'}
+      user={user}
+      refreshMe={refreshMe}
+    >
+      {children}
+    </UserProfileState>
   );
 }
 

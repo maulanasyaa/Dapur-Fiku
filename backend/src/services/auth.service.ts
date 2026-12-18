@@ -18,12 +18,17 @@ export const register = async ({
   email,
   password,
 }: RegisterInput): Promise<AuthUser> => {
-  const exists = await db.user.findUnique({ where: { email } });
+  const normalizedName = name.trim();
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const exists = await db.user.findUnique({
+    where: { email: normalizedEmail },
+  });
   if (exists) throw new ApiError(409, 'Email sudah terdaftar');
 
   const passwordHash = await argon2.hash(password);
   const created = await db.user.create({
-    data: { name, email, passwordHash },
+    data: { name: normalizedName, email: normalizedEmail, passwordHash },
   });
   return { id: created.id, role: created.role };
 };
@@ -46,7 +51,7 @@ export const login = async ({
   password,
 }: LoginInput): Promise<{ accessToken: string; refreshToken: string }> => {
   const user = await db.user.findUnique({
-    where: { email: email.toLowerCase() },
+    where: { email: email.trim().toLowerCase() },
   });
   const valid = user && (await argon2.verify(user.passwordHash, password));
   if (!valid) throw new ApiError(401, 'Email atau password salah');

@@ -1,7 +1,6 @@
-import { useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Camera } from 'lucide-react';
 import { z } from 'zod';
 
 import UserIcon from '@/assets/images/user-icon.png';
@@ -24,8 +23,16 @@ import {
 } from '@/components/ui/avatar';
 
 const profileSchema = z.object({
-  displayName: z.string().min(1, 'Nama wajib diisi'),
-  bio: z.string().max(160, 'Bio maksimal 160 karakter').optional(),
+  displayName: z
+    .string()
+    .trim()
+    .min(1, 'Nama wajib diisi')
+    .max(50, 'Nama maksimal 50 karakter'),
+  bio: z
+    .string()
+    .trim()
+    .max(500, 'Bio maksimal 500 karakter')
+    .optional(),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -41,7 +48,7 @@ interface ProfileDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   profile: UserProfile;
-  onSave: (profile: UserProfile) => void;
+  onSave: (profile: UserProfile) => Promise<void> | void;
 }
 
 function initials(name: string): string {
@@ -53,8 +60,6 @@ function initials(name: string): string {
     .join('');
 }
 
-const MAX_AVATAR_BYTES = 2 * 1024 * 1024; // 2MB
-
 export function ProfileDialog({
   open,
   onOpenChange,
@@ -64,7 +69,7 @@ export function ProfileDialog({
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     formState: { errors, isDirty },
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -74,35 +79,31 @@ export function ProfileDialog({
     },
   });
 
-  const [avatar, setAvatar] = useState<string | undefined>(profile.avatar);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [saving, setSaving] = useState(false);
+  const watchedName = useWatch({ control, name: 'displayName' });
+  const watchedBio = useWatch({ control, name: 'bio' });
 
-  // Foto dianggap berubah jika berbeda dari foto yang tersimpan.
-  const avatarDirty = avatar !== profile.avatar;
-
-  const watchedName = watch('displayName');
-
-  function handleAvatarChange(file?: File) {
-    if (!file) return;
-    if (!file.type.startsWith('image/')) return;
-    if (file.size > MAX_AVATAR_BYTES) return;
-
-    const reader = new FileReader();
-    reader.onload = () => setAvatar(reader.result as string);
-    reader.readAsDataURL(file);
-  }
-
-  function onSubmit(values: ProfileFormValues) {
-    onSave({
-      displayName: values.displayName.trim(),
-      email: profile.email,
-      bio: values.bio?.trim() || undefined,
-      avatar,
-    });
+  async function onSubmit(values: ProfileFormValues) {
+    setSaving(true);
+    try {
+      await onSave({
+        displayName: values.displayName.trim(),
+        email: profile.email,
+        bio: values.bio?.trim() || undefined,
+        avatar: profile.avatar,
+      });
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!saving) onOpenChange(next);
+      }}
+    >
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="font-heading text-xl font-semibold">
@@ -113,35 +114,22 @@ export function ProfileDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          noValidate
+          className="space-y-4"
+          aria-busy={saving}
+        >
           <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              aria-label="Ganti foto profil"
-              className="group relative rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Avatar className="size-14">
-                <AvatarImage
-                  src={avatar ?? UserIcon}
-                  alt="Foto profil"
-                />
-                <AvatarFallback>{initials(watchedName)}</AvatarFallback>
-              </Avatar>
-              <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
-                <Camera className="size-5 text-white" aria-hidden />
-              </span>
-            </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(event) => handleAvatarChange(event.target.files?.[0])}
-            />
-            <div>
-              <p className="font-medium">{watchedName || 'Nama Anda'}</p>
-              <p className="text-sm text-muted-foreground">{profile.email}</p>
+            <Avatar className="size-14">
+              <AvatarImage src={profile.avatar ?? UserIcon} alt="" />
+              <AvatarFallback>{initials(watchedName)}</AvatarFallback>
+            </Avatar>
+            <div className="min-w-0">
+              <p className="truncate font-medium">{watchedName || 'Nama Anda'}</p>
+              <p className="truncate text-sm text-muted-foreground">
+                {profile.email}
+              </p>
             </div>
           </div>
 
@@ -151,19 +139,29 @@ export function ProfileDialog({
               id="profile-name"
               placeholder="Contoh: Bu Ratna"
               autoComplete="name"
+              maxLength={50}
+              aria-invalid={Boolean(errors.displayName)}
+              aria-describedby={
+                errors.displayName ? 'profile-name-error' : undefined
+              }
+              className="min-h-11 sm:min-h-8"
               {...register('displayName')}
             />
             {errors.displayName && (
-              <p role="alert" className="text-xs text-destructive">
+              <p
+                id="profile-name-error"
+                role="alert"
+                className="text-xs text-destructive"
+              >
                 {errors.displayName.message}
               </p>
             )}
           </div>
 
           <div className="space-y-1.5">
-            <Label>Email</Label>
-            <div className="rounded-md border border-input bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
-              {profile.email}
+            <p className="text-sm font-medium">Email</p>
+            <div className="flex min-h-11 items-center rounded-md border border-input bg-muted/50 px-3 py-2 text-sm text-muted-foreground sm:min-h-8">
+              <span className="truncate">{profile.email}</span>
             </div>
             <p className="text-xs text-muted-foreground">
               Email tidak dapat diubah di sini.
@@ -175,18 +173,25 @@ export function ProfileDialog({
             <textarea
               id="profile-bio"
               rows={3}
+              maxLength={500}
               placeholder="Cerita singkat tentang Anda / usaha Anda"
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              aria-invalid={Boolean(errors.bio)}
+              aria-describedby={errors.bio ? 'profile-bio-error' : undefined}
+              className="min-h-24 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               {...register('bio')}
             />
             {errors.bio && (
-              <p role="alert" className="text-xs text-destructive">
+              <p
+                id="profile-bio-error"
+                role="alert"
+                className="text-xs text-destructive"
+              >
                 {errors.bio.message}
               </p>
             )}
             <div className="flex justify-end">
               <span className="text-xs text-muted-foreground">
-                {(watch('bio') ?? '').length}/160
+                {(watchedBio ?? '').length}/500
               </span>
             </div>
           </div>
@@ -195,12 +200,18 @@ export function ProfileDialog({
             <Button
               type="button"
               variant="outline"
+              className="min-h-11 sm:min-h-8"
+              disabled={saving}
               onClick={() => onOpenChange(false)}
             >
               Batal
             </Button>
-            <Button type="submit" disabled={!isDirty && !avatarDirty}>
-              Simpan Perubahan
+            <Button
+              type="submit"
+              className="min-h-11 sm:min-h-8"
+              disabled={!isDirty || saving}
+            >
+              {saving ? 'Menyimpan...' : 'Simpan Perubahan'}
             </Button>
           </DialogFooter>
         </form>

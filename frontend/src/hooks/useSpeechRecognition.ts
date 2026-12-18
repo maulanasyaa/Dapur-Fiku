@@ -69,7 +69,9 @@ export function useSpeechRecognition(lang = 'id-ID') {
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const r = e.results[i];
         if (r.isFinal) {
-          finalRef.current += r[0].transcript + ' ';
+          const previous = finalRef.current;
+          const separator = previous && !/\s$/.test(previous) ? ' ' : '';
+          finalRef.current = `${previous}${separator}${r[0].transcript} `;
           confs.push(r[0].confidence);
         } else {
           interim += r[0].transcript;
@@ -84,12 +86,18 @@ export function useSpeechRecognition(lang = 'id-ID') {
       setError(ERROR_MESSAGES[e.error] ?? 'Suara tidak tertangkap. Coba lagi.');
       setStatus('error');
     };
-    rec.onend = () => setStatus('idle');
+    rec.onend = () =>
+      setStatus((previous) => (previous === 'error' ? 'error' : 'idle'));
 
     recRef.current = rec;
     setError(null);
-    rec.start();
-    setStatus('listening');
+    try {
+      rec.start();
+      setStatus('listening');
+    } catch {
+      setError('Tidak dapat memulai mikrofon. Coba muat ulang halaman.');
+      setStatus('error');
+    }
   }, [lang]);
 
   const stop = useCallback(() => recRef.current?.stop(), []);
@@ -99,6 +107,13 @@ export function useSpeechRecognition(lang = 'id-ID') {
     setTranscript('');
     setConfidence(null);
     setError(null);
+    setStatus('idle');
+  }, []);
+
+  // Transkrip boleh dikoreksi pengguna sebelum diproses.
+  const updateTranscript = useCallback((value: string) => {
+    finalRef.current = value;
+    setTranscript(value);
   }, []);
 
   useEffect(() => () => recRef.current?.abort(), []);
@@ -112,5 +127,6 @@ export function useSpeechRecognition(lang = 'id-ID') {
     start,
     stop,
     reset,
+    updateTranscript,
   };
 }

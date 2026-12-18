@@ -18,7 +18,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 
-import AvatarBadge from '@/components/sidebar/AvatarBadge';
+import ProfileAvatar from '@/components/sidebar/ProfileAvatar';
 import { ProfileDialog } from '@/components/sidebar/ProfileDialog';
 import { useUserProfile, type UserProfile } from '@/providers/user-profile';
 import { useAuth } from '@/providers/AuthContext';
@@ -43,9 +43,9 @@ import {
   ScrollText,
   Settings,
   UtensilsCrossed,
+  X,
 } from 'lucide-react';
 
-import { Separator } from '../ui/separator';
 
 const data = {
   versions: ['1.0.1', '1.1.0-alpha', '2.0.0-beta1'],
@@ -91,7 +91,7 @@ const data = {
 export function AppSidebarComponent({
   ...props
 }: React.ComponentProps<typeof Sidebar>) {
-  const sidebarState = useSidebar().state;
+  const { state: sidebarState, isMobile, setOpenMobile } = useSidebar();
   const location = useLocation();
   const navigate = useNavigate();
   const [profileOpen, setProfileOpen] = useState(false);
@@ -100,43 +100,69 @@ export function AppSidebarComponent({
   const { profile, updateProfile } = useUserProfile();
   const { logout } = useAuth();
 
-  function handleSaveProfile(updated: UserProfile) {
-    updateProfile(updated);
-    setProfileOpen(false);
-    toast.success('Profil diperbarui');
+  async function handleSaveProfile(updated: UserProfile) {
+    try {
+      await updateProfile(updated);
+      setProfileOpen(false);
+      toast.success('Profil diperbarui');
+    } catch {
+      toast.error('Gagal menyimpan profil. Coba lagi.');
+    }
   }
 
   async function handleLogout() {
     setLoggingOut(true);
-    await logout();
-    setLoggingOut(false);
-    navigate('/login');
+    try {
+      await logout();
+      setLogoutConfirmOpen(false);
+      navigate('/login', { replace: true });
+    } finally {
+      setLoggingOut(false);
+    }
   }
 
   return (
     <Sidebar {...props}>
       <SidebarHeader className="flex flex-row items-center justify-between gap-2 mt-4">
         <div className="flex items-center gap-2 px-4 shrink-0">
-          <img src={LogoImage} alt="Logo" className="h-8 w-8 rounded-full" />
-          <h2 className="font-heading text-3xl">Dapur Fiku</h2>
+          <img src={LogoImage} alt="" className="h-8 w-8 rounded-full" />
+          <p className="font-heading text-3xl">Dapur Fiku</p>
         </div>
-        <SidebarTrigger
-          className={`${sidebarState === 'collapsed' ? 'hidden' : ''}`}
-        />
+        {isMobile ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Tutup menu"
+            className="size-11 shrink-0"
+            onClick={() => setOpenMobile(false)}
+          >
+            <X className="size-5" aria-hidden="true" />
+          </Button>
+        ) : (
+          <SidebarTrigger
+            aria-label="Sembunyikan sidebar"
+            className={`size-8 shrink-0 ${sidebarState === 'collapsed' ? 'hidden' : ''}`}
+          />
+        )}
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent role="navigation" aria-label="Navigasi utama">
         {data.navMain.map((item) => (
           <SidebarGroup key={item.url}>
             <SidebarGroupContent>
-              <SidebarMenu>
+              <SidebarMenu className="gap-1">
                 {item.items.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       isActive={location.pathname === item.url}
                       render={<NavLink to={item.url} />}
+                      className="min-h-11 lg:min-h-8"
+                      onClick={() => {
+                        if (isMobile) setOpenMobile(false);
+                      }}
                     >
                       {'icon' in item && (
-                        <item.icon className="size-4 shrink-0" />
+                        <item.icon className="size-4 shrink-0" aria-hidden="true" />
                       )}
                       {item.title}
                     </SidebarMenuButton>
@@ -147,19 +173,22 @@ export function AppSidebarComponent({
           </SidebarGroup>
         ))}
       </SidebarContent>
-      <SidebarRail />
+      <SidebarRail
+        aria-label="Lipat atau lebarkan sidebar"
+        title="Lipat atau lebarkan sidebar"
+      />
       <button
         type="button"
         onClick={() => setProfileOpen(true)}
-        aria-label="Edit profil"
-        className="m-2 flex h-12 w-[calc(100%-1rem)] flex-row items-center justify-start gap-5 rounded-full bg-sidebar p-2 text-left shadow-md ring-0 transition-all duration-300 ease-in-out hover:-translate-y-0.5 hover:bg-accent hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        aria-label={`Edit profil ${profile.displayName || 'pengguna'}`}
+        className="m-2 flex h-12 w-[calc(100%-1rem)] flex-row items-center justify-start gap-3 rounded-full bg-sidebar p-2 text-left shadow-md ring-1 ring-sidebar-border transition-all duration-300 ease-in-out motion-safe:hover:-translate-y-0.5 hover:bg-accent hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
       >
-        <AvatarBadge name={profile.displayName} avatar={profile.avatar} />
+        <ProfileAvatar name={profile.displayName} avatar={profile.avatar} />
         <div className="min-w-0">
           <p className="truncate text-sm text-foreground">
             {profile.displayName}
           </p>
-          <p className="truncate text-xs text-muted-foreground">
+          <p className="truncate text-xs text-foreground/70">
             {profile.bio || profile.email}
           </p>
         </div>
@@ -169,41 +198,49 @@ export function AppSidebarComponent({
         <Button
           type="button"
           variant="outline"
-          className="w-full justify-start text-muted-foreground transition-colors hover:border-destructive/30 hover:bg-destructive/10 hover:text-destructive"
+          className="min-h-11 w-full justify-start text-foreground/70 transition-colors hover:border-destructive/30 hover:bg-destructive/10 hover:text-destructive"
           onClick={() => setLogoutConfirmOpen(true)}
         >
-          <LogOut className="size-4" aria-hidden />
-          Logout
+          <LogOut className="size-4" aria-hidden="true" />
+          Keluar
         </Button>
       </div>
 
       <AlertDialog open={logoutConfirmOpen} onOpenChange={setLogoutConfirmOpen}>
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
-            <AlertDialogTitle>Yakin ingin logout?</AlertDialogTitle>
+            <AlertDialogTitle>Yakin ingin keluar?</AlertDialogTitle>
             <AlertDialogDescription>
               Anda akan kembali ke halaman login. Sesi Anda akan diakhiri.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={loggingOut}>Batal</AlertDialogCancel>
+            <AlertDialogCancel
+              className="min-h-11 sm:min-h-8"
+              disabled={loggingOut}
+            >
+              Batal
+            </AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
+              className="min-h-11 sm:min-h-8"
               onClick={handleLogout}
               disabled={loggingOut}
             >
-              {loggingOut ? 'Keluar...' : 'Logout'}
+              {loggingOut ? 'Keluar...' : 'Keluar'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
-      <ProfileDialog
-        open={profileOpen}
-        onOpenChange={setProfileOpen}
-        profile={profile}
-        onSave={handleSaveProfile}
-      />
+      {profileOpen && (
+        <ProfileDialog
+          open={profileOpen}
+          onOpenChange={setProfileOpen}
+          profile={profile}
+          onSave={handleSaveProfile}
+        />
+      )}
     </Sidebar>
   );
 }
@@ -216,13 +253,14 @@ function AppSidebar({ children }: { children: React.ReactNode }) {
     <>
       <AppSidebarComponent />
       <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
-          <SidebarTrigger className={`ml-1 ${isSidebarOpen ? 'hidden' : ''}`} />
-          <Separator
-            orientation="vertical"
-            className="mr-2 data-[orientation=vertical]:h-4"
-          />
-        </header>
+        {!isSidebarOpen && (
+          <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
+            <SidebarTrigger
+              aria-label={isMobile ? 'Buka menu' : 'Tampilkan sidebar'}
+              className="ml-1 size-11 lg:size-8"
+            />
+          </header>
+        )}
         {children}
       </SidebarInset>
     </>

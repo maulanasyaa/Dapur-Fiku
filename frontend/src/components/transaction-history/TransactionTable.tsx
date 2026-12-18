@@ -60,10 +60,11 @@ export function TransactionTable({
             return (
               <TableRow
                 key={trx.id}
-                className="h-[63px] cursor-pointer"
+                className="h-[63px] cursor-pointer focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none"
                 tabIndex={0}
                 onClick={() => onSelect?.(trx)}
                 onKeyDown={(event) => {
+                  if (event.target !== event.currentTarget) return;
                   if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
                     onSelect?.(trx);
@@ -89,7 +90,7 @@ export function TransactionTable({
                     {type.label}
                   </span>
                 </TableCell>
-                <TableCell className="max-w-[220px] truncate">
+                <TableCell className="max-w-[220px] truncate" title={trx.description}>
                   {trx.description}
                 </TableCell>
                 <TableCell
@@ -119,26 +120,26 @@ export function TransactionTable({
                     <Button
                       variant="outline"
                       size="icon"
-                      className="size-9 rounded-lg bg-secondary/60"
+                      className="size-10 rounded-lg bg-secondary/60"
                       aria-label={`Ubah transaksi ${trx.description}`}
                       onClick={(event) => {
                         event.stopPropagation();
                         onEdit?.(trx);
                       }}
                     >
-                      <Pencil className="size-4" />
+                      <Pencil aria-hidden="true" className="size-4" />
                     </Button>
                     <Button
                       variant="outline"
                       size="icon"
-                      className="size-9 rounded-lg bg-secondary/60"
+                      className="size-10 rounded-lg bg-secondary/60"
                       aria-label={`Hapus transaksi ${trx.description}`}
                       onClick={(event) => {
                         event.stopPropagation();
                         onDelete?.(trx);
                       }}
                     >
-                      <Trash2 className="size-4" />
+                      <Trash2 aria-hidden="true" className="size-4" />
                     </Button>
                   </div>
                 </TableCell>

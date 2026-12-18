@@ -9,6 +9,11 @@ export interface Ingredient {
   minimumStock: number;
 }
 
+/** Payload simpan bahan; kode opsional saat tambah (backend membuat otomatis). */
+export type IngredientInput = Omit<Ingredient, 'id' | 'code'> & {
+  code?: string;
+};
+
 export interface StockMovement {
   id: string;
   ingredientId: string;
