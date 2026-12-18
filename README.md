@@ -97,14 +97,12 @@ Kontrak API (endpoint, request/response, kode error, autentikasi `X-AI-Service-K
 Integrasi backend: `backend/src/services/ai.service.ts`, route `/api/v1/ai/*` (`backend/src/routes/ai.routes.ts`), env `AI_SERVICE_URL` (`backend/src/config/env.ts`).
 Pemanggil frontend: `/ai/extract` (`frontend/src/components/transactions/VoicePanel.tsx`), `/ai/predict` (`frontend/src/components/tanya/TanyaDialog.tsx`), `/ai/summary` (`frontend/src/components/transaction-history/SummaryDialog.tsx`).
 
-**Status deploy online AI service:** Dockerfile siap (`ai/Dockerfile`) + panduan Cloud Run (`ai/README.md` bagian "Deploy ke GCP Cloud Run"). Setelah deploy, isi URL di sini:
+***Status deploy online AI service:** Berjalan di VPS produksi (Tailscale Funnel). Dockerfile (`ai/Dockerfile`) dan panduan Cloud Run (`ai/README.md` bagian "Deploy ke GCP Cloud Run") tetap tersedia sebagai alternatif deploy.
 
 ```text
-AI_SERVICE_URL = <URL Cloud Run / hosting, isi setelah deploy>
-```
-
-lalu set `AI_SERVICE_URL` (dan `AI_SERVICE_KEY`) di environment backend.
-
+AI_SERVICE_URL = [https://hermes-vps.taildc04d6.ts.net/ai](https://hermes-vps.taildc04d6.ts.net/ai)
+Cek            = GET /ai/health | Swagger UI di /ai/docs
+Endpoint       = POST /ai/extract, POST /ai/predict, POST /ai/summary
 ## Cara menjalankan
 
 ```bash
